@@ -5,16 +5,19 @@ from itertools import groupby
 from django.contrib import messages
 from django.contrib.sessions.models import Session
 from django.core.paginator import Paginator
-from django.db.models import OuterRef, Subquery, JSONField
-from django.shortcuts import redirect, render
+from django.db.models import F, OuterRef, Subquery, JSONField
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from app import ldap_utils
 from app.decorators import require_group
+from app.forms import GeschaeftsfuehrungMemberForm
 from app.history import live_snapshot
-from app.models import EnrollmentProof, EnrollmentType, EntityHistory, Tenant, UserSession
+from app.models import (
+    EnrollmentProof, EnrollmentType, EntityHistory, GeschaeftsfuehrungMember, Tenant, UserSession,
+)
 from app.residency import has_active_assignment
 from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
 
@@ -29,8 +32,15 @@ _ROLE_LABELS = {
 }
 
 
-@require_group("admins")
+# The GmbH may maintain its own Geschäftsführung; gr.* is not self-service (ag_membership).
+GF_EDITOR_GROUPS = ("admins", "gr.gmbh")
+
+
+@require_group(*GF_EDITOR_GROUPS)
 def admin_portal(request):
+    # gr.gmbh members only get the Geschäftsführung editor out of the portal.
+    if not request.user.groups.filter(name="admins").exists():
+        return redirect("geschaeftsfuehrung")
     total = Tenant.objects.count()
     living = Tenant.objects.filter(has_active_assignment(date.today()))
     current = living.count()
@@ -200,3 +210,39 @@ def audit_log(request):
             .values_list("entity_type", flat=True).distinct(),
         "type": entity_type, "id": entity_id, "by": changed_by,
     })
+
+
+@require_group(*GF_EDITOR_GROUPS)
+def geschaeftsfuehrung(request):
+    """List + edit the GmbH Geschäftsführung terms (source for the names on
+    official documents). POST with pk edits that row, without pk adds one."""
+    bound = None  # the submitted form, re-rendered with its errors
+    if request.method == "POST":
+        pk = request.POST.get("pk")
+        instance = get_object_or_404(GeschaeftsfuehrungMember, pk=pk) if pk else None
+        bound = GeschaeftsfuehrungMemberForm(request.POST, instance=instance)
+        if bound.is_valid():
+            bound.save()
+            messages.success(request, gettext("Gespeichert."))
+            return redirect("geschaeftsfuehrung")
+    members = GeschaeftsfuehrungMember.objects.order_by(
+        F("ends_on").desc(nulls_first=True), "-starts_on", "name",
+    )
+    rows = [
+        (m, bound if bound is not None and bound.instance.pk == m.pk
+         else GeschaeftsfuehrungMemberForm(instance=m))
+        for m in members
+    ]
+    new_form = bound if bound is not None and bound.instance.pk is None else GeschaeftsfuehrungMemberForm()
+    return render(request, "app/admin/geschaeftsfuehrung.html", {
+        "rows": rows, "new_form": new_form,
+        "is_admin": request.user.groups.filter(name="admins").exists(),
+    })
+
+
+@require_POST
+@require_group(*GF_EDITOR_GROUPS)
+def geschaeftsfuehrung_delete(request, pk):
+    get_object_or_404(GeschaeftsfuehrungMember, pk=pk).delete()
+    messages.success(request, gettext("Eintrag gelöscht."))
+    return redirect("geschaeftsfuehrung")

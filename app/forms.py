@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from app.models import LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment
+from app.models import GeschaeftsfuehrungMember, LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment
 from app.tenant_access import EDITABLE_COLUMNS
 
 
@@ -278,4 +278,34 @@ class StartHandoverForm(forms.Form):
         if out_ and in_ and out_ == in_:
             raise forms.ValidationError(
                 "Aus- und einziehendes Mietverhältnis dürfen nicht identisch sein.")
+        return cleaned
+
+
+class GeschaeftsfuehrungMemberForm(forms.ModelForm):
+    """One Geschäftsführung term; empty "Ende" = still in office."""
+
+    class Meta:
+        model = GeschaeftsfuehrungMember
+        fields = ["name", "starts_on", "ends_on"]
+        labels = {
+            "name": gettext_lazy("Name"), "starts_on": gettext_lazy("Beginn"),
+            "ends_on": gettext_lazy("Ende"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # One form per row on the page: keep the input ids unique.
+        self.auto_id = f"id_gf{self.instance.pk or 'new'}_%s"
+        self.fields["name"].widget.attrs["class"] = "ca-input"
+        for name in ("starts_on", "ends_on"):
+            self.fields[name].widget = forms.DateInput(
+                attrs={"type": "date", "class": "ca-input"}, format="%Y-%m-%d"
+            )
+            self.fields[name].input_formats = ["%Y-%m-%d"]
+
+    def clean(self):
+        cleaned = super().clean()
+        starts_on, ends_on = cleaned.get("starts_on"), cleaned.get("ends_on")
+        if starts_on and ends_on and ends_on < starts_on:
+            self.add_error("ends_on", _("Das Ende darf nicht vor dem Beginn liegen."))
         return cleaned
