@@ -156,7 +156,8 @@ def test_one_failure_other_applies(client, lea, monkeypatch):
     assert ipa.calls == [("add", "ag.garten", "sam_neu")]
     assert list(AGMembershipEvent.objects.values_list("uid", flat=True)) == ["sam_neu"]
     assert AGAbfrageResult.objects.get(tenant=max_).status == "INAKTIV"
-    assert any("max_muster" in m and "Insufficient access" in m for m in _msgs(r))
+    assert any("max_muster" in m and "fehlgeschlagen" in m for m in _msgs(r))
+    assert not any("Insufficient access" in m for m in _msgs(r))  # IPA detail stays in the log
 
 
 @pytest.mark.django_db

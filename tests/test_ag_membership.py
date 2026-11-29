@@ -138,7 +138,8 @@ def test_ipa_failure(client, user, monkeypatch):
     monkeypatch.setattr(ldap_utils, "add_group_member", boom)
     client.force_login(user)
     r = _post(client, "ag.garten", "join")
-    assert r.status_code == 502 and "Insufficient access" in r.json()["error"]
+    assert r.status_code == 502 and "fehlgeschlagen" in r.json()["error"]
+    assert "Insufficient access" not in r.json()["error"]  # IPA detail stays in the log
     assert not AGMembershipEvent.objects.exists()
 
 

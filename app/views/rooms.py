@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 
 from app.diff import damage_delta, parse_date
@@ -170,7 +171,7 @@ def wg_detail(request: HttpRequest, pk: int):
     show_assignment_notes = bool({"mietverwaltung", "belegium", "admin"} & roles)
     can_conduct = can_conduct_handover(roles)
     if request.method == "POST" and "furniture_room_id" in request.POST:
-        redirect_to = redirect(f"{request.path}?as_of={as_of:%Y-%m-%d}")
+        redirect_to = redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
         if not can_edit_furniture:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
             return redirect_to
@@ -188,7 +189,7 @@ def wg_detail(request: HttpRequest, pk: int):
     # Create a new assignment for one room (tenant chosen, room fixed by the card).
     new_room_forms: dict[int, RoomAssignmentCreateForm] = {}
     if request.method == "POST" and "new_assignment_room_id" in request.POST:
-        redirect_to = redirect(f"{request.path}?as_of={as_of:%Y-%m-%d}")
+        redirect_to = redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
         if not can_edit_rooms:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
             return redirect_to
@@ -213,7 +214,7 @@ def wg_detail(request: HttpRequest, pk: int):
     elif request.method == "POST":
         if not can_edit_rooms:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
-            return redirect(f"{request.path}?as_of={as_of:%Y-%m-%d}")
+            return redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
         a_forms = submitted_assignment_forms(
             request, roles, today,
             TenantRoomAssignment.objects.filter(room__wg=wg),
@@ -222,7 +223,7 @@ def wg_detail(request: HttpRequest, pk: int):
             for _, rf in a_forms:
                 rf.save()
             messages.success(request, gettext("Gespeichert."))
-            return redirect(f"{request.path}?as_of={as_of:%Y-%m-%d}")
+            return redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
         messages.error(request, gettext("Bitte Eingaben prüfen."))
         # fall through to re-render; failed forms are re-bound below by pk match
         failed = {a.pk: rf for a, rf in a_forms}

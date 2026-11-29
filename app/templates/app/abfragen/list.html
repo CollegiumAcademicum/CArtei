@@ -51,7 +51,7 @@
           {% if is_privileged %}
             <a href="{% url 'abfrage_detail' abfrage.pk %}" style="color:var(--ca-teal);font-weight:600;">{% translate "Details" %}</a>
             <button type="button" class="ca-logout" style="color:#999;border-color:#ccc;margin-left:0.75rem;"
-              data-delete-url="{% url 'abfrage_delete' abfrage.pk %}"
+              data-delete-pk="{{ abfrage.pk }}"
               data-delete-label="{{ abfrage }}">{% translate "Löschen" %}</button>
           {% endif %}
         </td>
@@ -82,12 +82,13 @@
 </dialog>
 <script nonce="{{ csp_nonce }}">
   var _listDeleteExpected = '';
-  document.querySelectorAll('[data-delete-url]').forEach(function(btn) {
+  document.querySelectorAll('[data-delete-pk]').forEach(function(btn) {
     btn.addEventListener('click', function() { openListDeleteDialog(btn); });
   });
   function openListDeleteDialog(btn) {
     _listDeleteExpected = btn.getAttribute('data-delete-label');
-    document.getElementById('list-delete-form').action = btn.getAttribute('data-delete-url');
+    var pk = parseInt(btn.getAttribute('data-delete-pk'), 10);
+    document.getElementById('list-delete-form').action = '{% url 'abfrage_delete' 0 %}'.replace('/0/', '/' + pk + '/');
     document.getElementById('list-delete-labeltext').textContent = _listDeleteExpected;
     document.getElementById('list-delete-input').value = '';
     document.getElementById('list-delete-input').placeholder = _listDeleteExpected;

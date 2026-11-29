@@ -260,3 +260,23 @@ def test_admin_can_delete_any_note(settings):
     assert resp.status_code == 302
     note.refresh_from_db()
     assert note.deleted_at is not None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("nxt, expected", [
+    ("/tenants/1/", "/tenants/1/"),
+    ("https://evil.example/", "/"),
+    ("//evil.example/", "/"),
+])
+def test_add_note_next_must_be_same_host(settings, nxt, expected):
+    settings.TENANT_ROLE_GROUPS = {"cluster": ["gr.cluster"]}
+    user = _make_user_in_group("cluster_next", "gr.cluster")
+    _make_tenant("cluster_next")
+    client = Client()
+    client.force_login(user)
+    resp = client.post("/notes/add/", {
+        "source_group": "clustersprechende", "subject_type": "tenant",
+        "subject_id": "1", "body": "hi", "next": nxt,
+    })
+    assert resp.status_code == 302
+    assert resp["Location"] == expected
