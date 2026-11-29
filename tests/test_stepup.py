@@ -39,12 +39,13 @@ def test_is_fresh_window(request_with_session, settings):
     assert not stepup.is_fresh(request_with_session)
 
 
-def test_stepup_login_forces_passkey_reauth(client, settings):
+def test_stepup_login_requests_passkey_level(client, settings):
     settings.OIDC_STEPUP_ACR = "passkey"
     r = client.get(reverse("stepup_login"), {"next": "/tenants/1/#section-documents"})
     assert r.status_code == 302
     q = parse_qs(urlparse(r["Location"]).query)
-    assert q["acr_values"] == ["passkey"] and q["max_age"] == ["0"]
+    assert q["acr_values"] == ["passkey"]
+    assert "max_age" not in q  # would force password + OTP again, not just the passkey
     assert client.session["oidc_login_next"] == "/tenants/1/#section-documents"
 
 

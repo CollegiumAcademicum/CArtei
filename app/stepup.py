@@ -1,9 +1,11 @@
 """Passkey step-up ("sudo mode") for sensitive actions, done by Keycloak (CArtei#100).
 
-A step-up is a fresh Keycloak login (max_age=0) asking for the passkey level
-(acr_values=OIDC_STEPUP_ACR). The backend records the verified id_token's
-auth_time only when its acr is that level, so the routine silent re-check
-(prompt=none, no passkey) can never count as one. Actions then require that
+A step-up is a Keycloak login asking for the passkey level
+(acr_values=OIDC_STEPUP_ACR). No max_age=0: that would force the whole login
+(password, OTP) again; Keycloak's LoA flow keeps the level-1 login and asks only
+for the passkey, whose level has max age 0 there, so it is asked every time.
+The backend records the verified id_token's auth_time only when its acr is that
+level, so the routine silent re-check (prompt=none, no passkey) can never count. Actions then require that
 recorded passkey login to be at most STEPUP_MAX_AGE_SECONDS old."""
 
 import time
@@ -32,7 +34,7 @@ def is_fresh(request) -> bool:
 
 
 class StepUpRequestView(OIDCAuthenticationRequestView):
-    """Like /login/, but forces re-authentication at the passkey level."""
+    """Like /login/, but asks Keycloak for the passkey level."""
 
     def get_extra_params(self, request):
-        return {**super().get_extra_params(request), "acr_values": settings.OIDC_STEPUP_ACR, "max_age": "0"}
+        return {**super().get_extra_params(request), "acr_values": settings.OIDC_STEPUP_ACR}
