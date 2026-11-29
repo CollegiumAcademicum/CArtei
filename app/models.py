@@ -157,6 +157,9 @@ class InternalNote(models.Model):
 
 class Building(models.Model):
     name = models.CharField(max_length=255, unique=True)
+    street = models.CharField(max_length=255)
+    postal_code = models.CharField(max_length=5)
+    city = models.CharField(max_length=255)
 
     class Meta:
         managed = False
