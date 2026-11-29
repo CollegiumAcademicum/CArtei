@@ -32,6 +32,15 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, all_
     </div>
     {% endif %}
 
+    {% if g.type == "wohnungsgeberbescheinigung" and can_manage_documents %}
+    <div class="ca-doc-row">
+      <span>{% translate "Vordruck erzeugen:" %}</span>
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='einzug' %}" style="color:var(--ca-teal);">{% translate "Einzug" %}</a>
+      {% if assignment.moved_out %}<span>·</span>
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='auszug' %}" style="color:var(--ca-teal);">{% translate "Auszug" %}</a>{% endif %}
+    </div>
+    {% endif %}
+
     {% for d in g.docs %}{% if d.revoked_at %}
     <div class="ca-doc-row ca-doc-row--revoked">
       <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" style="color:#888;">{{ d.file_name }}</a>

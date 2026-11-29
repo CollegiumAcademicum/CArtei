@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 22:39+0100\n"
+"POT-Creation-Date: 2026-11-29 23:31+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -472,6 +472,15 @@ msgstr "Reason for revocation"
 msgid "Widerrufen"
 msgstr "Revoked"
 
+msgid "Vordruck erzeugen:"
+msgstr "Generate form:"
+
+msgid "Einzug"
+msgstr "Move-in"
+
+msgid "Auszug"
+msgstr "Move-out"
+
 msgid "Unterschrieben am"
 msgstr "Signed on"
 
@@ -611,9 +620,6 @@ msgstr "Legal docs"
 
 msgid "Barrierefrei"
 msgstr "Accessible"
-
-msgid "Einzug"
-msgstr "Move-in"
 
 msgid "kein Ergebnis"
 msgstr "no result"
@@ -1601,9 +1607,6 @@ msgstr "Housing"
 msgid "Ersteinzug"
 msgstr "First move-in"
 
-msgid "Auszug"
-msgstr "Move-out"
-
 msgid "Rechtliches"
 msgstr "Legal"
 
@@ -1799,6 +1802,13 @@ msgstr "Clearance failed: %(exc)s"
 
 msgid "Vertraulichkeitsfreigabe erteilt."
 msgstr "Confidentiality clearance granted."
+
+msgid "Ohne Auszugsdatum gibt es keine Auszugsbescheinigung."
+msgstr "No move-out certificate without a move-out date."
+
+msgid ""
+"Für heute ist keine Geschäftsführung hinterlegt (Admin → Geschäftsführung)."
+msgstr "No management is on record for today (Admin → Geschäftsführung)."
 
 msgid "Keine Berechtigung zum Bearbeiten."
 msgstr "No permission to edit."
