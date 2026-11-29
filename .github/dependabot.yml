@@ -1,0 +1,10 @@
+# Keeps the workflow actions on supported majors (e.g. the Node 20 → 24 move).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
