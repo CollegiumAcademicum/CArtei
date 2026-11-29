@@ -428,14 +428,16 @@ def download_assignment_document(request, assignment_pk, document_type, doc_pk):
 def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
     """Unsigned Wohnungsgeberbescheinigung for the assignment's Einzug or Auszug,
     rendered on demand for the GmbH to sign (the signed scan is uploaded as an
-    assignment document)."""
-    if not _is_mv(request.user):
-        raise PermissionDenied
+    assignment document). For MV/admin and the assignment's own tenant."""
     if vorgang not in wgb.VORGAENGE:
         return HttpResponseBadRequest()
     assignment = get_object_or_404(
         TenantRoomAssignment.objects.select_related("tenant", "room__wg__building"), pk=assignment_pk,
     )
+    if not _is_mv(request.user):
+        caller = _caller(request.user)
+        if caller is None or caller.pk != assignment.tenant_id:
+            raise PermissionDenied
     if vorgang == "auszug" and assignment.moved_out is None:
         messages.error(request, gettext("Ohne Auszugsdatum gibt es keine Auszugsbescheinigung."))
         return redirect("tenant_detail", pk=assignment.tenant_id)

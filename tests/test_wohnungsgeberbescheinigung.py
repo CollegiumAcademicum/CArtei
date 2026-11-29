@@ -20,6 +20,12 @@ def setup(db):
         intranet_username="ten_wgb", intranet_uuid="00000000-0000-0000-0000-000000000301",
     )
     User.objects.create_user(username="ten_wgb", password="x")
+    Tenant.objects.create(
+        first_name="Oth", last_name="Er", email="o@example.com",
+        phone="123", profile_setup_completed_at=datetime.datetime.now(datetime.timezone.utc),
+        intranet_username="oth_wgb", intranet_uuid="00000000-0000-0000-0000-000000000302",
+    )
+    User.objects.create_user(username="oth_wgb", password="x")
     b = Building.objects.create(name="NB_WGB", street="Musterstraße 1", postal_code="69126", city="Heidelberg")
     r = Room.objects.create(wg=WG.objects.create(building=b, name="2.09"), name="2.09.3", size_sqm="11.00")
     a = TenantRoomAssignment.objects.create(tenant=tenant, room=r, moved_in=D(2026, 7, 1))
@@ -64,8 +70,14 @@ def test_mv_downloads_einzug_pdf(client, setup):
     assert resp["Content-Disposition"] == 'attachment; filename="wohnungsgeberbescheinigung-einzug-2026-07-01.pdf"'
 
 
-def test_tenant_cannot_download(client, setup):
+def test_own_tenant_downloads(client, setup):
     client.login(username="ten_wgb", password="x")
+    resp = client.get(_url(setup, "einzug"))
+    assert resp.status_code == 200 and resp.content.startswith(b"%PDF")
+
+
+def test_other_tenant_cannot_download(client, setup):
+    client.login(username="oth_wgb", password="x")
     assert client.get(_url(setup, "einzug")).status_code == 403
 
 
@@ -89,11 +101,9 @@ def test_no_geschaeftsfuehrung_redirects_with_message(client, setup):
     assert "keine Geschäftsführung hinterlegt" in resp.content.decode()
 
 
-def test_card_links_for_mv_only(client, setup):
+@pytest.mark.parametrize("username", ["mv_wgb", "ten_wgb"])
+def test_card_links_for_mv_and_own_tenant(client, setup, username):
     page = reverse("tenant_detail", args=[setup["assignment"].tenant_id])
-    client.login(username="mv_wgb", password="x")
+    client.login(username=username, password="x")
     html = client.get(page).content.decode()
     assert _url(setup, "einzug") in html and _url(setup, "auszug") not in html
-    client.logout()
-    client.login(username="ten_wgb", password="x")
-    assert _url(setup, "einzug") not in client.get(page).content.decode()
