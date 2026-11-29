@@ -20,6 +20,7 @@ from app.models import (
     document_readers,
 )
 from app.tenant_access import global_roles
+from app.document_generation import wohnungsgeberbescheinigung as wgb
 from app.document_generation.mailbox_list import (
     MailboxListGenerationError, NoMailboxResidents, generate_mailbox_list,
 )
@@ -421,6 +422,40 @@ def download_assignment_document(request, assignment_pk, document_type, doc_pk):
         return HttpResponseBadRequest()
     doc = get_object_or_404(model, pk=doc_pk, assignment_id=assignment_pk)
     return inline_file_response(doc)
+
+
+@login_required
+def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
+    """Unsigned Wohnungsgeberbescheinigung for the assignment's Einzug or Auszug,
+    rendered on demand for the GmbH to sign (the signed scan is uploaded as an
+    assignment document). For MV/admin and the assignment's own tenant."""
+    if vorgang not in wgb.VORGAENGE:
+        return HttpResponseBadRequest()
+    assignment = get_object_or_404(
+        TenantRoomAssignment.objects.select_related("tenant", "room__wg__building"), pk=assignment_pk,
+    )
+    if not _is_mv(request.user):
+        caller = _caller(request.user)
+        if caller is None or caller.pk != assignment.tenant_id:
+            raise PermissionDenied
+    if vorgang == "auszug" and assignment.moved_out is None:
+        messages.error(request, gettext("Ohne Auszugsdatum gibt es keine Auszugsbescheinigung."))
+        return redirect("tenant_detail", pk=assignment.tenant_id)
+    today = localdate()
+    try:
+        pdf = wgb.render_pdf(wgb.build_data(assignment, vorgang, today))
+    except wgb.NoGeschaeftsfuehrung:
+        messages.error(request, gettext(
+            "Für heute ist keine Geschäftsführung hinterlegt (Admin → Geschäftsführung)."
+        ))
+        return redirect("tenant_detail", pk=assignment.tenant_id)
+    datum = assignment.moved_in if vorgang == "einzug" else assignment.moved_out
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = (
+        f'attachment; filename="wohnungsgeberbescheinigung-{vorgang}-{datum.isoformat()}.pdf"'
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @login_required
