@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 23:31+0100\n"
+"POT-Creation-Date: 2026-11-29 23:49+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -551,6 +551,21 @@ msgstr "Photo (optional)"
 msgid "Schaden erfassen"
 msgstr "Record damage"
 
+msgid "Formulare erstellen"
+msgstr "Create forms"
+
+msgid "Briefkastenliste Neubau"
+msgstr "Mailbox list new building"
+
+msgid ""
+"Aktuelle Bewohner*innen mit Zustimmung, alphabetisch sortiert, als "
+"druckfertige PDF."
+msgstr ""
+"Current tenants with agreement, sorted alphabetically, as print-ready PDF."
+
+msgid "Briefkastenliste herunterladen"
+msgstr "Download mailbox list"
+
 msgid "Verlauf"
 msgstr "History"
 
@@ -1004,6 +1019,670 @@ msgstr "Fill in %(g)s"
 msgid "Keine aktive Abfrage."
 msgstr "No active survey."
 
+#, python-format
+msgid "%(n)s Dokument"
+msgid_plural "%(n)s Dokumente"
+msgstr[0] "%(n)s document"
+msgstr[1] "%(n)s documents"
+
+msgid "▾ Details"
+msgstr "▾ Details"
+
+msgid "▸ Details"
+msgstr "▸ Details"
+
+msgid "Bewohner*in"
+msgstr "Resident"
+
+msgid "Typ"
+msgstr "Type"
+
+msgid "Datei"
+msgstr "File"
+
+msgid "Unterschrieben"
+msgstr "Signed"
+
+msgid "Hochgeladen"
+msgstr "Uploaded"
+
+msgid "Filter…"
+msgstr "Filter…"
+
+msgid "Alle"
+msgstr "All"
+
+msgid "Aktiv"
+msgstr "Active"
+
+#, python-format
+msgid "Widerrufen am %(at)s von %(by)s"
+msgstr "Revoked on %(at)s by %(by)s"
+
+#, python-format
+msgid "Widerrufen am %(at)s"
+msgstr "Revoked on %(at)s"
+
+msgid "Wartet auf Bestätigung der Vertraulichkeitsfreigabe"
+msgstr "Awaiting confirmation of the confidentiality clearance"
+
+msgid "Keine Dokumente."
+msgstr "No documents."
+
+msgid "Keine Treffer für die aktuellen Filter."
+msgstr "No matches for the current filters."
+
+#, python-format
+msgid "Übergabe – %(room)s"
+msgstr "Handover – %(room)s"
+
+#, python-format
+msgid "Auszug: %(name)s"
+msgstr "Move-out: %(name)s"
+
+#, python-format
+msgid "Einzug: %(name)s"
+msgstr "Move-in: %(name)s"
+
+msgid "Schäden an Gemeinschaftsflächen"
+msgstr "Damage to common areas"
+
+#, python-format
+msgid "Abgeschlossen am %(at)s."
+msgstr "Completed on %(at)s."
+
+msgid "Übergabe abschließen"
+msgstr "Complete handover"
+
+msgid "Übergabe starten"
+msgstr "Start handover"
+
+msgid "Weiter"
+msgstr "Continue"
+
+msgid "Zimmer wählen:"
+msgstr "Select a room:"
+
+msgid "– Zimmer –"
+msgstr "– Room –"
+
+#, python-format
+msgid "Übergabe · Schritt %(step)s von %(total)s"
+msgstr "Handover · Step %(step)s of %(total)s"
+
+msgid "keine erfassten Schäden"
+msgstr "no recorded damage"
+
+msgid "Kategorie"
+msgstr "Category"
+
+msgid "– Kategorie –"
+msgstr "– Category –"
+
+msgid "Größe"
+msgstr "Size"
+
+msgid "Willkommen"
+msgstr "Welcome"
+
+msgid "Die Mieter:innenverwaltung des Collegium Academicum"
+msgstr "The tenant management of the Collegium Academicum"
+
+msgid ""
+"CArtei bündelt an einem Ort, wer bei uns wohnt, wer sich wo engagiert und "
+"welche Nachweise vorliegen. Alles rollenbasiert und datenschutzfreundlich: "
+"Jede:r sieht genau das, was die eigene Aufgabe erfordert – nicht mehr."
+msgstr ""
+"CArtei brings together in one place who lives here, who is involved in which "
+"activities, and which proofs are on file. Everything is role-based and "
+"privacy-friendly: everyone sees exactly what their own role requires – "
+"nothing more."
+
+msgid ""
+"Anmeldung fehlgeschlagen. CArtei steht nur Intranet-Accounts mit "
+"unterschriebener Verschwiegenheitserklärung offen."
+msgstr ""
+"Login failed. CArtei is only accessible for intranet accounts with signed "
+"confidentiality agreement."
+
+msgid "Anmelden"
+msgstr "Log in"
+
+msgid "Zur Roadmap"
+msgstr "See roadmap"
+
+msgid "Was CArtei kann"
+msgstr "What CArtei can do"
+
+msgid "Mietendenverwaltung leicht gemacht"
+msgstr "Tenant management made easy"
+
+msgid "Wohnen &amp; Zimmer"
+msgstr "Housing &amp; rooms"
+
+msgid ""
+"Wer wohnt in welcher WG, welchem Zimmer und welchem Cluster – inklusive Ein- "
+"und Auszügen sowie Untermiete."
+msgstr ""
+"Who lives in which shared flat, room and cluster – including move-ins, move-"
+"outs and subletting."
+
+msgid "Profile mit Datenschutz"
+msgstr "Profiles with privacy controls"
+
+msgid ""
+"Jedes Mieter:innen-Profil zeigt Felder je nach Rolle – vom eigenen Profil bis"
+" zur Miet- und Finanzverwaltung."
+msgstr ""
+"Each tenant profile shows fields depending on the viewer’s role – from your "
+"own profile up to rent and finance administration."
+
+msgid ""
+"AG- und Initiativen-Engagement erfassen, Fristen im Blick behalten und pro "
+"Cluster auswerten."
+msgstr ""
+"Record engagement in working groups and initiatives, keep an eye on deadlines"
+" and evaluate per cluster."
+
+msgid "Ausbildungsnachweise"
+msgstr "Proofs of enrollment"
+
+msgid ""
+"Immatrikulationsbescheinigungen selbst hochladen; Vision prüft sie durch "
+"eingebettete kryptografische Schlüssel automatisch."
+msgstr ""
+"Upload your certificates of enrollment yourself; Vision checks them "
+"automatically using embedded cryptographic keys."
+
+msgid "Interne Notizen"
+msgstr "Internal notes"
+
+msgid ""
+"Kommentare der verschiedenen Interessensgruppen - zugriffsgeschützt und "
+"privatsphäreorientiert."
+msgstr ""
+"Comments from the various stakeholder groups – access-protected and privacy-"
+"oriented."
+
+msgid "Lückenlos protokolliert"
+msgstr "Fully logged"
+
+msgid ""
+"Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und "
+"Urheber:in im Audit-Trail festgehalten."
+msgstr ""
+"Every change is automatically recorded in the audit trail at database level, "
+"with timestamp and author."
+
+msgid "Under the Hood"
+msgstr "Under the Hood"
+
+msgid "Was Die CArtei so antreibt."
+msgstr "What powers CArtei."
+
+msgid "Architektur: vier Repositories"
+msgstr "Architecture: four repositories"
+
+msgid "Aufbau"
+msgstr "Structure"
+
+msgid ""
+"CArtei ist bewusst in vier eigenständige Repositories geteilt, die "
+"nebeneinander entwickelt werden – klare Zuständigkeiten, sauber trennbar."
+msgstr ""
+"CArtei is deliberately split into four independent repositories that are "
+"developed side by side – clear responsibilities, cleanly separable."
+
+msgid "Repo"
+msgstr "Repo"
+
+msgid "Rolle"
+msgstr "Role"
+
+msgid ""
+"Schema – die <em>Single Source of Truth</em>. SQLAlchemy-2.0-Modelle + "
+"Alembic-Migrationen, als Paket veröffentlicht."
+msgstr ""
+"Schema – the <em>single source of truth</em>. SQLAlchemy 2.0 models + Alembic"
+" migrations, published as a package."
+
+msgid ""
+"Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die "
+"Datenbank über <code>managed=False</code>-Spiegelmodelle."
+msgstr ""
+"Django web application with single sign-on via Keycloak. Reads and writes the"
+" database through <code>managed=False</code> mirror models."
+
+msgid ""
+"Podman Compose + systemd auf einer eigenen VM (DB + App + Caddy), Backups und"
+" Bootstrap-Skripte."
+msgstr ""
+"Podman Compose + systemd on a dedicated VM (DB + app + Caddy), backups and "
+"bootstrap scripts."
+
+msgid ""
+"Nightly Worker, der Ausbildungsnachweise anhand der digitalen Signatur "
+"automatisch prüft oder bei Fehlern den Menschen einschaltet."
+msgstr ""
+"Nightly worker that automatically checks proofs of enrollment against their "
+"digital signature, or brings in a human when something fails."
+
+msgid "Technologie-Stack"
+msgstr "Technology stack"
+
+msgid "Stack"
+msgstr "Stack"
+
+msgid ""
+"<strong>Sprache &amp; Tooling:</strong> Python 3.14, Paket- und Task-Runner "
+"<code>uv</code> (kein bare <code>pip</code>)."
+msgstr ""
+"<strong>Language &amp; tooling:</strong> Python 3.14, package and task runner"
+" <code>uv</code> (no bare <code>pip</code>)."
+
+msgid ""
+"<strong>Datenbank:</strong> PostgreSQL mit SQLAlchemy 2.0 (declarative, "
+"<code>Mapped[...]</code>) und Alembic-Migrationen."
+msgstr ""
+"<strong>Database:</strong> PostgreSQL with SQLAlchemy 2.0 (declarative, "
+"<code>Mapped[...]</code>) and Alembic migrations."
+
+msgid ""
+"<strong>Web:</strong> Django 6, Server-side-Templates, Bulma + hauseigenes "
+"CA-Design."
+msgstr ""
+"<strong>Web:</strong> Django 6, server-side templates, Bulma + our own CA "
+"design."
+
+msgid ""
+"<strong>Auth:</strong> Single Sign-on über Keycloak (OIDC), das das FreeIPA-"
+"Verzeichnis anbindet."
+msgstr ""
+"<strong>Auth:</strong> Single sign-on via Keycloak (OIDC), which connects to "
+"the FreeIPA directory."
+
+msgid ""
+"<strong>Betrieb:</strong> Podman-Container, systemd, verschlüsselte Offsite-"
+"Backups."
+msgstr ""
+"<strong>Operations:</strong> Podman containers, systemd, encrypted offsite "
+"backups."
+
+msgid ""
+"<strong>Qualität:</strong> pytest in jedem Repo, CI baut und pusht die "
+"Container-Images."
+msgstr ""
+"<strong>Quality:</strong> pytest in every repo; CI builds and pushes the "
+"container images."
+
+msgid "Ein Schema, überall gespiegelt"
+msgstr "One schema, mirrored everywhere"
+
+msgid "Datenmodell"
+msgstr "Data model"
+
+msgid ""
+"Das Datenmodell existiert nur an <em>einer</em> Stelle: in "
+"<code>cartei_db</code>. Eine Schema-Änderung ist immer ein zweistufiger "
+"Schritt – Modell + Alembic-Migration in <code>cartei_db</code>, danach das "
+"gespiegelte <code>managed=False</code>-Modell in Django."
+msgstr ""
+"The data model exists in just <em>one</em> place: <code>cartei_db</code>. A "
+"schema change is always a two-step process – model + Alembic migration in "
+"<code>cartei_db</code>, then the mirrored <code>managed=False</code> model in"
+" Django."
+
+msgid ""
+"Django besitzt hier keine Domänen-Tabellen: <code>manage.py migrate</code> "
+"verwaltet ausschließlich Auth, Sessions und ContentTypes. Fremdschlüssel-"
+"Constraints gehören der Datenbank, nicht dem Framework."
+msgstr ""
+"Django owns no domain tables here: <code>manage.py migrate</code> only "
+"manages auth, sessions and content types. Foreign-key constraints belong to "
+"the database, not the framework."
+
+msgid "Rollenbasierter Zugriff bis auf Feldebene"
+msgstr "Role-based access down to field level"
+
+msgid "Zugriff"
+msgstr "Access"
+
+msgid ""
+"Sichtbarkeit und Editierbarkeit werden pro Feld aufgelöst – anhand der "
+"Gruppen der angemeldeten Person. Extrem granulare Auflösung und klare "
+"Rechtestruktur"
+msgstr ""
+"Visibility and editability are resolved per field – based on the signed-in "
+"person’s groups. Extremely granular resolution and a clear permission "
+"structure."
+
+msgid ""
+"Views sind mit <code>@login_required</code> und einem "
+"<code>@require_group(...)</code>-Decorator abgesichert; das Profilformular "
+"zeigt exakt die Felder, die man sehen darf und Bearbeitungen werden bei jeder"
+" Aktion serverseitig gegengecheckt. Eine automatisch erstellte "
+"Berechtigungsmatrix macht sichtbar, wer was sehen kann."
+msgstr ""
+"Views are protected with <code>@login_required</code> and a "
+"<code>@require_group(...)</code> decorator; the profile form shows exactly "
+"the fields you may see, and edits are re-checked on the server on every "
+"action. An automatically generated permission matrix shows who can see what."
+
+msgid "Audit-Trail auf Datenbankebene"
+msgstr "Audit trail at database level"
+
+msgid "Audit"
+msgstr "Audit"
+
+msgid ""
+"Jede Änderung wird per PostgreSQL-Trigger nach <code>entity_history</code> "
+"geschrieben – unabhängig davon, <em>wie</em> die Zeile geändert wurde "
+"(Django-ORM, rohes SQL, Migration). Die Datenbank selbst hält es fest."
+msgstr ""
+"Every change is written to <code>entity_history</code> by a PostgreSQL "
+"trigger – regardless of <em>how</em> the row was changed (Django ORM, raw "
+"SQL, migration). The database itself keeps the record."
+
+msgid ""
+"Die handelnde Person wird pro Request über eine Middleware / Contextvar "
+"gesetzt, sodass jeder Eintrag der angemeldeten Nutzer:in zugeordnet ist. "
+"Datumsangaben laufen durchgängig im ISO-Format (YMD)."
+msgstr ""
+"The acting person is set per request via a middleware / contextvar, so every "
+"entry is attributed to the signed-in user. Dates are consistently in ISO "
+"format (YMD)."
+
+msgid "Betrieb &amp; Deployment"
+msgstr "Operation &amp; Deployment"
+
+msgid "Ops"
+msgstr "Ops"
+
+msgid ""
+"Eine eigene, gehärtete VM (Datenbank + App + Caddy), betrieben mit Podman "
+"Compose. systemd-Oneshot-Services wrappen <code>podman compose "
+"up/down</code>; <code>.timer</code>-Units treiben nächtliches Image-Update "
+"und Backup."
+msgstr ""
+"A dedicated, hardened VM (database + app + Caddy), run with Podman Compose. "
+"systemd oneshot services wrap <code>podman compose up/down</code>; "
+"<code>.timer</code> units drive the nightly image update and backup."
+
+msgid ""
+"Verschlüsselte Offsite-Backups landen bucket-scoped bei Cloudflare R2 (per "
+"rclone). Der Deploy läuft über <code>curl | bash</code>-Bootstrap-Skripte; "
+"ein <code>operations.md</code>-Runbook dokumentiert den Betrieb."
+msgstr ""
+"Encrypted offsite backups go to Cloudflare R2 with bucket-scoped credentials "
+"(via rclone). Deployment runs through <code>curl | bash</code> bootstrap "
+"scripts; an <code>operations.md</code> runbook documents operations."
+
+msgid "Roadmap &amp; Status"
+msgstr "Roadmap &amp; Status"
+
+msgid "Wo wir stehen – und was als Nächstes kommt."
+msgstr "Where we stand – and what comes next."
+
+msgid "✅ Bereits gebaut &amp; im Einsatz"
+msgstr "✅ Already built &amp; in use"
+
+msgid "Datenbank-Fundament"
+msgstr "Database foundation"
+
+msgid ""
+"Ein zentrales Schema für Gebäude, WGs, Zimmer, Mieter:innen, Abfragen, "
+"Nachweise, Dokumente, Schäden und Übergaben – SQLAlchemy 2.0 + Alembic, mit "
+"lückenlosem Auditing über Postgres-Trigger."
+msgstr ""
+"One central schema for buildings, shared flats, rooms, tenants, queries, "
+"proofs, documents, damages and handovers – SQLAlchemy 2.0 + Alembic, with "
+"full auditing via Postgres triggers."
+
+msgid "Single Sign-on &amp; Rechte"
+msgstr "Single sign-on &amp; permissions"
+
+msgid ""
+"Login über Keycloak, Rechte aus den FreeIPA-Gruppen – bei Änderungen "
+"automatisch nachgeladen. Feld-Zugriffsmatrix, Berechtigungsmatrix für Admins "
+"und die Vertraulichkeitsfreigabe direkt in CArtei."
+msgstr ""
+"Login via Keycloak, permissions from the FreeIPA groups – reloaded "
+"automatically when they change. Field access matrix, permission matrix for "
+"admins and the confidentiality release directly in CArtei."
+
+msgid "Profile, WGs &amp; Zimmer"
+msgstr "Profiles, flats &amp; rooms"
+
+msgid ""
+"Rollen-getrimmte Profile, Zimmerzuordnung inkl. Untermiete, WG-Ansichten mit "
+"Belegung zu jedem Stichtag, Ausstattung und Schäden mit Fotos."
+msgstr ""
+"Role-trimmed profiles, room assignment including subletting, shared-flat "
+"views with occupancy for any reference date, equipment and damage with "
+"photos."
+
+msgid "Dokumente &amp; Übergabeprotokoll"
+msgstr "Documents &amp; handover record"
+
+msgid ""
+"Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro Mieter:in, "
+"eine Dokumentenliste über alle hinweg sowie ein digitales Übergabeprotokoll "
+"mit PDF und Upload des unterschriebenen Scans."
+msgstr ""
+"Tenancy agreement, SEPA mandate, notices and self-commitment per tenant, a "
+"document list across everyone, and a digital handover record with PDF and "
+"upload of the signed scan."
+
+msgid "Ausbildungsnachweise – jetzt automatisch geprüft"
+msgstr "Proofs of enrollment – now checked automatically"
+
+#, python-format
+msgid ""
+"Self-Service-Upload, Prüfung durch die Mietverwaltung und ein nächtlicher "
+"Worker, der die digitale Signatur der Uni Heidelberg (ca. 75&nbsp;%% der "
+"Nachweise) und PH-Bescheinigungen automatisch verifiziert."
+msgstr ""
+"Self-service upload, review by the rent administration and a nightly worker "
+"that automatically verifies the digital signature of Heidelberg University "
+"(approx. 75&nbsp;%% of proofs) and PH certificates."
+
+msgid "Engagement &amp; Briefkastenliste"
+msgstr "Engagement &amp; mailbox list"
+
+msgid ""
+"Engagement-Abfragen mit Cluster-Auswertung, AG-Selbsteintrag und "
+"Mitgliederverwaltung, gruppierter AG-Status. Die Briefkastenabfrage läuft "
+"jetzt über CArtei, die Liste kommt als PDF."
+msgstr ""
+"Engagement queries with cluster evaluation, self-registration for working "
+"groups and member management, grouped working-group status. The mailbox "
+"survey now runs through CArtei, and the list comes as a PDF."
+
+msgid "Onboarding &amp; Intranet-Accounts"
+msgstr "Onboarding &amp; intranet accounts"
+
+msgid ""
+"Intranet-Accounts direkt aus CArtei anlegen, inklusive Willkommens-E-Mail. "
+"Die E-Mail-Adresse kommt verbindlich aus FreeIPA."
+msgstr ""
+"Create intranet accounts directly from CArtei, including a welcome email. The"
+" email address comes authoritatively from FreeIPA."
+
+msgid "Verlauf &amp; Nachvollziehbarkeit"
+msgstr "History &amp; traceability"
+
+msgid ""
+"Audit-Log für Admins, Änderungsverlauf an Mieter:innen und WGs, Ein-/Auszugs-"
+"Diff zwischen zwei Stichtagen und protokollierte Impersonation."
+msgstr ""
+"Audit log for admins, change history on tenants and shared flats, move-"
+"in/move-out diff between two reference dates and logged impersonation."
+
+msgid "Mobil &amp; zweisprachig"
+msgstr "Mobile &amp; bilingual"
+
+msgid ""
+"Alle Kernseiten auf dem Smartphone nutzbar; die Oberfläche gibt es auf "
+"Deutsch und Englisch, die Sprache kommt aus dem Keycloak-Profil."
+msgstr ""
+"All core pages are usable on a smartphone; the interface is available in "
+"German and English, and the language comes from the Keycloak profile."
+
+msgid "Sicherheit &amp; Betrieb"
+msgstr "Security &amp; operations"
+
+msgid "live in Produktion"
+msgstr "live in production"
+
+msgid ""
+"Eigene, gehärtete VM (seit 25.11.2026), CSP und HSTS, Sitzungsverwaltung und "
+"-ablauf, CI mit Tests vor jedem Image-Build, verschlüsselte Offsite-Backups."
+msgstr ""
+"Dedicated, hardened VM (since 25 Nov 2026), CSP and HSTS, session management "
+"and expiry, CI with tests before every image build, encrypted offsite "
+"backups."
+
+msgid "⬜ Backlog – geplant"
+msgstr "⬜ Backlog – planned"
+
+msgid "P1 · Als Nächstes"
+msgstr "P1 · Next up"
+
+msgid "Bewerbungs-Pipeline fürs Belegium"
+msgstr "Application pipeline for Belegium"
+
+msgid ""
+"Von der Bewerbung bis zur Zimmerzuordnung: Bewerber:innen-Übersicht, "
+"Auswahltag mit Einladung und Feedback, WG-Findungstag mit Ranking, Übernahme "
+"als Mieter:in und automatisches Löschen der Bewerbungsdaten. Bewerber:innen "
+"bekommen dafür einen eigenen Datensatz, unabhängig von LDAP."
+msgstr ""
+"From application to room assignment: applicant overview, selection day with "
+"invitation and feedback, shared-flat matching day with ranking, adoption as a"
+" tenant and automatic deletion of the application data. Applicants get their "
+"own record for this, independent of LDAP."
+
+msgid "Raumübergabe komplett"
+msgstr "Complete room handover"
+
+msgid ""
+"Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für "
+"Helfer:innen der Mietverwaltung rund um den Übergabetermin, "
+"Wohnungsgeberbescheinigung und Kautionsberechnung aus den Schäden."
+msgstr ""
+"Assign and list handovers for every move-in and move-out, permissions for "
+"rent-administration helpers around the handover appointment, landlord "
+"confirmation (Wohnungsgeberbescheinigung) and deposit calculation based on "
+"the damage."
+
+msgid "Engagement-Prüfung II &amp; Statistiken"
+msgstr "Engagement review II &amp; statistics"
+
+msgid ""
+"Engagement wird erst mit einem gemeinsam eingereichten AG-Bericht "
+"festgeschrieben; dazu Statistiken, wo im Haus wie viel Engagement steckt."
+msgstr ""
+"Engagement is only finalised with a jointly submitted working-group report; "
+"plus statistics on where in the house how much engagement happens."
+
+msgid "Untermiet-Formular"
+msgstr "Sublet form"
+
+msgid ""
+"Unterschriebenes Formular an der Untermiete hochladen, mit Warnung in den "
+"Listen, wo es fehlt."
+msgstr ""
+"Upload the signed form for a sublet, with a warning in the lists where it is "
+"missing."
+
+msgid "P2 · Erweiterungen"
+msgstr "P2 · Extensions"
+
+msgid "WG-Gruppen fürs Intranet"
+msgstr "Shared-flat groups for the intranet"
+
+msgid ""
+"LDAP-Gruppen (WG, Haus) aus den Zimmerzuordnungen pflegen – für WLAN und "
+"Abstimmungen in OpenSlides."
+msgstr ""
+"Maintain LDAP groups (shared flat, house) from the room assignments – for Wi-"
+"Fi and votes in OpenSlides."
+
+msgid "Wohnheimsverein-Verwaltung"
+msgstr "Dormitory association management"
+
+msgid ""
+"Mitglieder mit dem Mietstatus abgleichen, z.&nbsp;B. für das Stimmrecht."
+msgstr "Reconcile members with their tenancy status, e.g. for voting rights."
+
+msgid "Feldgenaue Änderungsansicht"
+msgstr "Field-level change view"
+
+msgid ""
+"Jeden geänderten Wert zwischen zwei Stichtagen zeigen – über Ein- und Auszüge"
+" hinaus."
+msgstr ""
+"Show every changed value between two reference dates – beyond move-ins and "
+"move-outs."
+
+msgid "Rechte &amp; Absicherung schärfen"
+msgstr "Tighter permissions &amp; safeguards"
+
+msgid ""
+"Zusätzliche Bestätigung bei der Vertraulichkeitsfreigabe, Zugriffsrechte für "
+"die Briefkastenliste, feste Liste zeichnungsberechtigter Personen der GmbH."
+msgstr ""
+"Additional confirmation for the confidentiality release, access rights for "
+"the mailbox list, a fixed list of persons authorised to sign for the GmbH."
+
+msgid "Feinschliff"
+msgstr "Polish"
+
+msgid ""
+"Restliche Seiten übersetzen, Tooltips, Fotoeinverständnis für die AG "
+"Öffentlichkeitsarbeit, Sitzungsverlauf für Admins."
+msgstr ""
+"Translate remaining pages, tooltips, photo consent for the public relations "
+"working group, session history for admins."
+
+msgid "P3 · Größer / später"
+msgstr "P3 · Larger / later"
+
+msgid "Miet-/Nebenkostenabrechnung"
+msgstr "Rent and service charge statement"
+
+msgid ""
+"Mieten und Nebenkostenabrechnung im Datenmodell; schaltet die Finanzierung-"
+"Rolle und den Zahlungsbereich frei."
+msgstr ""
+"Rents and utilities billing in the data model; unlocks the finance role and "
+"the payments area."
+
+msgid "Soli-Miete: Verwaltung + Min/Max"
+msgstr "Solidarity rent: administration + min/max"
+
+msgid "Management-Oberfläche und feste Grenzen, sobald die Limits feststehen."
+msgstr "Management interface and fixed limits once the limits are decided."
+
+msgid "Benachrichtigungen"
+msgstr "Notifications"
+
+msgid "E-Mail-Erinnerungen für Engagement-Fristen und ablaufende Nachweise."
+msgstr "Email reminders for engagement check deadlines and expiring proofs."
+
+msgid "Raum-Management &amp; Notizen an Clustern/WGs"
+msgstr "Room management &amp; notes on clusters/shared flats"
+
+msgid ""
+"Gebäude, WGs und Zimmer selbst anlegen; interne Notizen auch an Clustern und "
+"WGs."
+msgstr ""
+"Create buildings, shared flats and rooms yourself; internal notes on clusters"
+" and shared flats too."
+
+msgid "Nummern verweisen auf GitHub-Issues. Stand 29.11.2026."
+msgstr "Numbers refer to GitHub issues. As of 29 Nov 2026."
+
 msgid "Profil vervollständigen"
 msgstr "Complete your profile"
 
@@ -1146,12 +1825,6 @@ msgstr "since %(from)s"
 msgid "Ausbildungsnachweis"
 msgstr "Proof of enrollment"
 
-msgid "Datei"
-msgstr "File"
-
-msgid "Typ"
-msgstr "Type"
-
 msgid "Fach / Bereich"
 msgstr "Subject / field"
 
@@ -1160,9 +1833,6 @@ msgstr "Institution"
 
 msgid "Gültig bis"
 msgstr "Valid until"
-
-msgid "Hochgeladen"
-msgstr "Uploaded"
 
 msgid "Prüfung erforderlich"
 msgstr "Review required"
@@ -1354,9 +2024,6 @@ msgstr "Current"
 msgid "Ehemalige"
 msgstr "Former"
 
-msgid "Alle"
-msgstr "All"
-
 msgid "nur Untermiete"
 msgstr "sublets only"
 
@@ -1410,9 +2077,6 @@ msgid_plural "%(n)s Bewohner*innen"
 msgstr[0] "%(n)s resident"
 msgstr[1] "%(n)s residents"
 
-msgid "Filter…"
-msgstr "Filter…"
-
 msgid "vollständig"
 msgstr "complete"
 
@@ -1441,9 +2105,6 @@ msgstr "%(n)s× legal docs incomplete"
 
 msgid "Keine Bewohner*innen gefunden."
 msgstr "No residents found."
-
-msgid "Keine Treffer für die aktuellen Filter."
-msgstr "No matches for the current filters."
 
 msgid "Stichtag"
 msgstr "Reference date"
@@ -1500,14 +2161,8 @@ msgstr "Past occupancies (%(n)s)"
 msgid "Bewohner*in zuordnen"
 msgstr "Assign resident"
 
-msgid "Bewohner*in"
-msgstr "Resident"
-
 msgid "Zuordnen"
 msgstr "Assign"
-
-msgid "Übergabe starten"
-msgstr "Start handover"
 
 #, python-format
 msgid "letzte Übergabe (%(d)s)"
