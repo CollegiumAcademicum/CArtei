@@ -39,6 +39,7 @@ ASSIGNMENT_LABELS = {
     "key_received": _("Schlüssel erhalten"), "key_returned": _("Schlüssel wieder abgegeben"),
     "is_sublet": _("Untermiete"), "sublet_of_tenant_id": _("Untervermietet von"),
     "deposit_iban": _("Kaution IBAN"),
+    "deposit_amount": _("Kaution Betrag"),
 }
 TENANT_LABELS = {f.name: f.label for s in SECTIONS for f in s.fields}
 IBAN_READERS = frozenset({"mietverwaltung", "admin"})  # who gets the editable room card
@@ -139,7 +140,10 @@ def _edits(entity_type, ids, labels, names, what):
 
 
 def _assignment_events(assignments, roles, names, with_tenant):
-    labels = {k: v for k, v in ASSIGNMENT_LABELS.items() if k != "deposit_iban" or IBAN_READERS & roles}
+    labels = {
+        k: v for k, v in ASSIGNMENT_LABELS.items()
+        if k not in {"deposit_iban", "deposit_amount"} or IBAN_READERS & roles
+    }
     by_id = {a.pk: a for a in assignments}
 
     def what(a):

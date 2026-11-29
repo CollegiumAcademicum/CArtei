@@ -1,5 +1,6 @@
 {# CArtei/app/templates/app/handover/recap.html #}
 {% extends "app/base.html" %}
+{% load i18n %}
 {% block content %}
 <div class="ca-card" style="max-width:720px;margin:1.5rem auto;">
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;">Übergabe – {{ u.room.wg.name }} {{ u.room.name }}</h1>
@@ -10,6 +11,25 @@
   {% include "app/_damages.html" with title="Schäden am Zimmer" open_damages=room_open fixed_damages=room_fixed kind="room" can_fix=False next=request.path %}
   <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
   {% include "app/_damages.html" with title="Schäden an Gemeinschaftsflächen" open_damages=wg_open fixed_damages=wg_fixed kind="wg" can_fix=False next=request.path %}
+  {% if deposit_breakdown %}
+    <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
+    <div class="ca-deposit-recap">
+      <div>
+        <strong>{% translate "Voraussichtlicher Kautionsabzug:" %}</strong> {{ deposit_breakdown.final_deduction|floatformat:2 }} €
+        <span class="ca-deposit-recap-sub">
+          {% if deposit_breakdown.refund_amount is not None %}
+            ({% translate "Auszahlung:" %} {{ deposit_breakdown.refund_amount|floatformat:2 }} € {% translate "von" %} {{ deposit_breakdown.deposit_amount|floatformat:2 }} €)
+          {% else %}
+            ({% translate "Kaution noch nicht hinterlegt" %})
+          {% endif %}
+        </span>
+      </div>
+      <div class="ca-deposit-actions">
+        <a href="{% url 'deposit_detail' u.outgoing_assignment.pk %}" class="ca-button ca-deposit-btn-sm">{% translate "Kautionsabrechnung" %}</a>
+        <a href="{% url 'deposit_pdf' u.outgoing_assignment.pk %}" target="_blank" class="ca-button-outline ca-deposit-btn-sm">{% translate "PDF" %}</a>
+      </div>
+    </div>
+  {% endif %}
   {% if u.completed_at %}
     <p style="color:#6a6a6a;margin-top:1rem;">Abgeschlossen am {{ u.completed_at|date:"Y-m-d H:i" }}.</p>
   {% else %}

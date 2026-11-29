@@ -1665,13 +1665,15 @@ msgstr ""
 "be ended here."
 
 #, python-format
-msgid "Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
+msgid ""
+"Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
 msgstr ""
 "Joining %(cn)s (%(uid)s): change could not be verified. Please reload the "
 "page."
 
 #, python-format
-msgid "Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
+msgid ""
+"Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
 msgstr ""
 "Leaving %(cn)s (%(uid)s): change could not be verified. Please reload the "
 "page."
@@ -1824,3 +1826,194 @@ msgstr "Could not create the account: %(exc)s"
 #, python-format
 msgid "Account angelegt: %(uid)s — Willkommens-E-Mail an %(email)s"
 msgstr "Account created: %(uid)s — welcome email sent to %(email)s"
+
+msgid "Kaution-Tarife"
+msgstr "Deposit tariffs"
+
+msgid "Kaution Betrag"
+msgstr "Deposit amount"
+
+msgid "Kaution-Basiskosten"
+msgstr "Deposit base costs"
+
+msgid "Kaution-Basiskosten (Schadenstarife)"
+msgstr "Deposit base costs (damage tariffs)"
+
+msgid ""
+"Basisbeträge in EUR für automatische Kautionsabzüge. Können bei jeder "
+"Abrechnung individuell überschrieben werden."
+msgstr ""
+"Base amounts in EUR for automatic deposit deductions. Can be overridden "
+"individually per settlement."
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Zimmerschäden nach Größe"
+msgstr "Room damages by size"
+
+msgid "Schadenskategorie"
+msgstr "Damage category"
+
+msgid "Sonstiges (ohne feste Größe — Standard-Fallback)"
+msgstr "Other (no fixed size — default fallback)"
+
+msgid "Fehlende Schlüssel"
+msgstr "Missing keys"
+
+msgid "Tarife speichern"
+msgstr "Save tariffs"
+
+msgid "Kautionsabrechnung"
+msgstr "Deposit settlement"
+
+msgid "laufend"
+msgstr "ongoing"
+
+msgid "Auszahlungs-IBAN:"
+msgstr "Payout IBAN:"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Abgerechnet am"
+msgstr "Settled on"
+
+msgid "Entwurf / Offen"
+msgstr "Draft / Open"
+
+msgid "PDF (Typst)"
+msgstr "PDF (Typst)"
+
+msgid "Basiskosten-Tarife"
+msgstr "Base cost tariffs"
+
+msgid "Zur Bewohner:in"
+msgstr "To resident"
+
+msgid ""
+"Für diese Belegung ist noch keine Kaution hinterlegt. Bitte den "
+"Kautionsbetrag eintragen, bevor die Abrechnung abgeschlossen wird."
+msgstr ""
+"No deposit amount is recorded for this assignment yet. Please enter the "
+"deposit amount before settling."
+
+msgid ""
+"Mindestens ein Schaden („Sonstiges“ oder ohne Größenangabe) hat keinen "
+"automatischen Tarif — bitte Betrag manuell eintragen."
+msgstr ""
+"At least one damage (\"Other\" or without size) has no automatic tariff — "
+"please enter an amount manually."
+
+msgid "Hinterlegte Kaution (€)"
+msgstr "Recorded deposit (€)"
+
+msgid "nicht hinterlegt"
+msgstr "not recorded"
+
+msgid "Berechneter Abzug"
+msgstr "Calculated deduction"
+
+msgid "Übersteigt Kaution um"
+msgstr "Exceeds deposit by"
+
+msgid "Manueller Gesamtabzug (€, optional)"
+msgstr "Manual total deduction (€, optional)"
+
+msgid "leer = automatisch"
+msgstr "empty = automatic"
+
+msgid "Auszahlungsbetrag"
+msgstr "Refund amount"
+
+msgid "Zimmerschäden & fehlende Schlüssel im Mietzeitraum"
+msgstr "Room damages & missing keys during tenancy"
+
+msgid "Position"
+msgstr "Item"
+
+msgid "Basiskosten"
+msgstr "Base cost"
+
+msgid "Manueller Betrag (€)"
+msgstr "Manual amount (€)"
+
+msgid "Begründung / Notiz"
+msgstr "Reason / Note"
+
+msgid "inzwischen behoben"
+msgstr "fixed since"
+
+msgid "Foto ansehen"
+msgstr "View photo"
+
+msgid "z. B. Kulanz / Kostenvoranschlag"
+msgstr "e.g. goodwill / repair quote"
+
+msgid "Keine Zimmerschäden oder fehlenden Schlüssel im Mietzeitraum."
+msgstr "No room damages or missing keys during tenancy."
+
+msgid "Allgemeine Notiz zur Kautionsabrechnung"
+msgstr "General settlement note"
+
+msgid "Begründung für Gesamtanpassungen oder Hinweise für die Auszahlung…"
+msgstr "Reason for total adjustments or payout notes…"
+
+msgid "Berechnung speichern"
+msgstr "Save calculation"
+
+msgid "Als abgerechnet markieren"
+msgstr "Mark as settled"
+
+msgid "Wieder öffnen"
+msgstr "Reopen"
+
+msgid "Voraussichtlicher Kautionsabzug:"
+msgstr "Estimated deposit deduction:"
+
+msgid "Auszahlung:"
+msgstr "Refund:"
+
+msgid "Kaution noch nicht hinterlegt"
+msgstr "Deposit not yet recorded"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Zimmerschlüssel nicht zurückgegeben"
+msgstr "Room key not returned"
+
+msgid "Briefkastenschlüssel nicht zurückgegeben"
+msgstr "Mailbox key not returned"
+
+msgid "ohne Größe"
+msgstr "no size"
+
+msgid "Basiskosten für Schäden und Schlüssel gespeichert."
+msgstr "Base costs for damages and keys saved."
+
+msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben (z. B. 25,00)."
+msgstr "Invalid amount — please enter non-negative numbers only (e.g. 25.00)."
+
+msgid "Diese Kautionsabrechnung ist bereits abgeschlossen."
+msgstr "This deposit settlement is already finalized."
+
+msgid "Kautionsabrechnung wieder geöffnet."
+msgstr "Deposit settlement reopened."
+
+msgid ""
+"Ohne hinterlegte Kaution kann die Abrechnung nicht abgeschlossen werden."
+msgstr "Cannot finalize settlement without a recorded deposit amount."
+
+msgid ""
+"Der manuelle Gesamtabzug darf die hinterlegte Kaution nicht übersteigen."
+msgstr "Manual total deduction must not exceed the recorded deposit."
+
+msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben."
+msgstr "Invalid amount — please enter non-negative numbers only."
+
+msgid "Kautionsabrechnung als abgerechnet markiert."
+msgstr "Deposit settlement marked as settled."
+
+msgid "Kautionsberechnung gespeichert."
+msgstr "Deposit calculation saved."

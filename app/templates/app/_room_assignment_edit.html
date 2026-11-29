@@ -29,6 +29,7 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
         {% if assignment.key_returned %}<span class="ca-room-badge">{% translate "Schlüssel abgegeben" %} {{ assignment.key_returned }}</span>{% endif %}
       </span>
       {% if can_see_assignment_docs %}{% include "app/_assignment_documents.html" with mode="status" %}{% endif %}
+      {% if can_view_deposit %}<div class="ca-deposit-link-row"><a href="{% url 'deposit_detail' assignment.pk %}" class="ca-button-outline ca-deposit-btn-xs">{% translate "Kautionsabrechnung" %}</a></div>{% endif %}
     </div>
     {% if aform %}<button type="button" class="ca-room-edit-btn">{% translate "✎ Bearbeiten" %}</button>{% endif %}
   </div>

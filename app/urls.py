@@ -1,6 +1,6 @@
 from django.urls import path
 
-from app.views import abfragen, admin_views, ag_membership, damages, dashboard, document, enrollment_proof, handover, impersonation, landing, notes, profile_setup, rooms, tenant
+from app.views import abfragen, admin_views, ag_membership, damages, dashboard, deposit, document, enrollment_proof, handover, impersonation, landing, notes, profile_setup, rooms, tenant
 
 urlpatterns = [
     path("info/", landing.landing, name="landing"),
@@ -51,6 +51,9 @@ urlpatterns = [
     path("damages/wg/<int:pk>/fix/", damages.wg_damage_fix, name="wg_damage_fix"),
     path("damages/<str:kind>/<int:pk>/photo/set/", damages.damage_photo_set, name="damage_photo_set"),
     path("damages/<str:kind>/<int:pk>/photo/", damages.damage_photo, name="damage_photo"),
+    path("kaution/tarife/", deposit.deposit_tariffs, name="deposit_tariffs"),
+    path("assignments/<int:assignment_pk>/kaution/", deposit.deposit_detail, name="deposit_detail"),
+    path("assignments/<int:assignment_pk>/kaution/pdf/", deposit.deposit_pdf, name="deposit_pdf"),
     path("notes/add/", notes.add_note, name="note_add"),
     path("notes/<int:pk>/delete/", notes.delete_note, name="note_delete"),
     path("admin/", admin_views.admin_portal, name="admin_portal"),

@@ -743,3 +743,51 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 }
 .ag-undo-add, tr.ag-removing .remove-btn { border-color: #ccc; color: #555; }
 .ag-member-note { color: #7a7a7a; font-size: 0.8rem; margin: -0.5rem 0 1rem; }
+
+/* ── Deposit (Kaution) tariffs & settlement ── */
+.ca-deposit-card { max-width: 920px; margin: 0 auto; }
+.ca-deposit-tariffs-card { max-width: 860px; margin: 0 auto; }
+.ca-deposit-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.ca-deposit-title { font-size: 1.4rem; font-weight: 700; margin: 0; }
+.ca-deposit-sub { color: #7a7a7a; font-size: 0.9rem; margin: 0.25rem 0 0; }
+.ca-deposit-meta { color: #7a7a7a; font-size: 0.85rem; margin: 0.25rem 0 0; }
+.ca-deposit-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.ca-deposit-section { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+.ca-deposit-summary {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem; margin-bottom: 1.25rem; padding: 1rem;
+  background: #fafafa; border-radius: 6px; border: 1px solid #eee;
+}
+.ca-deposit-stat { font-size: 1.25rem; font-weight: 700; }
+.ca-deposit-refund { font-size: 1.35rem; font-weight: 700; color: #1b7a43; }
+.ca-deposit-excess { font-size: 0.8rem; color: #b00; }
+.ca-deposit-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ca-deposit-table { font-size: 0.9rem; }
+.ca-deposit-num-col { text-align: right !important; width: 140px; }
+.ca-deposit-money-input { width: 110px; text-align: right; }
+.ca-deposit-full-input { width: 100%; }
+.ca-deposit-note-box { margin-top: 1rem; }
+.ca-deposit-footer-actions { margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.ca-deposit-warn {
+  margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px;
+  background: #fff6db; border: 1px solid #f0d58c; color: #664d03; font-size: 0.9rem;
+}
+.ca-deposit-clean { color: #1b7a43; margin-bottom: 1rem; }
+.ca-deposit-recap {
+  padding: 0.75rem; background: #fafafa; border: 1px solid #eee; border-radius: 6px;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.ca-deposit-recap-sub { color: #666; font-size: 0.88rem; }
+.ca-deposit-btn-sm { padding: 0.25rem 0.75rem; font-size: 0.85rem; text-decoration: none; display: inline-block; }
+.ca-deposit-btn-xs { padding: 0.12rem 0.5rem; font-size: 0.8rem; text-decoration: none; display: inline-block; }
+.ca-deposit-link-row { margin-top: 0.35rem; }
+.ca-deposit-muted { font-size: 0.82rem; color: #666; }
+
+@media (max-width: 600px) {
+  .ca-deposit-summary { grid-template-columns: 1fr; }
+  .ca-deposit-money-input { width: 92px; }
+  .ca-deposit-num-col { width: 110px; }
+}

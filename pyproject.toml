@@ -12,7 +12,7 @@ dependencies = [
     "python-freeipa>=1.0",
     "mozilla-django-oidc>=5.0.2",
     "python-ldap>=3.4.8",
-    "typst>=0.14",
+    "typst>=0.15.2",
 ]
 
 [dependency-groups]

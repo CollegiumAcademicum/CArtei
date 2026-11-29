@@ -212,6 +212,7 @@ class TenantRoomAssignment(models.Model):
     key_received = models.DateField(null=True, blank=True)
     key_returned = models.DateField(null=True, blank=True)
     deposit_iban = models.CharField(max_length=255, null=True, blank=True)
+    deposit_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
 
     class Meta:
         managed = False
@@ -650,3 +651,45 @@ class EntityHistory(models.Model):
     class Meta:
         managed = False
         db_table = "entity_history"
+
+
+class DamageCost(models.Model):
+    """Mirror of cartei_db.damage_cost — configurable base deduction cost per
+    damage line + size (and key replacement fees). `size` is NULL for sizeless items."""
+
+    line = models.TextField()
+    size = models.TextField(null=True, blank=True)
+    base_cost = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+
+    class Meta:
+        managed = False
+        db_table = "damage_cost"
+        unique_together = (("line", "size"),)
+
+
+class DepositSettlement(models.Model):
+    """Mirror of cartei_db.deposit_settlement — Kautionsabrechnung per assignment.
+
+    `deposit_amount`, `calculated_deduction`, and `settled_items` are NULL
+    while open/draft and populated as a frozen snapshot when settled.
+    """
+
+    assignment = models.OneToOneField(
+        TenantRoomAssignment, on_delete=models.DO_NOTHING, db_constraint=False,
+        related_name="deposit_settlement", db_column="assignment_id",
+    )
+    override_deduction = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    item_overrides = models.JSONField(default=dict)
+    note = models.TextField(null=True, blank=True)
+    settled_at = models.DateTimeField(null=True, blank=True)
+    settled_by = models.ForeignKey(
+        Tenant, null=True, blank=True, on_delete=models.DO_NOTHING,
+        db_constraint=False, related_name="+", db_column="settled_by_id",
+    )
+    deposit_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    calculated_deduction = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    settled_items = models.JSONField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "deposit_settlement"

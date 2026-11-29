@@ -1,7 +1,9 @@
 from django.conf import settings
 
+from app.deposit import can_edit_tariffs
 from app.middleware import can_impersonate
 from app.models import Tenant
+from app.tenant_access import global_roles
 
 
 def privileged(request):
@@ -10,6 +12,7 @@ def privileged(request):
     return {
         "current_tenant": Tenant.objects.filter(intranet_username=request.user.username).first(),
         "can_impersonate": can_impersonate(request.user),
+        "can_edit_deposit_tariffs": can_edit_tariffs(global_roles(request.user)),
     }
 
 

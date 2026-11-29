@@ -35,6 +35,7 @@
       <a href="{% url 'wg_list' %}" class="navbar-item ca-navbar-admin">WGs</a>
       <a href="{% url 'document_list' %}" class="navbar-item ca-navbar-admin">{% translate "Dokumente" %}</a>
       <a href="{% url 'abfragen_list' %}" class="navbar-item ca-navbar-admin">{% translate "Abfragen" %}</a>
+      {% if can_edit_deposit_tariffs %}<a href="{% url 'deposit_tariffs' %}" class="navbar-item ca-navbar-admin">{% translate "Kaution-Tarife" %}</a>{% endif %}
       <a href="{% url 'admin_portal' %}" class="navbar-item ca-navbar-admin">Admin</a>
       {% endif %}
       {% if current_tenant and not request.profile_setup_required %}<a href="{% url 'tenant_detail' current_tenant.pk %}" class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</a>{% else %}<span class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>{% endif %}
@@ -114,7 +115,9 @@ document.addEventListener('submit', function(e) {
   }
   var scrollY = window.scrollY; // held across the swap; restored after re-layout
   var responseNonce = null;
-  fetch(f.action || location.href, { method: 'POST', body: new FormData(f) })
+  var fd = new FormData(f);
+  if (e.submitter && e.submitter.name) fd.set(e.submitter.name, e.submitter.value);
+  fetch(f.action || location.href, { method: 'POST', body: fd })
     .then(function(r) {
       // Error page (e.g. 404: already deleted in another tab) has no .ca-main to
       // swap in — say so and reload so the page shows the current state.
