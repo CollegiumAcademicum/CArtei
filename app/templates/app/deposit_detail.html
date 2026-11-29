@@ -1,0 +1,183 @@
+{% extends "app/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Kautionsabrechnung" %} — {{ assignment.tenant.first_name }} {{ assignment.tenant.last_name }}{% endblock %}
+{% block content %}
+<div class="ca-card ca-deposit-card">
+  <div class="ca-deposit-header">
+    <div>
+      <h1 class="ca-deposit-title">
+        {% translate "Kautionsabrechnung" %} — {{ assignment.tenant.first_name }} {{ assignment.tenant.last_name }}
+      </h1>
+      <p class="ca-deposit-sub">
+        {{ assignment.room.wg.building.name }} · {{ assignment.room.wg.name }} · {{ assignment.room.name }}
+        ({{ assignment.moved_in|date:"d.m.Y" }} – {% if assignment.moved_out %}{{ assignment.moved_out|date:"d.m.Y" }}{% else %}{% translate "laufend" %}{% endif %})
+        {% if assignment.is_sublet %}
+          <span class="ca-pill ca-pill-sublet">{% translate "Untermiete" %}</span>
+        {% endif %}
+      </p>
+      <p class="ca-deposit-meta">
+        {% translate "Auszahlungs-IBAN:" %} <code>{{ assignment.deposit_iban|default:"—" }}</code>
+        · {% translate "Status:" %}
+        {% if breakdown.is_settled %}
+          <span class="ca-pill ca-pill-yes">{% translate "Abgerechnet am" %} {{ breakdown.settlement.settled_at|date:"d.m.Y" }}</span>
+        {% else %}
+          <span class="ca-pill ca-pill-yellow">{% translate "Entwurf / Offen" %}</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="ca-deposit-actions">
+      <a href="{% url 'deposit_pdf' assignment.pk %}" target="_blank" class="ca-button ca-deposit-btn-sm">{% translate "PDF (Typst)" %}</a>
+      {% if can_edit %}
+        <a href="{% url 'deposit_tariffs' %}" class="ca-button-outline ca-deposit-btn-sm">{% translate "Basiskosten-Tarife" %}</a>
+      {% endif %}
+      <a href="{% url 'tenant_detail' assignment.tenant_id %}" class="ca-button-outline ca-deposit-btn-sm">{% translate "Zur Bewohner:in" %}</a>
+    </div>
+  </div>
+
+  {% if breakdown.deposit_amount is None %}
+    <div class="ca-deposit-warn">
+      {% translate "Für diese Belegung ist noch keine Kaution hinterlegt. Bitte den Kautionsbetrag eintragen, bevor die Abrechnung abgeschlossen wird." %}
+    </div>
+  {% endif %}
+
+  {% if breakdown.has_unpriced_items %}
+    <div class="ca-deposit-warn">
+      {% translate "Mindestens ein Schaden („Sonstiges“ oder ohne Größenangabe) hat keinen automatischen Tarif — bitte Betrag manuell eintragen." %}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'deposit_detail' assignment.pk %}">
+    {% csrf_token %}
+
+    <div class="ca-deposit-summary">
+      <div>
+        <label class="ca-field-label" for="id_deposit_amount">{% translate "Hinterlegte Kaution (€)" %}</label>
+        {% if can_edit and not breakdown.is_settled %}
+          <input id="id_deposit_amount" type="number" step="0.01" min="0" name="deposit_amount"
+                 value="{% if breakdown.deposit_amount is not None %}{{ breakdown.deposit_amount|stringformat:'.2f' }}{% endif %}"
+                 placeholder="{% translate 'nicht hinterlegt' %}" class="ca-input">
+        {% else %}
+          <div class="ca-deposit-stat">
+            {% if breakdown.deposit_amount is not None %}{{ breakdown.deposit_amount|floatformat:2 }} €{% else %}{% translate "nicht hinterlegt" %}{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="ca-field-label">{% translate "Berechneter Abzug" %}</div>
+        <div class="ca-deposit-stat">{{ breakdown.calculated_deduction|floatformat:2 }} €</div>
+        {% if breakdown.excess_cost > 0 %}
+          <div class="ca-deposit-excess">{% translate "Übersteigt Kaution um" %} {{ breakdown.excess_cost|floatformat:2 }} €</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="ca-field-label" for="id_override_deduction">{% translate "Manueller Gesamtabzug (€, optional)" %}</label>
+        {% if can_edit and not breakdown.is_settled %}
+          <input id="id_override_deduction" type="number" step="0.01" min="0" name="override_deduction"
+                 value="{% if breakdown.override_deduction is not None %}{{ breakdown.override_deduction|stringformat:'.2f' }}{% endif %}"
+                 placeholder="{% translate 'leer = automatisch' %}" class="ca-input">
+        {% else %}
+          <div class="ca-deposit-stat">
+            {% if breakdown.override_deduction is not None %}{{ breakdown.override_deduction|floatformat:2 }} €{% else %}—{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="ca-field-label">{% translate "Auszahlungsbetrag" %}</div>
+        <div class="ca-deposit-refund">
+          {% if breakdown.refund_amount is not None %}{{ breakdown.refund_amount|floatformat:2 }} €{% else %}—{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <h2 class="ca-deposit-section">
+      {% translate "Zimmerschäden & fehlende Schlüssel im Mietzeitraum" %}
+    </h2>
+
+    {% if breakdown.items %}
+      <div class="ca-deposit-table-wrap">
+        <table class="table is-fullwidth is-striped ca-deposit-table">
+          <thead>
+            <tr>
+              <th>{% translate "Position" %}</th>
+              <th>{% translate "Datum" %}</th>
+              <th class="ca-deposit-num-col">{% translate "Basiskosten" %}</th>
+              <th class="ca-deposit-num-col">{% translate "Manueller Betrag (€)" %}</th>
+              <th>{% translate "Begründung / Notiz" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in breakdown.items %}
+              <tr>
+                <td>
+                  <strong>{{ item.label }}</strong>
+                  {% if item.detail %}<span class="ca-deposit-muted">({{ item.detail }})</span>{% endif %}
+                  {% if item.is_fixed %}<span class="ca-pill ca-pill-no">{% translate "inzwischen behoben" %}</span>{% endif %}
+                  {% if item.note %}<div class="ca-deposit-muted">{{ item.note }}</div>{% endif %}
+                  {% if item.has_photo %}
+                    <div><a href="{% url 'damage_photo' 'room' item.damage_id %}" target="_blank" class="ca-deposit-muted">{% translate "Foto ansehen" %}</a></div>
+                  {% endif %}
+                </td>
+                <td>{% if item.created_at %}{{ item.created_at|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+                <td class="ca-deposit-num-col">{{ item.base_cost|floatformat:2 }} €</td>
+                <td class="ca-deposit-num-col">
+                  {% if can_edit and not breakdown.is_settled %}
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      name="item_override_{{ item.key }}"
+                      value="{% if item.override_amount is not None %}{{ item.override_amount|stringformat:'.2f' }}{% endif %}"
+                      placeholder="{{ item.base_cost|stringformat:'.2f' }}"
+                      class="ca-input ca-deposit-money-input"
+                    >
+                  {% else %}
+                    {% if item.override_amount is not None %}{{ item.override_amount|floatformat:2 }} €{% else %}—{% endif %}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if can_edit and not breakdown.is_settled %}
+                    <input
+                      type="text"
+                      name="item_note_{{ item.key }}"
+                      value="{{ item.override_note }}"
+                      placeholder="{% translate 'z. B. Kulanz / Kostenvoranschlag' %}"
+                      class="ca-input ca-deposit-full-input"
+                    >
+                  {% else %}
+                    {{ item.override_note|default:"—" }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="ca-deposit-clean">{% translate "Keine Zimmerschäden oder fehlenden Schlüssel im Mietzeitraum." %}</p>
+    {% endif %}
+
+    <div class="ca-deposit-note-box">
+      <label class="ca-field-label" for="id_note">{% translate "Allgemeine Notiz zur Kautionsabrechnung" %}</label>
+      {% if can_edit and not breakdown.is_settled %}
+        <textarea id="id_note" name="note" rows="2" class="ca-input ca-deposit-full-input"
+                  placeholder="{% translate 'Begründung für Gesamtanpassungen oder Hinweise für die Auszahlung…' %}">{% if breakdown.settlement and breakdown.settlement.note %}{{ breakdown.settlement.note }}{% endif %}</textarea>
+      {% else %}
+        <p>{{ breakdown.settlement.note|default:"—" }}</p>
+      {% endif %}
+    </div>
+
+    {% if can_edit %}
+      <div class="ca-deposit-footer-actions">
+        {% if not breakdown.is_settled %}
+          <button type="submit" name="settlement_action" value="save" class="ca-button">{% translate "Berechnung speichern" %}</button>
+          {% if breakdown.deposit_amount is not None %}
+            <button type="submit" name="settlement_action" value="settle" class="ca-button-outline">{% translate "Als abgerechnet markieren" %}</button>
+          {% endif %}
+        {% else %}
+          <button type="submit" name="settlement_action" value="reopen" class="ca-button-outline">{% translate "Wieder öffnen" %}</button>
+        {% endif %}
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

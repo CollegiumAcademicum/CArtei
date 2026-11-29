@@ -3,12 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.timezone import now
+from django.utils.timezone import localdate, now
 from django.views.decorators.http import require_POST
 
+from app.deposit import calculate_deposit, can_view_deposit
 from app.damages import author_for
 from app.forms import StartHandoverForm
-from app.handover import STEPS, can_conduct_handover, existing_open_damages
+from app.handover import STEPS, can_conduct_handover, existing_open_damages, recap_damages
 from app.models import (
     DamageSize, Room, RoomDamage, RoomDamageLine, TenantRoomAssignment,
     Uebergabe, WGDamage, WGDamageLine,
@@ -128,9 +129,15 @@ def complete(request, pk):
 def recap(request, pk):
     _require_conduct(request)
     u = get_object_or_404(Uebergabe, pk=pk)
-    from app.handover import recap_damages
     (room_open, room_fixed), (wg_open, wg_fixed) = recap_damages(u)
+    deposit_breakdown = None
+    if u.outgoing_assignment and can_view_deposit(global_roles(request.user)):
+        deposit_breakdown = calculate_deposit(
+            u.outgoing_assignment,
+            as_of_date=localdate(u.conducted_at),
+        )
     return render(request, "app/handover/recap.html", {
         "u": u, "room_open": room_open, "room_fixed": room_fixed,
         "wg_open": wg_open, "wg_fixed": wg_fixed,
+        "deposit_breakdown": deposit_breakdown,
     })

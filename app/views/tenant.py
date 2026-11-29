@@ -28,6 +28,7 @@ from app.models import (
     EnrollmentProof, InternalNote, Tenant, TenantRoomAssignment,
     RoomDamage, WGDamage, RoomDamageLine, WGDamageLine, DamageSize,
 )
+from app.deposit import can_view_deposit
 from app.damages import can_view_damages, can_fix_damage, open_and_fixed
 from app.residency import has_active_assignment, set_move_dates
 from app.tenant_access import (
@@ -695,6 +696,7 @@ def tenant_detail(request: HttpRequest, pk: int):
     show_assignment_damages = can_view_damages(roles) or "owner" in roles
     ctx["show_assignment_damages"] = show_assignment_damages
     ctx["can_fix_damages"] = can_fix_damage(roles)
+    ctx["can_view_deposit"] = can_view_deposit(roles)
     ctx["room_damage_lines"] = RoomDamageLine.choices
     ctx["wg_damage_lines"] = WGDamageLine.choices
     ctx["damage_sizes"] = DamageSize.choices
