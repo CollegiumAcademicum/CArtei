@@ -635,6 +635,19 @@ class ImpersonationEvent(models.Model):
         db_table = "impersonation_event"
 
 
+class GeschaeftsfuehrungMember(models.Model):
+    """Mirror of cartei_db.geschaeftsfuehrung_member — a person on the GmbH
+    Geschäftsführung for a term; source of the names at the bottom of official
+    documents. ends_on NULL = still in office."""
+    name = models.CharField(max_length=255)
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "geschaeftsfuehrung_member"
+
+
 class EntityHistory(models.Model):
     """Mirror of cartei_db.entity_history — written only by the audit_history()
     trigger. Each row is the row's state *before* an UPDATE/DELETE (excluded

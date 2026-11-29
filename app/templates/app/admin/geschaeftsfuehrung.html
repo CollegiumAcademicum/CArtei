@@ -1,0 +1,42 @@
+{% extends "app/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Geschäftsführung" %} — CArtei{% endblock %}
+{% block content %}
+<div class="ca-card">
+  {% if is_admin %}<p style="margin-bottom:1rem;"><a href="{% url 'admin_portal' %}">← {% translate "Admin-Portal" %}</a></p>{% endif %}
+  <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Geschäftsführung" %}</h1>
+  <p style="color:#555;margin-bottom:1.5rem;">
+    {% translate "Mitglieder der Geschäftsführung der GmbH mit ihrer Amtszeit. Ein leeres Ende bedeutet: noch im Amt. Offizielle Dokumente nennen die Personen, die am Dokumentdatum im Amt sind." %}
+  </p>
+
+  {% for member, form in rows %}
+  <div style="margin-bottom:1rem;border:1px solid #e2e2e2;border-radius:8px;padding:1rem;">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="pk" value="{{ member.pk }}">
+      {% include "app/admin/_geschaeftsfuehrung_fields.html" %}
+      <div style="margin-top:.75rem;">
+        <button type="submit" class="ca-button">{% translate "Speichern" %}</button>
+      </div>
+    </form>
+    <form method="post" action="{% url 'geschaeftsfuehrung_delete' member.pk %}" style="margin-top:.5rem;"
+          data-confirm="{% blocktranslate trimmed with name=member.name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
+      {% csrf_token %}
+      <button type="submit" class="ca-button-outline">{% translate "Löschen" %}</button>
+    </form>
+  </div>
+  {% empty %}
+  <p style="color:#777;margin-bottom:1rem;">{% translate "Noch keine Einträge." %}</p>
+  {% endfor %}
+
+  <hr class="ca-divider">
+  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Person hinzufügen" %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% include "app/admin/_geschaeftsfuehrung_fields.html" with form=new_form %}
+    <div style="margin-top:.75rem;">
+      <button type="submit" class="ca-button">{% translate "Hinzufügen" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
