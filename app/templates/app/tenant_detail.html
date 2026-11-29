@@ -489,7 +489,9 @@
         {% endblocktranslate %}
       </p>
       <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">{% blocktranslate trimmed with name=clearance.full_name %}Zur Bestätigung bitte <strong>{{ name }}</strong> eintippen:{% endblocktranslate %}</p>
-      <form method="post" action="" data-alert-errors>
+      <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">{% translate "Danach fragt Keycloak deinen Passkey ab (einmal alle 5 Minuten)." %}</p>
+      {% comment %}Native submit (data-no-swap): the grant may redirect to the Keycloak passkey step-up, which an in-place fetch can't follow cross-origin.{% endcomment %}
+      <form method="post" action="" data-no-swap>
         {% csrf_token %}
         <input type="text" name="confirm_name" id="clearance-confirm" class="input" style="margin-bottom:1rem;" autocomplete="off">
         <div style="display:flex;gap:0.75rem;justify-content:flex-end;">

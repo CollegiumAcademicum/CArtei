@@ -65,6 +65,10 @@ OIDC_RP_CLIENT_ID = "cartei"
 OIDC_RP_CLIENT_SECRET = "test"
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_STORE_ID_TOKEN = True
+OIDC_STEPUP_ACR = "passkey"
+STEPUP_MAX_AGE_SECONDS = 5 * 60
+OIDC_EXEMPT_URLS = ["stepup_login"]
+CARTEI_STEPUP_DEV_BYPASS = False
 # SessionRefresh (MIDDLEWARE): after this long, the next page load silently
 # re-checks with Keycloak, re-syncing groups/clearance; refused -> logged out.
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 15 * 60

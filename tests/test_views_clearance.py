@@ -1,4 +1,5 @@
 import datetime
+import time
 
 import pytest
 from django.contrib.auth.models import Group, User
@@ -6,7 +7,7 @@ from django.contrib.messages import get_messages
 from django.urls import reverse
 from django.utils.timezone import now
 
-from app import clearance
+from app import clearance, stepup
 from app.middleware import IMPERSONATED_USER_SESSION_KEY, IMPERSONATION_GROUP
 from app.models import (
     ClearanceAction, ConfidentialityClearanceEvent, Tenant,
@@ -50,10 +51,18 @@ def spy(monkeypatch):
     return calls
 
 
-def _post(client, tenant, doc, **data):
+def _post(client, tenant, doc, stepped_up=True, **data):
+    if stepped_up:
+        _step_up(client)
     return client.post(
         reverse("clearance_grant", args=[tenant.pk, doc.pk]), data
     )
+
+
+def _step_up(client, age=0):
+    session = client.session
+    session[stepup.SESSION_KEY] = int(time.time()) - age
+    session.save()
 
 
 def test_grant_creates_event_and_adds_group(client, granter, target, spy):
@@ -304,3 +313,48 @@ def test_review_js_pdf_never_uses_pip():
     assert "createElement('iframe')" not in js and "'iframe'" not in js
     assert ".catch(function() { popup(src); })" in js
     assert "window.open(src, 'clearance-review', 'popup,width=520,height=720')" in js
+
+
+def test_grant_without_passkey_step_up_goes_to_keycloak(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    doc = _doc(target)
+    r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster")
+    assert r.status_code == 302
+    assert r["Location"].startswith(reverse("stepup_login") + "?next=")
+    assert "%23section-documents" in r["Location"]
+    assert spy == [] and not ConfidentialityClearanceEvent.objects.exists()
+
+
+def test_grant_with_stale_step_up_goes_to_keycloak(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    doc = _doc(target)
+    _step_up(client, age=5 * 60 + 1)
+    r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster")
+    assert r["Location"].startswith(reverse("stepup_login"))
+    assert spy == []
+
+
+def test_grant_checks_name_before_step_up(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    r = _post(client, target, _doc(target), stepped_up=False, confirm_name="falsch")
+    assert not r["Location"].startswith(reverse("stepup_login"))
+
+
+def test_dev_bypass_only_with_debug(client, granter, target, spy, settings):
+    caller, user = granter
+    client.force_login(user)
+    settings.CARTEI_STEPUP_DEV_BYPASS = True
+    settings.DEBUG = False
+    r = _post(client, target, _doc(target), stepped_up=False, confirm_name="Max Muster")
+    assert r["Location"].startswith(reverse("stepup_login")) and spy == []
+
+
+def test_grant_dialog_submits_natively_for_keycloak_redirect():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parent.parent / "app/templates/app/tenant_detail.html").read_text()
+    form = html[html.index('id="clearance-dialog"'):]
+    form = form[form.index("<form"):form.index(">", form.index("<form"))]
+    assert "data-no-swap" in form

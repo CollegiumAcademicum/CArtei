@@ -8,6 +8,7 @@ from django.views.generic import RedirectView
 from mozilla_django_oidc import views as oidc_views
 
 from app.auth import KeycloakCallbackView
+from app.stepup import StepUpRequestView
 
 
 def _root(request):
@@ -27,6 +28,7 @@ urlpatterns = [
     # Browsers probe /favicon.ico regardless of <link rel="icon"> (bookmarks, non-HTML responses).
     path("favicon.ico", RedirectView.as_view(url=static("app/favicon-32.png"), permanent=True)),
     path("login/", oidc_views.OIDCAuthenticationRequestView.as_view(), name="login"),
+    path("login/stepup/", StepUpRequestView.as_view(), name="stepup_login"),
     path("oidc/callback/", KeycloakCallbackView.as_view(), name="oidc_authentication_callback"),
     path("logout/", oidc_views.OIDCLogoutView.as_view(), name="logout"),
     # Same views under the library's names: SessionRefresh reverses these to exempt them.
