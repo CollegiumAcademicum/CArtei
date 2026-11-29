@@ -1,6 +1,6 @@
 {% extends "app/base.html" %}
-{% load static %}
-{% block title %}Willkommen{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "Willkommen" %}{% endblock %}
 
 {% block content %}
 <div class="lp">
@@ -11,77 +11,77 @@
       <img src="https://collegiumacademicum.de/img/logo.png" alt="Collegium Academicum">
     </div>
     <h1>CArtei</h1>
-    <p class="lp-tagline">Die Mieter:innenverwaltung des Collegium Academicum</p>
-    <p>
+    <p class="lp-tagline">{% blocktranslate trimmed %}Die Mieter:innenverwaltung des Collegium Academicum{% endblocktranslate %}</p>
+    <p>{% blocktranslate trimmed %}
       CArtei bündelt an einem Ort, wer bei uns wohnt, wer sich wo engagiert und
       welche Nachweise vorliegen. Alles rollenbasiert und datenschutzfreundlich:
       Jede:r sieht genau das, was die eigene Aufgabe erfordert – nicht mehr.
-    </p>
+    {% endblocktranslate %}</p>
     {% if request.GET.login == "failed" %}
-      <div class="ca-message error">Anmeldung fehlgeschlagen. CArtei steht nur Intranet-Accounts mit unterschriebener Verschwiegenheitserklärung offen.</div>
+      <div class="ca-message error">{% translate "Anmeldung fehlgeschlagen. CArtei steht nur Intranet-Accounts mit unterschriebener Verschwiegenheitserklärung offen." %}</div>
     {% endif %}
     <div class="lp-cta">
-      <a class="ca-button" href="{% url 'login' %}">Anmelden</a>
-      <a class="ca-button-outline" href="#roadmap">Zur Roadmap</a>
+      <a class="ca-button" href="{% url 'login' %}">{% translate "Anmelden" %}</a>
+      <a class="ca-button-outline" href="#roadmap">{% translate "Zur Roadmap" %}</a>
     </div>
   </section>
 
   {# ── Features ── #}
   <section class="lp-section">
-    <h2 class="lp-h2">Was CArtei kann</h2>
-    <p class="lp-sub">Mietendenverwaltung leicht gemacht</p>
+    <h2 class="lp-h2">{% translate "Was CArtei kann" %}</h2>
+    <p class="lp-sub">{% blocktranslate trimmed %}Mietendenverwaltung leicht gemacht{% endblocktranslate %}</p>
     <div class="lp-features">
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
         </div>
-        <h3>Wohnen &amp; Zimmer</h3>
-        <p>Wer wohnt in welcher WG, welchem Zimmer und welchem Cluster – inklusive
-           Ein- und Auszügen sowie Untermiete.</p>
+        <h3>{% translate "Wohnen &amp; Zimmer" %}</h3>
+        <p>{% blocktranslate trimmed %}Wer wohnt in welcher WG, welchem Zimmer und welchem Cluster – inklusive
+           Ein- und Auszügen sowie Untermiete.{% endblocktranslate %}</p>
       </div>
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
-        <h3>Profile mit Datenschutz</h3>
-        <p>Jedes Mieter:innen-Profil zeigt Felder je nach Rolle – vom eigenen
-           Profil bis zur Miet- und Finanzverwaltung.</p>
+        <h3>{% translate "Profile mit Datenschutz" %}</h3>
+        <p>{% blocktranslate trimmed %}Jedes Mieter:innen-Profil zeigt Felder je nach Rolle – vom eigenen
+           Profil bis zur Miet- und Finanzverwaltung.{% endblocktranslate %}</p>
       </div>
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         </div>
-        <h3>Engagement-Abfragen</h3>
-        <p>AG- und Initiativen-Engagement erfassen, Fristen im Blick behalten und
-           pro Cluster auswerten.</p>
+        <h3>{% translate "Engagement-Abfragen" %}</h3>
+        <p>{% blocktranslate trimmed %}AG- und Initiativen-Engagement erfassen, Fristen im Blick behalten und
+           pro Cluster auswerten.{% endblocktranslate %}</p>
       </div>
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
         </div>
-        <h3>Ausbildungsnachweise</h3>
-        <p>Immatrikulationsbescheinigungen selbst hochladen; Vision prüft sie duch eingebettete kryptografische Schlüssel automatisch.</p>
+        <h3>{% translate "Ausbildungsnachweise" %}</h3>
+        <p>{% blocktranslate trimmed %}Immatrikulationsbescheinigungen selbst hochladen; Vision prüft sie durch eingebettete kryptografische Schlüssel automatisch.{% endblocktranslate %}</p>
       </div>
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </div>
-        <h3>Interne Notizen</h3>
-        <p>Kommentare der Verschiedenen Interessensgruppen - zugriffsgeschützt und privatsphäreorientiert.</p>
+        <h3>{% translate "Interne Notizen" %}</h3>
+        <p>{% blocktranslate trimmed %}Kommentare der verschiedenen Interessensgruppen - zugriffsgeschützt und privatsphäreorientiert.{% endblocktranslate %}</p>
       </div>
 
       <div class="lp-feature">
         <div class="lp-feature-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
-        <h3>Lückenlos protokolliert</h3>
-        <p>Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und
-           Urheber:in im Audit-Trail festgehalten.</p>
+        <h3>{% translate "Lückenlos protokolliert" %}</h3>
+        <p>{% blocktranslate trimmed %}Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und
+           Urheber:in im Audit-Trail festgehalten.{% endblocktranslate %}</p>
       </div>
 
     </div>
@@ -89,223 +89,223 @@
 
   {# ── Under the hood (tech toggles) ── #}
   <section class="lp-section">
-    <h2 class="lp-h2">Under the Hood</h2>
-    <p class="lp-sub">Was Die CArtei so antreibt.</p>
+    <h2 class="lp-h2">{% translate "Under the Hood" %}</h2>
+    <p class="lp-sub">{% blocktranslate trimmed %}Was Die CArtei so antreibt.{% endblocktranslate %}</p>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Architektur: vier Repositories <span class="lp-chip">Aufbau</span></summary>
+      <summary>{% translate "Architektur: vier Repositories" %} <span class="lp-chip">{% translate "Aufbau" %}</span></summary>
       <div class="lp-toggle-body">
-        <p>CArtei ist bewusst in vier eigenständige Repositories geteilt, die
-           nebeneinander entwickelt werden – klare Zuständigkeiten, sauber trennbar.</p>
+        <p>{% blocktranslate trimmed %}CArtei ist bewusst in vier eigenständige Repositories geteilt, die
+           nebeneinander entwickelt werden – klare Zuständigkeiten, sauber trennbar.{% endblocktranslate %}</p>
         <table>
-          <thead><tr><th>Repo</th><th>Rolle</th></tr></thead>
+          <thead><tr><th>{% translate "Repo" %}</th><th>{% translate "Rolle" %}</th></tr></thead>
           <tbody>
-            <tr><td><code>cartei_db</code></td><td>Schema – die <em>Single Source of Truth</em>. SQLAlchemy-2.0-Modelle + Alembic-Migrationen, als Paket veröffentlicht.</td></tr>
-            <tr><td><code>CArtei</code></td><td>Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die Datenbank über <code>managed=False</code>-Spiegelmodelle.</td></tr>
-            <tr><td><code>cartei_deployment</code></td><td>Podman Compose + systemd auf einer eigenen VM (DB + App + Caddy), Backups und Bootstrap-Skripte.</td></tr>
-            <tr><td><code>cartei_vision</code></td><td>Nightly Worker, der Ausbildungsnachweise anhand der digitalen Signatur automatisch prüft oder bei Fehlern den Menschen einschaltet.</td></tr>
+            <tr><td><code>cartei_db</code></td><td>{% blocktranslate trimmed %}Schema – die <em>Single Source of Truth</em>. SQLAlchemy-2.0-Modelle + Alembic-Migrationen, als Paket veröffentlicht.{% endblocktranslate %}</td></tr>
+            <tr><td><code>CArtei</code></td><td>{% blocktranslate trimmed %}Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die Datenbank über <code>managed=False</code>-Spiegelmodelle.{% endblocktranslate %}</td></tr>
+            <tr><td><code>cartei_deployment</code></td><td>{% blocktranslate trimmed %}Podman Compose + systemd auf einer eigenen VM (DB + App + Caddy), Backups und Bootstrap-Skripte.{% endblocktranslate %}</td></tr>
+            <tr><td><code>cartei_vision</code></td><td>{% blocktranslate trimmed %}Nightly Worker, der Ausbildungsnachweise anhand der digitalen Signatur automatisch prüft oder bei Fehlern den Menschen einschaltet.{% endblocktranslate %}</td></tr>
           </tbody>
         </table>
       </div>
     </details>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Technologie-Stack <span class="lp-chip">Stack</span></summary>
+      <summary>{% translate "Technologie-Stack" %} <span class="lp-chip">{% translate "Stack" %}</span></summary>
       <div class="lp-toggle-body">
         <ul>
-          <li><strong>Sprache &amp; Tooling:</strong> Python 3.14, Paket- und Task-Runner <code>uv</code> (kein bare <code>pip</code>).</li>
-          <li><strong>Datenbank:</strong> PostgreSQL mit SQLAlchemy 2.0 (declarative, <code>Mapped[...]</code>) und Alembic-Migrationen.</li>
-          <li><strong>Web:</strong> Django 6, Server-side-Templates, Bulma + hauseigenes CA-Design.</li>
-          <li><strong>Auth:</strong> Single Sign-on über Keycloak (OIDC), das das FreeIPA-Verzeichnis anbindet.</li>
-          <li><strong>Betrieb:</strong> Podman-Container, systemd, verschlüsselte Offsite-Backups.</li>
-          <li><strong>Qualität:</strong> pytest in jedem Repo, CI baut und pusht die Container-Images.</li>
+          <li>{% blocktranslate trimmed %}<strong>Sprache &amp; Tooling:</strong> Python 3.14, Paket- und Task-Runner <code>uv</code> (kein bare <code>pip</code>).{% endblocktranslate %}</li>
+          <li>{% blocktranslate trimmed %}<strong>Datenbank:</strong> PostgreSQL mit SQLAlchemy 2.0 (declarative, <code>Mapped[...]</code>) und Alembic-Migrationen.{% endblocktranslate %}</li>
+          <li>{% blocktranslate trimmed %}<strong>Web:</strong> Django 6, Server-side-Templates, Bulma + hauseigenes CA-Design.{% endblocktranslate %}</li>
+          <li>{% blocktranslate trimmed %}<strong>Auth:</strong> Single Sign-on über Keycloak (OIDC), das das FreeIPA-Verzeichnis anbindet.{% endblocktranslate %}</li>
+          <li>{% blocktranslate trimmed %}<strong>Betrieb:</strong> Podman-Container, systemd, verschlüsselte Offsite-Backups.{% endblocktranslate %}</li>
+          <li>{% blocktranslate trimmed %}<strong>Qualität:</strong> pytest in jedem Repo, CI baut und pusht die Container-Images.{% endblocktranslate %}</li>
         </ul>
       </div>
     </details>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Ein Schema, überall gespiegelt <span class="lp-chip">Datenmodell</span></summary>
+      <summary>{% translate "Ein Schema, überall gespiegelt" %} <span class="lp-chip">{% translate "Datenmodell" %}</span></summary>
       <div class="lp-toggle-body">
-        <p>Das Datenmodell existiert nur an <em>einer</em> Stelle: in <code>cartei_db</code>.
+        <p>{% blocktranslate trimmed %}Das Datenmodell existiert nur an <em>einer</em> Stelle: in <code>cartei_db</code>.
            Eine Schema-Änderung ist immer ein zweistufiger Schritt – Modell + Alembic-Migration
-           in <code>cartei_db</code>, danach das gespiegelte <code>managed=False</code>-Modell in Django.</p>
-        <p>Django besitzt hier keine Domänen-Tabellen: <code>manage.py migrate</code> verwaltet
+           in <code>cartei_db</code>, danach das gespiegelte <code>managed=False</code>-Modell in Django.{% endblocktranslate %}</p>
+        <p>{% blocktranslate trimmed %}Django besitzt hier keine Domänen-Tabellen: <code>manage.py migrate</code> verwaltet
            ausschließlich Auth, Sessions und ContentTypes. Fremdschlüssel-Constraints gehören der
-           Datenbank, nicht dem Framework.</p>
+           Datenbank, nicht dem Framework.{% endblocktranslate %}</p>
       </div>
     </details>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Rollenbasierter Zugriff bis auf Feldebene <span class="lp-chip">Zugriff</span></summary>
+      <summary>{% translate "Rollenbasierter Zugriff bis auf Feldebene" %} <span class="lp-chip">{% translate "Zugriff" %}</span></summary>
       <div class="lp-toggle-body">
-        <p>Sichtbarkeit und Editierbarkeit werden pro Feld aufgelöst – anhand der
-           Gruppen der angemeldeten Person. Extrem Granulare Auflösung und klare Rechtestruktur</p>
-        <p>Views sind mit <code>@login_required</code> und einem <code>@require_group(...)</code>-Decorator
-           abgesichert; das Profilformular zeigt exakt die Felder, die man sehen darf und Bearbeitungen werden bei jeder aktion Serverseitig gegengecheckt. Eine
-           automatisch erstellte Berechtigungsmatrix macht sichtbar, wer was sehen kann.</p>
+        <p>{% blocktranslate trimmed %}Sichtbarkeit und Editierbarkeit werden pro Feld aufgelöst – anhand der
+           Gruppen der angemeldeten Person. Extrem granulare Auflösung und klare Rechtestruktur{% endblocktranslate %}</p>
+        <p>{% blocktranslate trimmed %}Views sind mit <code>@login_required</code> und einem <code>@require_group(...)</code>-Decorator
+           abgesichert; das Profilformular zeigt exakt die Felder, die man sehen darf und Bearbeitungen werden bei jeder Aktion serverseitig gegengecheckt. Eine
+           automatisch erstellte Berechtigungsmatrix macht sichtbar, wer was sehen kann.{% endblocktranslate %}</p>
       </div>
     </details>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Audit-Trail auf Datenbankebene <span class="lp-chip">Audit</span></summary>
+      <summary>{% translate "Audit-Trail auf Datenbankebene" %} <span class="lp-chip">{% translate "Audit" %}</span></summary>
       <div class="lp-toggle-body">
-        <p>Jede Änderung wird per PostgreSQL-Trigger nach <code>entity_history</code> geschrieben –
+        <p>{% blocktranslate trimmed %}Jede Änderung wird per PostgreSQL-Trigger nach <code>entity_history</code> geschrieben –
            unabhängig davon, <em>wie</em> die Zeile geändert wurde (Django-ORM, rohes SQL,
-           Migration). Die Datenbank selbst hält es fest.</p>
-        <p>Die handelnde Person wird pro Request über eine Middleware / Contextvar gesetzt, sodass
+           Migration). Die Datenbank selbst hält es fest.{% endblocktranslate %}</p>
+        <p>{% blocktranslate trimmed %}Die handelnde Person wird pro Request über eine Middleware / Contextvar gesetzt, sodass
            jeder Eintrag der angemeldeten Nutzer:in zugeordnet ist. Datumsangaben laufen durchgängig
-           im ISO-Format (YMD).</p>
+           im ISO-Format (YMD).{% endblocktranslate %}</p>
       </div>
     </details>
 
     <details class="lp-toggle ca-collapse">
-      <summary>Betrieb &amp; Deployment <span class="lp-chip">Ops</span></summary>
+      <summary>{% translate "Betrieb &amp; Deployment" %} <span class="lp-chip">{% translate "Ops" %}</span></summary>
       <div class="lp-toggle-body">
-        <p>Eine eigene, gehärtete VM (Datenbank + App + Caddy), betrieben mit Podman Compose. systemd-Oneshot-Services
+        <p>{% blocktranslate trimmed %}Eine eigene, gehärtete VM (Datenbank + App + Caddy), betrieben mit Podman Compose. systemd-Oneshot-Services
            wrappen <code>podman compose up/down</code>; <code>.timer</code>-Units treiben nächtliches
-           Image-Update und Backup.</p>
-        <p>Verschlüsselte Offsite-Backups landen bucket-scoped bei Cloudflare R2 (per rclone). Der
+           Image-Update und Backup.{% endblocktranslate %}</p>
+        <p>{% blocktranslate trimmed %}Verschlüsselte Offsite-Backups landen bucket-scoped bei Cloudflare R2 (per rclone). Der
            Deploy läuft über <code>curl | bash</code>-Bootstrap-Skripte; ein <code>operations.md</code>-Runbook
-           dokumentiert den Betrieb.</p>
+           dokumentiert den Betrieb.{% endblocktranslate %}</p>
       </div>
     </details>
   </section>
 
   {# ── Roadmap ── #}
   <section class="lp-section" id="roadmap">
-    <h2 class="lp-h2">Roadmap &amp; Status</h2>
-    <p class="lp-sub">Wo wir stehen – und was als Nächstes kommt.</p>
+    <h2 class="lp-h2">{% translate "Roadmap &amp; Status" %}</h2>
+    <p class="lp-sub">{% blocktranslate trimmed %}Wo wir stehen – und was als Nächstes kommt.{% endblocktranslate %}</p>
 
-    <h3 class="lp-tier-head" style="text-align:center;margin-bottom:1.75rem;">✅ Bereits gebaut &amp; im Einsatz</h3>
+    <h3 class="lp-tier-head" style="text-align:center;margin-bottom:1.75rem;">{% translate "✅ Bereits gebaut &amp; im Einsatz" %}</h3>
     <div class="lp-timeline">
       <div class="lp-phase">
-        <h3>Datenbank-Fundament <span class="lp-phase-tag">cartei_db</span></h3>
-        <p>Ein zentrales Schema für Gebäude, WGs, Zimmer, Mieter:innen, Abfragen, Nachweise, Dokumente,
-           Schäden und Übergaben – SQLAlchemy 2.0 + Alembic, mit lückenlosem Auditing über Postgres-Trigger.</p>
+        <h3>{% translate "Datenbank-Fundament" %} <span class="lp-phase-tag">cartei_db</span></h3>
+        <p>{% blocktranslate trimmed %}Ein zentrales Schema für Gebäude, WGs, Zimmer, Mieter:innen, Abfragen, Nachweise, Dokumente,
+           Schäden und Übergaben – SQLAlchemy 2.0 + Alembic, mit lückenlosem Auditing über Postgres-Trigger.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Single Sign-on &amp; Rechte</h3>
-        <p>Login über Keycloak, Rechte aus den FreeIPA-Gruppen – bei Änderungen automatisch nachgeladen.
+        <h3>{% translate "Single Sign-on &amp; Rechte" %}</h3>
+        <p>{% blocktranslate trimmed %}Login über Keycloak, Rechte aus den FreeIPA-Gruppen – bei Änderungen automatisch nachgeladen.
            Feld-Zugriffsmatrix, Berechtigungsmatrix für Admins und die Vertraulichkeitsfreigabe
-           direkt in CArtei.</p>
+           direkt in CArtei.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Profile, WGs &amp; Zimmer</h3>
-        <p>Rollen-getrimmte Profile, Zimmerzuordnung inkl. Untermiete, WG-Ansichten mit Belegung zu
-           jedem Stichtag, Ausstattung und Schäden mit Fotos.</p>
+        <h3>{% translate "Profile, WGs &amp; Zimmer" %}</h3>
+        <p>{% blocktranslate trimmed %}Rollen-getrimmte Profile, Zimmerzuordnung inkl. Untermiete, WG-Ansichten mit Belegung zu
+           jedem Stichtag, Ausstattung und Schäden mit Fotos.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Dokumente &amp; Übergabeprotokoll</h3>
-        <p>Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro Mieter:in, eine Dokumentenliste
-           über alle hinweg sowie ein digitales Übergabeprotokoll mit PDF und Upload des unterschriebenen Scans.</p>
+        <h3>{% translate "Dokumente &amp; Übergabeprotokoll" %}</h3>
+        <p>{% blocktranslate trimmed %}Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro Mieter:in, eine Dokumentenliste
+           über alle hinweg sowie ein digitales Übergabeprotokoll mit PDF und Upload des unterschriebenen Scans.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Ausbildungsnachweise – jetzt automatisch geprüft <span class="lp-phase-tag">cartei_vision</span></h3>
-        <p>Self-Service-Upload, Prüfung durch die Mietverwaltung und ein nächtlicher Worker, der die digitale
-           Signatur der Uni Heidelberg (ca. 75&nbsp;% der Nachweise) und PH-Bescheinigungen automatisch verifiziert.</p>
+        <h3>{% translate "Ausbildungsnachweise – jetzt automatisch geprüft" %} <span class="lp-phase-tag">cartei_vision</span></h3>
+        <p>{% blocktranslate trimmed %}Self-Service-Upload, Prüfung durch die Mietverwaltung und ein nächtlicher Worker, der die digitale
+           Signatur der Uni Heidelberg (ca. 75&nbsp;% der Nachweise) und PH-Bescheinigungen automatisch verifiziert.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Engagement &amp; Briefkastenliste</h3>
-        <p>Engagement-Abfragen mit Cluster-Auswertung, AG-Selbsteintrag und Mitgliederverwaltung,
-           gruppierter AG-Status. Die Briefkastenabfrage läuft jetzt über CArtei, die Liste kommt als PDF.</p>
+        <h3>{% translate "Engagement &amp; Briefkastenliste" %}</h3>
+        <p>{% blocktranslate trimmed %}Engagement-Abfragen mit Cluster-Auswertung, AG-Selbsteintrag und Mitgliederverwaltung,
+           gruppierter AG-Status. Die Briefkastenabfrage läuft jetzt über CArtei, die Liste kommt als PDF.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Onboarding &amp; Intranet-Accounts</h3>
-        <p>Intranet-Accounts direkt aus CArtei anlegen, inklusive Willkommens-E-Mail. Die E-Mail-Adresse
-           kommt verbindlich aus FreeIPA.</p>
+        <h3>{% translate "Onboarding &amp; Intranet-Accounts" %}</h3>
+        <p>{% blocktranslate trimmed %}Intranet-Accounts direkt aus CArtei anlegen, inklusive Willkommens-E-Mail. Die E-Mail-Adresse
+           kommt verbindlich aus FreeIPA.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Verlauf &amp; Nachvollziehbarkeit</h3>
-        <p>Audit-Log für Admins, Änderungsverlauf an Mieter:innen und WGs, Ein-/Auszugs-Diff zwischen zwei
-           Stichtagen und protokollierte Impersonation.</p>
+        <h3>{% translate "Verlauf &amp; Nachvollziehbarkeit" %}</h3>
+        <p>{% blocktranslate trimmed %}Audit-Log für Admins, Änderungsverlauf an Mieter:innen und WGs, Ein-/Auszugs-Diff zwischen zwei
+           Stichtagen und protokollierte Impersonation.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Mobil &amp; zweisprachig</h3>
-        <p>Alle Kernseiten auf dem Smartphone nutzbar; die Oberfläche gibt es auf Deutsch und Englisch,
-           die Sprache kommt aus dem Keycloak-Profil.</p>
+        <h3>{% translate "Mobil &amp; zweisprachig" %}</h3>
+        <p>{% blocktranslate trimmed %}Alle Kernseiten auf dem Smartphone nutzbar; die Oberfläche gibt es auf Deutsch und Englisch,
+           die Sprache kommt aus dem Keycloak-Profil.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
-        <h3>Sicherheit &amp; Betrieb <span class="lp-phase-tag">live in Produktion</span></h3>
-        <p>Eigene, gehärtete VM (seit 25.11.2026), CSP und HSTS, Sitzungsverwaltung und -ablauf,
-           CI mit Tests vor jedem Image-Build, verschlüsselte Offsite-Backups.</p>
+        <h3>{% translate "Sicherheit &amp; Betrieb" %} <span class="lp-phase-tag">{% translate "live in Produktion" %}</span></h3>
+        <p>{% blocktranslate trimmed %}Eigene, gehärtete VM (seit 25.11.2026), CSP und HSTS, Sitzungsverwaltung und -ablauf,
+           CI mit Tests vor jedem Image-Build, verschlüsselte Offsite-Backups.{% endblocktranslate %}</p>
       </div>
     </div>
 
-    <h3 class="lp-tier-head" style="text-align:center;margin:2.5rem 0 1.5rem;">⬜ Backlog – geplant</h3>
+    <h3 class="lp-tier-head" style="text-align:center;margin:2.5rem 0 1.5rem;">{% translate "⬜ Backlog – geplant" %}</h3>
 
     <div class="lp-tier">
-      <div class="lp-tier-head">P1 · Als Nächstes</div>
+      <div class="lp-tier-head">{% translate "P1 · Als Nächstes" %}</div>
       <div class="lp-backlog-item">
-        <h4>Bewerbungs-Pipeline fürs Belegium <span class="lp-tag lp-tag-nc">#38</span> <span class="lp-pts">21 · XXL</span></h4>
-        <p>Von der Bewerbung bis zur Zimmerzuordnung: Bewerber:innen-Übersicht, Auswahltag mit Einladung
+        <h4>{% translate "Bewerbungs-Pipeline fürs Belegium" %} <span class="lp-tag lp-tag-nc">#38</span> <span class="lp-pts">21 · XXL</span></h4>
+        <p>{% blocktranslate trimmed %}Von der Bewerbung bis zur Zimmerzuordnung: Bewerber:innen-Übersicht, Auswahltag mit Einladung
            und Feedback, WG-Findungstag mit Ranking, Übernahme als Mieter:in und automatisches Löschen der
-           Bewerbungsdaten. Bewerber:innen bekommen dafür einen eigenen Datensatz, unabhängig von LDAP.</p>
+           Bewerbungsdaten. Bewerber:innen bekommen dafür einen eigenen Datensatz, unabhängig von LDAP.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Raumübergabe komplett <span class="lp-tag lp-tag-nc">#113</span> <span class="lp-pts">13 · XL</span></h4>
-        <p>Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für Helfer:innen der
+        <h4>{% translate "Raumübergabe komplett" %} <span class="lp-tag lp-tag-nc">#113</span> <span class="lp-pts">13 · XL</span></h4>
+        <p>{% blocktranslate trimmed %}Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für Helfer:innen der
            Mietverwaltung rund um den Übergabetermin, Wohnungsgeberbescheinigung und Kautionsberechnung
-           aus den Schäden.</p>
+           aus den Schäden.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Engagement-Prüfung II &amp; Statistiken <span class="lp-tag lp-tag-nc">#99</span> <span class="lp-pts">13 · XL</span></h4>
-        <p>Engagement wird erst mit einem gemeinsam eingereichten AG-Bericht festgeschrieben; dazu
-           Statistiken, wo im Haus wie viel Engagement steckt.</p>
+        <h4>{% translate "Engagement-Prüfung II &amp; Statistiken" %} <span class="lp-tag lp-tag-nc">#99</span> <span class="lp-pts">13 · XL</span></h4>
+        <p>{% blocktranslate trimmed %}Engagement wird erst mit einem gemeinsam eingereichten AG-Bericht festgeschrieben; dazu
+           Statistiken, wo im Haus wie viel Engagement steckt.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Untermiet-Formular <span class="lp-tag lp-tag-nc">#122</span> <span class="lp-pts">3 · S</span></h4>
-        <p>Unterschriebenes Formular an der Untermiete hochladen, mit Warnung in den Listen, wo es fehlt.</p>
+        <h4>{% translate "Untermiet-Formular" %} <span class="lp-tag lp-tag-nc">#122</span> <span class="lp-pts">3 · S</span></h4>
+        <p>{% blocktranslate trimmed %}Unterschriebenes Formular an der Untermiete hochladen, mit Warnung in den Listen, wo es fehlt.{% endblocktranslate %}</p>
       </div>
     </div>
 
     <div class="lp-tier">
-      <div class="lp-tier-head">P2 · Erweiterungen</div>
+      <div class="lp-tier-head">{% translate "P2 · Erweiterungen" %}</div>
       <div class="lp-backlog-item">
-        <h4>WG-Gruppen fürs Intranet <span class="lp-tag lp-tag-nc">#90</span> <span class="lp-pts">8 · L</span></h4>
-        <p>LDAP-Gruppen (WG, Haus) aus den Zimmerzuordnungen pflegen – für WLAN und Abstimmungen in OpenSlides.</p>
+        <h4>{% translate "WG-Gruppen fürs Intranet" %} <span class="lp-tag lp-tag-nc">#90</span> <span class="lp-pts">8 · L</span></h4>
+        <p>{% blocktranslate trimmed %}LDAP-Gruppen (WG, Haus) aus den Zimmerzuordnungen pflegen – für WLAN und Abstimmungen in OpenSlides.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Wohnheimsverein-Verwaltung <span class="lp-tag lp-tag-nc">#64</span> <span class="lp-pts">8 · L</span></h4>
-        <p>Mitglieder mit dem Mietstatus abgleichen, z.&nbsp;B. für das Stimmrecht.</p>
+        <h4>{% translate "Wohnheimsverein-Verwaltung" %} <span class="lp-tag lp-tag-nc">#64</span> <span class="lp-pts">8 · L</span></h4>
+        <p>{% blocktranslate trimmed %}Mitglieder mit dem Mietstatus abgleichen, z.&nbsp;B. für das Stimmrecht.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Feldgenaue Änderungsansicht <span class="lp-tag lp-tag-nc">#137</span> <span class="lp-pts">8 · L</span></h4>
-        <p>Jeden geänderten Wert zwischen zwei Stichtagen zeigen – über Ein- und Auszüge hinaus.</p>
+        <h4>{% translate "Feldgenaue Änderungsansicht" %} <span class="lp-tag lp-tag-nc">#137</span> <span class="lp-pts">8 · L</span></h4>
+        <p>{% blocktranslate trimmed %}Jeden geänderten Wert zwischen zwei Stichtagen zeigen – über Ein- und Auszüge hinaus.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Rechte &amp; Absicherung schärfen <span class="lp-pts">5 · M</span></h4>
-        <p>Zusätzliche Bestätigung bei der Vertraulichkeitsfreigabe, Zugriffsrechte für die
-           Briefkastenliste, feste Liste zeichnungsberechtigter Personen der GmbH.</p>
+        <h4>{% translate "Rechte &amp; Absicherung schärfen" %} <span class="lp-pts">5 · M</span></h4>
+        <p>{% blocktranslate trimmed %}Zusätzliche Bestätigung bei der Vertraulichkeitsfreigabe, Zugriffsrechte für die
+           Briefkastenliste, feste Liste zeichnungsberechtigter Personen der GmbH.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Feinschliff <span class="lp-pts">5 · M</span></h4>
-        <p>Restliche Seiten übersetzen, Tooltips, Fotoeinverständnis für die AG Öffentlichkeitsarbeit,
-           Sitzungsverlauf für Admins.</p>
+        <h4>{% translate "Feinschliff" %} <span class="lp-pts">5 · M</span></h4>
+        <p>{% blocktranslate trimmed %}Restliche Seiten übersetzen, Tooltips, Fotoeinverständnis für die AG Öffentlichkeitsarbeit,
+           Sitzungsverlauf für Admins.{% endblocktranslate %}</p>
       </div>
     </div>
 
     <div class="lp-tier">
-      <div class="lp-tier-head">P3 · Größer / später</div>
+      <div class="lp-tier-head">{% translate "P3 · Größer / später" %}</div>
       <div class="lp-backlog-item">
-        <h4>Miet-/Nebenkostenabrechnung <span class="lp-pts">21 · XXL</span></h4>
-        <p>Mieten und Nebenkostenabrechnung im Datenmodell; schaltet die Finanzierung-Rolle und den
-           Zahlungsbereich frei.</p>
+        <h4>{% translate "Miet-/Nebenkostenabrechnung" %} <span class="lp-pts">21 · XXL</span></h4>
+        <p>{% blocktranslate trimmed %}Mieten und Nebenkostenabrechnung im Datenmodell; schaltet die Finanzierung-Rolle und den
+           Zahlungsbereich frei.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Soli-Miete: Verwaltung + Min/Max <span class="lp-pts">5 · M</span></h4>
-        <p>Management-Oberfläche und feste Grenzen, sobald die Limits feststehen.</p>
+        <h4>{% translate "Soli-Miete: Verwaltung + Min/Max" %} <span class="lp-pts">5 · M</span></h4>
+        <p>{% blocktranslate trimmed %}Management-Oberfläche und feste Grenzen, sobald die Limits feststehen.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Benachrichtigungen <span class="lp-pts">8 · L</span></h4>
-        <p>E-Mail-Erinnerungen für Engagement-Fristen und ablaufende Nachweise.</p>
+        <h4>{% translate "Benachrichtigungen" %} <span class="lp-pts">8 · L</span></h4>
+        <p>{% blocktranslate trimmed %}E-Mail-Erinnerungen für Engagement-Fristen und ablaufende Nachweise.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
-        <h4>Raum-Management &amp; Notizen an Clustern/WGs <span class="lp-pts">8 · L</span></h4>
-        <p>Gebäude, WGs und Zimmer selbst anlegen; interne Notizen auch an Clustern und WGs.</p>
+        <h4>{% translate "Raum-Management &amp; Notizen an Clustern/WGs" %} <span class="lp-pts">8 · L</span></h4>
+        <p>{% blocktranslate trimmed %}Gebäude, WGs und Zimmer selbst anlegen; interne Notizen auch an Clustern und WGs.{% endblocktranslate %}</p>
       </div>
     </div>
 
-    <p class="lp-note">Nummern verweisen auf GitHub-Issues. Stand 29.11.2026.</p>
+    <p class="lp-note">{% blocktranslate trimmed %}Nummern verweisen auf GitHub-Issues. Stand 29.11.2026.{% endblocktranslate %}</p>
   </section>
 
 </div>
