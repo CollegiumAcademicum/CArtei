@@ -1,0 +1,101 @@
+{% extends "app/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Kaution-Basiskosten" %} — CArtei{% endblock %}
+{% block content %}
+<div class="ca-card ca-deposit-tariffs-card">
+  <div class="ca-deposit-header">
+    <div>
+      <h1 class="ca-deposit-title">{% translate "Kaution-Basiskosten (Schadenstarife)" %}</h1>
+      <p class="ca-deposit-sub">
+        {% translate "Basisbeträge in EUR für automatische Kautionsabzüge. Können bei jeder Abrechnung individuell überschrieben werden." %}
+      </p>
+    </div>
+    <a href="{% url 'tenant_list' %}" class="ca-button-outline ca-deposit-btn-sm">{% translate "Zurück" %}</a>
+  </div>
+
+  <form method="post" action="{% url 'deposit_tariffs' %}">
+    {% csrf_token %}
+    <h2 class="ca-deposit-section">{% translate "Zimmerschäden nach Größe" %}</h2>
+    <div class="ca-deposit-table-wrap">
+      <table class="table is-fullwidth is-striped is-hoverable ca-deposit-table">
+        <thead>
+          <tr>
+            <th>{% translate "Schadenskategorie" %}</th>
+            {% for _, size_label in sizes %}
+              <th class="ca-deposit-num-col">{{ size_label }} (€)</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in matrix_rows %}
+            <tr>
+              <td>{{ row.label }}</td>
+              {% for cell in row.cells %}
+                <td class="ca-deposit-num-col">
+                  {% if cell %}
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      name="cost_{{ cell.pk }}"
+                      value="{{ cell.base_cost|stringformat:'.2f' }}"
+                      class="ca-input ca-deposit-money-input"
+                      required
+                    >
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+          {% if sonstiges_cost %}
+            <tr>
+              <td>{% translate "Sonstiges (ohne feste Größe — Standard-Fallback)" %}</td>
+              <td colspan="{{ sizes|length }}" class="ca-deposit-num-col">
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name="cost_{{ sonstiges_cost.pk }}"
+                  value="{{ sonstiges_cost.base_cost|stringformat:'.2f' }}"
+                  class="ca-input ca-deposit-money-input"
+                  required
+                >
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="ca-deposit-section">{% translate "Fehlende Schlüssel" %}</h2>
+    <div class="ca-deposit-table-wrap">
+      <table class="table is-fullwidth is-striped ca-deposit-table">
+        <tbody>
+          {% for row in special_rows %}
+            {% if row.cost %}
+              <tr>
+                <td>{{ row.label }}</td>
+                <td class="ca-deposit-num-col">
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="cost_{{ row.cost.pk }}"
+                    value="{{ row.cost.base_cost|stringformat:'.2f' }}"
+                    class="ca-input ca-deposit-money-input"
+                    required
+                  > €
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ca-deposit-footer-actions">
+      <button type="submit" class="ca-button">{% translate "Tarife speichern" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,7 +1,8 @@
 from datetime import date
+from decimal import Decimal
 
 from django import forms
-from django.core.validators import validate_email
+from django.core.validators import MinValueValidator, validate_email
 from django.db.models import Q
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -161,7 +162,7 @@ class TenantRoomAssignmentForm(forms.ModelForm):
         fields = [
             "room", "moved_in", "moved_out", "mailbox_key_received",
             "mailbox_key_returned", "is_sublet", "sublet_of_tenant",
-            "key_received", "key_returned", "deposit_iban",
+            "key_received", "key_returned", "deposit_iban", "deposit_amount",
         ]
 
     def __init__(self, *args, tenant=None, **kwargs):
@@ -174,6 +175,9 @@ class TenantRoomAssignmentForm(forms.ModelForm):
         self.fields["room"].label_from_instance = lambda r: f"{r.wg.building.name} · {r.wg.name} · {r.name}"
         self.fields["sublet_of_tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
         self.fields["sublet_of_tenant"].required = False
+        self.fields["deposit_amount"].validators.append(MinValueValidator(Decimal("0.00")))
+        if isinstance(self.fields["deposit_amount"].widget, forms.NumberInput):
+            self.fields["deposit_amount"].widget.attrs.setdefault("min", "0")
         for field in self.fields.values():
             if isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(
@@ -221,7 +225,7 @@ class RoomAssignmentCreateForm(forms.ModelForm):
         fields = [
             "tenant", "moved_in", "moved_out", "mailbox_key_received",
             "mailbox_key_returned", "is_sublet", "sublet_of_tenant",
-            "key_received", "key_returned", "deposit_iban",
+            "key_received", "key_returned", "deposit_iban", "deposit_amount",
         ]
 
     def __init__(self, *args, room=None, **kwargs):
@@ -230,6 +234,9 @@ class RoomAssignmentCreateForm(forms.ModelForm):
         self.fields["tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
         self.fields["sublet_of_tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
         self.fields["sublet_of_tenant"].required = False
+        self.fields["deposit_amount"].validators.append(MinValueValidator(Decimal("0.00")))
+        if isinstance(self.fields["deposit_amount"].widget, forms.NumberInput):
+            self.fields["deposit_amount"].widget.attrs.setdefault("min", "0")
         for field in self.fields.values():
             if isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(
