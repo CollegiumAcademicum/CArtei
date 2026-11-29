@@ -1,5 +1,6 @@
 import datetime
 import logging
+from urllib.parse import urlencode
 
 from django.conf import settings as django_settings
 from django.contrib import messages
@@ -13,7 +14,7 @@ from django.utils.timezone import localdate, now
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
-from app import clearance
+from app import clearance, stepup
 from app.models import (
     ASSIGNMENT_DOCUMENT_MODELS, AssignmentDocumentType, DOCUMENT_MODELS,
     DocumentType, Tenant, TenantRoomAssignment, VertraulichkeitserklaerungDocument,
@@ -301,6 +302,14 @@ def grant_clearance(request, pk, doc_pk):
     if (request.POST.get("confirm_name") or "").strip() != clearance.confirm_name_for(tenant):
         messages.error(request, gettext("Name stimmt nicht überein"))
         return back
+    if not stepup.is_fresh(request):
+        # An unattended open tab must not be enough (CArtei#100): passkey first,
+        # then the granter confirms again on the page they come back to.
+        messages.info(request, gettext(
+            "Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier "
+            "erneut bestätigen (5 Minuten gültig)."
+        ))
+        return redirect(f"{reverse('stepup_login')}?{urlencode({'next': back.url})}")
     try:
         clearance.grant(tenant, doc, caller)
     except clearance.ClearanceIPAError as exc:

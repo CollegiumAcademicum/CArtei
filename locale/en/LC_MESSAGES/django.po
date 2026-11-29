@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 23:49+0100\n"
+"POT-Creation-Date: 2026-11-30 00:06+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1991,6 +1991,9 @@ msgstr ""
 msgid "Zur Bestätigung bitte <strong>%(name)s</strong> eintippen:"
 msgstr "To confirm, please type <strong>%(name)s</strong>:"
 
+msgid "Danach fragt Keycloak deinen Passkey ab (einmal alle 5 Minuten)."
+msgstr "Keycloak will then ask for your passkey (once every 5 minutes)."
+
 msgid "Gewähren"
 msgstr "Grant"
 
@@ -2450,6 +2453,13 @@ msgstr "No intranet account."
 
 msgid "Name stimmt nicht überein"
 msgstr "Name does not match"
+
+msgid ""
+"Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier erneut "
+"bestätigen (5 Minuten gültig)."
+msgstr ""
+"Granting clearance requires a passkey confirmation. Afterwards, confirm the "
+"grant here again (valid for 5 minutes)."
 
 #, python-format
 msgid "Freigabe fehlgeschlagen: %(exc)s"

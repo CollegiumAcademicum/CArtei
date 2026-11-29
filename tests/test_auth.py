@@ -14,8 +14,14 @@ UUID_A = "11111111-1111-1111-1111-111111111111"
 
 
 def backend():
+    # As after OIDCAuthenticationBackend.authenticate(), which sets the request.
+    from django.contrib.sessions.backends.db import SessionStore
+    from django.test import RequestFactory
     from app.auth import KeycloakOIDCBackend
-    return KeycloakOIDCBackend()
+    b = KeycloakOIDCBackend()
+    b.request = RequestFactory().get("/oidc/callback/")
+    b.request.session = SessionStore()
+    return b
 
 
 def claims(username="alice", uuid_=UUID_A, groups=("clearance",), **extra):

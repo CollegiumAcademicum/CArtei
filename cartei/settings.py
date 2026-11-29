@@ -117,6 +117,16 @@ OIDC_STORE_ID_TOKEN = True  # id_token_hint for Keycloak logout
 # re-checks with Keycloak, re-syncing groups/clearance; refused -> logged out.
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 15 * 60
 
+# Passkey step-up for sensitive actions (app/stepup.py, CArtei#100): the acr
+# value Keycloak's client maps to the passkey Level of Authentication, and how
+# long one passkey confirmation stays valid.
+OIDC_STEPUP_ACR = os.environ.get("OIDC_STEPUP_ACR", "passkey")
+STEPUP_MAX_AGE_SECONDS = 5 * 60
+# The step-up login is itself an auth request: SessionRefresh must not detour it.
+OIDC_EXEMPT_URLS = ["stepup_login"]
+# DEBUG only (/dev-login/ has no Keycloak): treat every session as stepped up.
+CARTEI_STEPUP_DEV_BYPASS = os.environ.get("CARTEI_STEPUP_DEV_BYPASS", "false").lower() == "true"
+
 AUTHENTICATION_BACKENDS = ["app.auth.KeycloakOIDCBackend"]
 if DEBUG:  # /dev-login/ for seed_dev_data's password accounts (cartei/urls.py)
     AUTHENTICATION_BACKENDS.append("django.contrib.auth.backends.ModelBackend")
