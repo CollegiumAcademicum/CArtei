@@ -30,7 +30,7 @@ def test_inline_scripts_carry_csp_nonce():
     # An inline <script> without the nonce is blocked by the CSP.
     offenders = [
         str(p) for p in Path("app/templates").rglob("*.html")
-        for tag in re.findall(r"<script\b[^>]*>", p.read_text())
+        for tag in re.findall(r"<script\b[^>]*>", p.read_text(), re.IGNORECASE)
         if "src=" not in tag and 'nonce="{{ csp_nonce }}"' not in tag
     ]
     assert offenders == []

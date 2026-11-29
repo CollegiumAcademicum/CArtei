@@ -1649,12 +1649,12 @@ msgid "Gruppenliste aus LDAP nicht lesbar."
 msgstr "Could not read the group list from LDAP."
 
 #, python-format
-msgid "Beitritt zu %(cn)s fehlgeschlagen (%(uid)s): %(exc)s"
-msgstr "Joining %(cn)s failed (%(uid)s): %(exc)s"
+msgid "Beitritt zu %(cn)s fehlgeschlagen (%(uid)s)."
+msgstr "Joining %(cn)s failed (%(uid)s)."
 
 #, python-format
-msgid "Austritt aus %(cn)s fehlgeschlagen (%(uid)s): %(exc)s"
-msgstr "Leaving %(cn)s failed (%(uid)s): %(exc)s"
+msgid "Austritt aus %(cn)s fehlgeschlagen (%(uid)s)."
+msgstr "Leaving %(cn)s failed (%(uid)s)."
 
 #, python-format
 msgid ""
@@ -1665,20 +1665,16 @@ msgstr ""
 "be ended here."
 
 #, python-format
-msgid ""
-"Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar (%(exc)s). Seite "
-"neu laden."
+msgid "Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
 msgstr ""
-"Joining %(cn)s (%(uid)s): change could not be verified (%(exc)s). Please "
-"reload the page."
+"Joining %(cn)s (%(uid)s): change could not be verified. Please reload the "
+"page."
 
 #, python-format
-msgid ""
-"Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar (%(exc)s). Seite "
-"neu laden."
+msgid "Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."
 msgstr ""
-"Leaving %(cn)s (%(uid)s): change could not be verified (%(exc)s). Please "
-"reload the page."
+"Leaving %(cn)s (%(uid)s): change could not be verified. Please reload the "
+"page."
 
 #, python-format
 msgid ""

@@ -6,6 +6,7 @@ from django.utils.timezone import now
 from django.views.decorators.http import require_POST
 
 from app.models import InternalNote, NoteSubjectType, Tenant
+from app.views._shared import redirect_next
 
 # Maps viewer role name → NoteSourceGroup value(s) the role may write/delete.
 # "belegung" is a shared thread on room assignments, so both Mietverwaltung and
@@ -40,7 +41,6 @@ def add_note(request):
     subject_type = request.POST.get("subject_type", "")
     subject_id = request.POST.get("subject_id", "")
     body = request.POST.get("body", "").strip()
-    next_url = request.POST.get("next", "/")
 
     if subject_type not in NoteSubjectType.values:
         raise PermissionDenied
@@ -61,14 +61,13 @@ def add_note(request):
         created_at=now(),
         created_by=author,
     )
-    return redirect(next_url)
+    return redirect_next(request)
 
 
 @login_required
 @require_POST
 def delete_note(request, pk):
     note = get_object_or_404(InternalNote, pk=pk)
-    next_url = request.POST.get("next", "/")
 
     allowed = _user_source_groups(request.user)
     if note.source_group not in allowed:
@@ -78,4 +77,4 @@ def delete_note(request, pk):
     if author is None:
         raise PermissionDenied
     InternalNote.objects.filter(pk=note.pk).update(deleted_at=now(), deleted_by=author)
-    return redirect(next_url)
+    return redirect_next(request)

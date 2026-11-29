@@ -13,6 +13,7 @@ from app import damages as perms
 from app.models import Room, WG, RoomDamage, WGDamage, RoomDamageLine, WGDamageLine, DamageSize
 from app.tenant_access import global_roles
 from app.uploads import upload_error
+from app.views._shared import redirect_next
 
 # Per damage kind: model, the FK column holding the target id, and the
 # permission gate (staff, or a resident of that room/WG).
@@ -41,7 +42,7 @@ def _add(request, *, model, target_kwarg, target_id, line_choices, allowed):
         err = upload_error(f)
         if err:
             messages.error(request, err)
-            return redirect(request.POST.get("next", "/"))
+            return redirect_next(request)
     model.objects.create(
         **{target_kwarg: target_id},
         line=line,
@@ -52,7 +53,7 @@ def _add(request, *, model, target_kwarg, target_id, line_choices, allowed):
         photo_name=f.name if f else None,
         photo_data=f.read() if f else None,
     )
-    return redirect(request.POST.get("next", "/"))
+    return redirect_next(request)
 
 
 @login_required
@@ -86,7 +87,7 @@ def _fix(request, model, pk):
         model.objects.filter(pk=pk).update(fixed_at=now(), fixed_by=author)
     else:
         model.objects.filter(pk=pk).update(fixed_at=None, fixed_by=None)
-    return redirect(request.POST.get("next", "/"))
+    return redirect_next(request)
 
 
 @login_required
@@ -121,9 +122,9 @@ def damage_photo_set(request, kind, pk):
     err = upload_error(f)
     if err:
         messages.error(request, err)
-        return redirect(request.POST.get("next", "/"))
+        return redirect_next(request)
     model.objects.filter(pk=pk).update(photo_name=f.name, photo_data=f.read())
-    return redirect(request.POST.get("next", "/"))
+    return redirect_next(request)
 
 
 @login_required

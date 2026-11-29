@@ -216,9 +216,10 @@
     var tbody = document.getElementById('ag-rows');
     if (btn) btn.addEventListener('click', function () {
       var opt = sel.options[sel.selectedIndex];
-      if (!opt || !opt.value) return;
-      if (tbody.querySelector('input[name="status_' + opt.value + '"]')) { sel.value = ''; return; }
-      var html = document.getElementById('ag-row-tpl').innerHTML.replace(/__PK__/g, opt.value);
+      var pk = opt ? parseInt(opt.value, 10) : NaN;
+      if (!pk) return;
+      if (tbody.querySelector('input[name="status_' + pk + '"]')) { sel.value = ''; return; }
+      var html = document.getElementById('ag-row-tpl').innerHTML.replace(/__PK__/g, pk);
       var tmp = document.createElement('tbody');
       tmp.innerHTML = html.trim();
       var tr = tmp.firstElementChild;
@@ -228,7 +229,7 @@
         // Picked on an ag./in. page: also join the FreeIPA group on save. The
         // server refuses tenants without an intranet account with a message.
         var mark = document.createElement('input');
-        mark.type = 'hidden'; mark.name = 'add_' + opt.value; mark.value = '1';
+        mark.type = 'hidden'; mark.name = 'add_' + pk; mark.value = '1';
         tr.appendChild(mark);
         tr.classList.add('ag-adding');
         tr.dataset.name = opt.dataset.name;

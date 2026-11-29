@@ -54,8 +54,8 @@ def change_membership(cn: str, uid: str, action: Literal["join", "leave"], *,
     checked that cn is self-service and that actor may do this; Django groups
     are not synced here."""
     ctx = f"actor={actor} uid={uid} cn={cn!r} action={action}"
-    failed = (_("Beitritt zu %(cn)s fehlgeschlagen (%(uid)s): %(exc)s") if action == "join"
-              else _("Austritt aus %(cn)s fehlgeschlagen (%(uid)s): %(exc)s"))
+    failed = (_("Beitritt zu %(cn)s fehlgeschlagen (%(uid)s).") if action == "join"
+              else _("Austritt aus %(cn)s fehlgeschlagen (%(uid)s)."))
     try:
         if action == "leave":
             all_cns, direct = ldap_utils.user_memberships(uid)
@@ -69,20 +69,20 @@ def change_membership(cn: str, uid: str, action: Literal["join", "leave"], *,
             ldap_utils.add_group_member(cn, uid)
     except _LDAP_ERRORS as exc:
         logger.exception("AG membership: LDAP read failed: %s", ctx)
-        raise MembershipError(failed % {"cn": cn, "uid": uid, "exc": exc}) from exc
+        raise MembershipError(failed % {"cn": cn, "uid": uid}) from exc
     except ldap_utils.GroupIPAError as exc:
         logger.exception("AG membership: IPA write failed: %s", ctx)
-        raise MembershipError(failed % {"cn": cn, "uid": uid, "exc": exc}) from exc
+        raise MembershipError(failed % {"cn": cn, "uid": uid}) from exc
 
     # Re-read: callers show what FreeIPA says, not what was asked.
     try:
         all_cns, direct = ldap_utils.user_memberships(uid)
     except _LDAP_ERRORS as exc:
         logger.exception("AG membership: LDAP re-read failed: %s", ctx)
-        unverifiable = (_("Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar (%(exc)s). Seite neu laden.")
+        unverifiable = (_("Beitritt zu %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden.")
                         if action == "join" else
-                        _("Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar (%(exc)s). Seite neu laden."))
-        raise MembershipError(unverifiable % {"cn": cn, "uid": uid, "exc": exc}) from exc
+                        _("Austritt aus %(cn)s (%(uid)s): Änderung nicht überprüfbar. Seite neu laden."))
+        raise MembershipError(unverifiable % {"cn": cn, "uid": uid}) from exc
     if (cn in direct) != (action == "join"):
         logger.error("AG membership: re-read disagrees: %s direct=%s", ctx, sorted(direct))
         disagrees = (_("FreeIPA meldet die Änderung, aber %(uid)s ist nicht in %(cn)s. Bitte IT-AG Bescheid geben.")

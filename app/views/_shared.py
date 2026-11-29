@@ -5,8 +5,9 @@ import mimetypes
 from datetime import timedelta
 
 from django.http import HttpResponse
+from django.shortcuts import redirect
 from django.utils import timezone
-from django.utils.http import content_disposition_header
+from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 
 from app.forms import TenantRoomAssignmentForm
@@ -14,6 +15,14 @@ from app.ldap_utils import set_ldap_mail
 from app.models import ASSIGNMENT_DOCUMENT_MODELS, AssignmentDocumentType, Tenant, TenantRoomAssignment
 
 logger = logging.getLogger(__name__)
+
+
+def redirect_next(request, default="/"):
+    """Redirect to POST ?next= when it's a same-host URL, else to default."""
+    nxt = request.POST.get("next", "")
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(nxt)
+    return redirect(default)
 
 
 def write_through_email(form, tenant) -> bool:
