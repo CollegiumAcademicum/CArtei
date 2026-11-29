@@ -29,7 +29,7 @@
   {# ── Features ── #}
   <section class="lp-section">
     <h2 class="lp-h2">Was CArtei kann</h2>
-    <p class="lp-sub">Die wichtigsten Bausteine – in Alltagssprache.</p>
+    <p class="lp-sub">Mietendenverwaltung leicht gemacht</p>
     <div class="lp-features">
 
       <div class="lp-feature">
@@ -64,8 +64,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
         </div>
         <h3>Ausbildungsnachweise</h3>
-        <p>Immatrikulationsbescheinigungen selbst hochladen; die Verwaltung prüft,
-           bearbeitet und bestätigt sie.</p>
+        <p>Immatrikulationsbescheinigungen selbst hochladen; Vision prüft sie duch eingebettete kryptografische Schlüssel automatisch.</p>
       </div>
 
       <div class="lp-feature">
@@ -73,8 +72,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </div>
         <h3>Interne Notizen</h3>
-        <p>Admin-Kommentare zu Mieter:innen, Clustern und WGs – zugriffsgeschützt
-           und nachvollziehbar (append-only).</p>
+        <p>Kommentare der Verschiedenen Interessensgruppen - zugriffsgeschützt und privatsphäreorientiert.</p>
       </div>
 
       <div class="lp-feature">
@@ -91,8 +89,8 @@
 
   {# ── Under the hood (tech toggles) ── #}
   <section class="lp-section">
-    <h2 class="lp-h2">Unter der Haube</h2>
-    <p class="lp-sub">Für die Technikbegeisterten: aufklappen und mitlesen.</p>
+    <h2 class="lp-h2">Under the Hood</h2>
+    <p class="lp-sub">Was Die CArtei so antreibt.</p>
 
     <details class="lp-toggle ca-collapse">
       <summary>Architektur: vier Repositories <span class="lp-chip">Aufbau</span></summary>
@@ -105,7 +103,7 @@
             <tr><td><code>cartei_db</code></td><td>Schema – die <em>Single Source of Truth</em>. SQLAlchemy-2.0-Modelle + Alembic-Migrationen, als Paket veröffentlicht.</td></tr>
             <tr><td><code>CArtei</code></td><td>Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die Datenbank über <code>managed=False</code>-Spiegelmodelle.</td></tr>
             <tr><td><code>cartei_deployment</code></td><td>Podman Compose + systemd auf einer eigenen VM (DB + App + Caddy), Backups und Bootstrap-Skripte.</td></tr>
-            <tr><td><code>cartei_vision</code></td><td>Nächtlicher Worker, der Ausbildungsnachweise anhand der digitalen Signatur automatisch prüft.</td></tr>
+            <tr><td><code>cartei_vision</code></td><td>Nightly Worker, der Ausbildungsnachweise anhand der digitalen Signatur automatisch prüft oder bei Fehlern den Menschen einschaltet.</td></tr>
           </tbody>
         </table>
       </div>
@@ -140,12 +138,11 @@
     <details class="lp-toggle ca-collapse">
       <summary>Rollenbasierter Zugriff bis auf Feldebene <span class="lp-chip">Zugriff</span></summary>
       <div class="lp-toggle-body">
-        <p>Sichtbarkeit und Editierbarkeit werden pro Feld aufgelöst (~19 Felder) – anhand der
-           FreeIPA-Gruppen der angemeldeten Person. Kollidieren mehrere Rollen, greift eine klare
-           Vorrang-Regel.</p>
+        <p>Sichtbarkeit und Editierbarkeit werden pro Feld aufgelöst – anhand der
+           Gruppen der angemeldeten Person. Extrem Granulare Auflösung und klare Rechtestruktur</p>
         <p>Views sind mit <code>@login_required</code> und einem <code>@require_group(...)</code>-Decorator
-           abgesichert; das Profilformular zeigt exakt die Felder, die man bearbeiten darf. Eine
-           schreibgeschützte Berechtigungsmatrix macht sichtbar, wer was sehen kann.</p>
+           abgesichert; das Profilformular zeigt exakt die Felder, die man sehen darf und Bearbeitungen werden bei jeder aktion Serverseitig gegengecheckt. Eine
+           automatisch erstellte Berechtigungsmatrix macht sichtbar, wer was sehen kann.</p>
       </div>
     </details>
 
@@ -308,8 +305,7 @@
       </div>
     </div>
 
-    <p class="lp-note">Priorisierung ist ein Vorschlag – umsortierbar, wie das Team es sieht.
-       Schätzungen sind grobe Story Points (Fibonacci), Nummern verweisen auf GitHub-Issues. Stand 29.11.2026.</p>
+    <p class="lp-note">Nummern verweisen auf GitHub-Issues. Stand 29.11.2026.</p>
   </section>
 
 </div>
