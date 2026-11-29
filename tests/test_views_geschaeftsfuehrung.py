@@ -17,7 +17,7 @@ def _client(*groups):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("groups", [(), ("gr.cluster",), ("cartei_mietverwaltung",)])
+@pytest.mark.parametrize("groups", [(), ("gr.cluster",), ("cartei_mietverwaltung",), ("gr.gmbh",)])
 def test_requires_admin_or_gmbh(groups):
     client = _client(*groups)
     assert client.get("/admin/geschaeftsfuehrung/").status_code == 403
@@ -26,7 +26,7 @@ def test_requires_admin_or_gmbh(groups):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("group", ["admins", "gr.gmbh"])
+@pytest.mark.parametrize("group", ["admins", "cartei_gmbh"])
 def test_editor_groups_can_add(group):
     client = _client(group)
     assert client.get("/admin/geschaeftsfuehrung/").status_code == 200
@@ -39,7 +39,7 @@ def test_editor_groups_can_add(group):
 @pytest.mark.django_db
 def test_edit_existing():
     m = GeschaeftsfuehrungMember.objects.create(name="Max", starts_on=date(2024, 1, 1))
-    client = _client("gr.gmbh")
+    client = _client("cartei_gmbh")
     client.post("/admin/geschaeftsfuehrung/", {"pk": m.pk, "name": "Max Muster", "starts_on": "2024-01-01", "ends_on": "2026-02-28"})
     m.refresh_from_db()
     assert (m.name, m.ends_on) == ("Max Muster", date(2026, 2, 28))
@@ -58,7 +58,7 @@ def test_end_before_start_rejected():
 @pytest.mark.django_db
 def test_delete():
     m = GeschaeftsfuehrungMember.objects.create(name="Max", starts_on=date(2024, 1, 1))
-    client = _client("gr.gmbh")
+    client = _client("cartei_gmbh")
     assert client.get(f"/admin/geschaeftsfuehrung/{m.pk}/delete/").status_code == 405
     assert client.post(f"/admin/geschaeftsfuehrung/{m.pk}/delete/").status_code == 302
     assert not GeschaeftsfuehrungMember.objects.exists()
@@ -73,7 +73,7 @@ def test_delete_requires_editor_group():
 
 @pytest.mark.django_db
 def test_gmbh_member_admin_tab_leads_to_editor():
-    resp = _client("gr.gmbh").get("/admin/")
+    resp = _client("cartei_gmbh").get("/admin/")
     assert resp.status_code == 302
     assert resp.url == "/admin/geschaeftsfuehrung/"
 
@@ -83,3 +83,12 @@ def test_portal_links_editor_for_admins():
     resp = _client("admins").get("/admin/")
     assert resp.status_code == 200
     assert b"/admin/geschaeftsfuehrung/" in resp.content
+
+
+@pytest.mark.django_db
+def test_gmbh_dn_syncs_to_editor_marker(settings):
+    from app.auth import sync_user_groups
+    settings.CARTEI_GMBH_GROUP = "cn=gf_custom,dc=test"
+    user = User.objects.create_user(username="gf", password="pw")
+    sync_user_groups(user, {"gf_custom"})
+    assert user.groups.filter(name="cartei_gmbh").exists()

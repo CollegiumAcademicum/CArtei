@@ -67,6 +67,7 @@ RIGHTS_GROUP_SETTINGS = (
     ("CARTEI_HELFER_MIETVERWALTUNG_GROUP", "cartei_helfer_mietverwaltung"),
     ("CARTEI_GRANT_CLEARANCE_GROUP", "cartei_grant_clearance"),
     ("CARTEI_FINANZIERUNG_GROUP", "cartei_finanzierung"),
+    ("CARTEI_GMBH_GROUP", "cartei_gmbh"),
 )
 
 

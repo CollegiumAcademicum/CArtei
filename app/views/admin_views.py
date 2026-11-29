@@ -32,13 +32,13 @@ _ROLE_LABELS = {
 }
 
 
-# The GmbH may maintain its own Geschäftsführung; gr.* is not self-service (ag_membership).
-GF_EDITOR_GROUPS = ("admins", "gr.gmbh")
+# The GmbH may maintain its own Geschäftsführung ("cartei_gmbh" = CARTEI_GMBH_GROUP).
+GF_EDITOR_GROUPS = ("admins", "cartei_gmbh")
 
 
 @require_group(*GF_EDITOR_GROUPS)
 def admin_portal(request):
-    # gr.gmbh members only get the Geschäftsführung editor out of the portal.
+    # GmbH members only get the Geschäftsführung editor out of the portal.
     if not request.user.groups.filter(name="admins").exists():
         return redirect("geschaeftsfuehrung")
     total = Tenant.objects.count()

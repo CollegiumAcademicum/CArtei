@@ -180,6 +180,11 @@ CARTEI_GRANT_CLEARANCE_GROUP = os.environ.get("CARTEI_GRANT_CLEARANCE_GROUP") or
 CARTEI_FINANZIERUNG_GROUP = os.environ.get("CARTEI_FINANZIERUNG_GROUP") or (
     "cn=cartei_finanzierung,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
 )
+# Members may edit the GmbH Geschäftsführung (names on official documents);
+# _sync_groups maps this DN to the "cartei_gmbh" Django group.
+CARTEI_GMBH_GROUP = os.environ.get("CARTEI_GMBH_GROUP") or (
+    "cn=gr.gmbh,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
+)
 LDAP_USER_SEARCH_BASE = os.environ.get(
     "LDAP_USER_SEARCH_BASE",
     "cn=users,cn=accounts,dc=intranet,dc=ca-hd,dc=de",
