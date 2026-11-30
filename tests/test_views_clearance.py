@@ -321,7 +321,7 @@ def test_grant_without_passkey_step_up_goes_to_keycloak(client, granter, target,
     doc = _doc(target)
     r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster")
     assert r.status_code == 302
-    assert r["Location"].startswith(reverse("stepup_login") + "?next=")
+    assert r["Location"].startswith(reverse("stepup_start") + "?next=")
     assert "%23section-documents" in r["Location"]
     assert spy == [] and not ConfidentialityClearanceEvent.objects.exists()
 
@@ -332,7 +332,7 @@ def test_grant_with_stale_step_up_goes_to_keycloak(client, granter, target, spy)
     doc = _doc(target)
     _step_up(client, age=5 * 60 + 1)
     r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster")
-    assert r["Location"].startswith(reverse("stepup_login"))
+    assert r["Location"].startswith(reverse("stepup_start"))
     assert spy == []
 
 
@@ -340,7 +340,7 @@ def test_grant_checks_name_before_step_up(client, granter, target, spy):
     caller, user = granter
     client.force_login(user)
     r = _post(client, target, _doc(target), stepped_up=False, confirm_name="falsch")
-    assert not r["Location"].startswith(reverse("stepup_login"))
+    assert not r["Location"].startswith(reverse("stepup_start"))
 
 
 def test_dev_bypass_only_with_debug(client, granter, target, spy, settings):
@@ -349,7 +349,7 @@ def test_dev_bypass_only_with_debug(client, granter, target, spy, settings):
     settings.CARTEI_STEPUP_DEV_BYPASS = True
     settings.DEBUG = False
     r = _post(client, target, _doc(target), stepped_up=False, confirm_name="Max Muster")
-    assert r["Location"].startswith(reverse("stepup_login")) and spy == []
+    assert r["Location"].startswith(reverse("stepup_start")) and spy == []
 
 
 def test_grant_dialog_submits_natively_for_keycloak_redirect():

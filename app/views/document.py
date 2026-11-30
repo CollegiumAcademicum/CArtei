@@ -309,7 +309,7 @@ def grant_clearance(request, pk, doc_pk):
             "Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier "
             "erneut bestätigen (5 Minuten gültig)."
         ))
-        return redirect(f"{reverse('stepup_login')}?{urlencode({'next': back.url})}")
+        return redirect(f"{reverse('stepup_start')}?{urlencode({'next': back.url})}")
     try:
         clearance.grant(tenant, doc, caller)
     except clearance.ClearanceIPAError as exc:
