@@ -284,22 +284,27 @@ class StartHandoverForm(forms.Form):
 
 
 class _TermForm(forms.ModelForm):
-    """A person's term (Beginn/Ende, empty Ende = ongoing), one form per row on
-    the Geschäftsführung page; ID_PREFIX keeps the input ids unique there."""
+    """A person's term (Beginn/Ende, empty Ende = ongoing), one table row per form
+    on the Geschäftsführung page. A <form> can't wrap a table row, so the inputs
+    attach to the row's form via the HTML form attribute (form_id); ID_PREFIX
+    keeps the input ids unique."""
     ID_PREFIX = ""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.auto_id = f"id_{self.ID_PREFIX}{self.instance.pk or 'new'}_%s"
+        row = self.instance.pk or "new"
+        self.auto_id = f"id_{self.ID_PREFIX}{row}_%s"
+        self.form_id = f"term-{self.ID_PREFIX}-{row}"
         for name, field in self.fields.items():
             if name in ("starts_on", "ends_on"):
-                field.widget = forms.DateInput(attrs={"type": "date", "class": "ca-input"}, format="%Y-%m-%d")
+                field.widget = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
                 field.input_formats = ["%Y-%m-%d"]
-            else:
-                field.widget.attrs["class"] = "ca-input"
+            field.widget.attrs.update({"class": "ca-input ca-input-sm", "form": self.form_id,
+                                       "aria-label": field.label})
         if "tenant" in self.fields:
             self.fields["tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
             self.fields["tenant"].label_from_instance = lambda t: f"{t.last_name}, {t.first_name}"
+            self.fields["tenant"].empty_label = "—"
 
     def clean(self):
         cleaned = super().clean()

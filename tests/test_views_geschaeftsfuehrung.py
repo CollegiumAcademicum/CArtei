@@ -163,3 +163,19 @@ def test_zeichnungsberechtigung_requires_editor_group():
     t = _tenant()
     r = _client("gr.cluster").post("/admin/geschaeftsfuehrung/", {"kind": "zb", "tenant": t.pk, "starts_on": "2026-01-01"})
     assert r.status_code == 403
+
+
+@pytest.mark.django_db
+def test_table_rows_attach_inputs_to_their_row_form():
+    m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
+    html = _client("admins").get("/admin/geschaeftsfuehrung/").content.decode()
+    for row in (f"term-gf-{m.pk}", "term-gf-new", "term-zb-new"):
+        assert f'<form id="{row}"' in html
+        assert html.count(f'form="{row}"') == 3  # person, Beginn, Ende
+
+
+@pytest.mark.django_db
+def test_row_error_is_shown_inline():
+    r = _client("admins").post("/admin/geschaeftsfuehrung/", {"kind": "zb", "tenant": _person().pk,
+                                                              "starts_on": "2026-06-01", "ends_on": "2026-05-01"})
+    assert "Ende: Das Ende darf nicht vor dem Beginn liegen." in r.content.decode()
