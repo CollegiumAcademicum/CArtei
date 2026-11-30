@@ -358,3 +358,52 @@ def test_grant_dialog_submits_natively_for_keycloak_redirect():
     form = html[html.index('id="clearance-dialog"'):]
     form = form[form.index("<form"):form.index(">", form.index("<form"))]
     assert "data-no-swap" in form
+
+
+def _page(client, tenant):
+    return client.get(reverse("tenant_detail", args=[tenant.pk])).content.decode()
+
+
+def test_grant_returns_to_scroll_position(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    doc = _doc(target)
+    r = _post(client, target, doc, confirm_name="Max Muster", scroll_y="1234")
+    assert r["Location"] == reverse("tenant_detail", args=[target.pk])  # no anchor jump
+    html = _page(client, target)
+    assert 'data-resume-scroll="1234"' in html and "data-resume-grant" not in html
+    assert 'data-resume-scroll' not in _page(client, target)  # one use
+
+
+def test_step_up_return_reopens_dialog(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    doc = _doc(target)
+    grant_url = reverse("clearance_grant", args=[target.pk, doc.pk])
+    r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster", scroll_y="800")
+    assert r["Location"].startswith(reverse("stepup_start"))
+    assert spy == []
+    _step_up(client)  # what /stepup/callback/ records after the passkey
+    html = _page(client, target)
+    assert 'data-resume-scroll="800"' in html and f'data-resume-grant="{grant_url}"' in html
+    assert "Passkey bestätigt" in html
+
+
+def test_cancelled_step_up_restores_position_only(client, granter, target, spy):
+    caller, user = granter
+    client.force_login(user)
+    _post(client, target, _doc(target), stepped_up=False, confirm_name="Max Muster", scroll_y="800")
+    html = _page(client, target)  # back without a passkey login
+    assert 'data-resume-scroll="800"' in html and "data-resume-grant" not in html
+
+
+def test_resume_is_per_tenant_and_validated(rf, client, db):
+    req = rf.get("/")
+    req.session = client.session
+    assert not clearance.remember_position(req, 1, "nope")
+    assert not clearance.remember_position(req, 1, None)
+    assert clearance.remember_position(req, 1, "-5")
+    assert clearance.pop_resume(req, 2, True) is None  # other tenant's page: dropped
+    assert clearance.pop_resume(req, 1, True) is None
+    clearance.remember_position(req, 1, "99999999", grant_url="/x/")
+    assert clearance.pop_resume(req, 1, True) == {"tenant": 1, "scroll_y": 10**6, "grant_url": "/x/"}

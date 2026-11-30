@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 
 from django.core.exceptions import PermissionDenied
 
-from app import clearance
+from app import clearance, stepup
 from app.diff import DOC_SHORT as _DOC_SHORT, parse_date, tenant_changes
 from app.history import history_page, tenant_timeline
 from app.emails import send_welcome_email
@@ -677,6 +677,7 @@ def tenant_detail(request: HttpRequest, pk: int):
             has_active = any(d.revoked_at is None for d in docs)
             if dtype == DocumentType.VERTRAULICHKEITSERKLAERUNG:
                 ctx["clearance"], has_active = _clearance_ctx(request, tenant, docs, roles)
+                ctx["clearance_resume"] = clearance.pop_resume(request, tenant.pk, stepup.is_fresh(request))
             groups.append({
                 "type": dtype,
                 "label": DocumentType(dtype).label,
