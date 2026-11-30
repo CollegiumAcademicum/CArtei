@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 
 from django.core.exceptions import PermissionDenied
 
-from app import clearance, stepup
+from app import clearance, signatories, stepup
 from app.diff import DOC_SHORT as _DOC_SHORT, parse_date, tenant_changes
 from app.history import history_page, tenant_timeline
 from app.emails import send_welcome_email
@@ -688,10 +688,8 @@ def tenant_detail(request: HttpRequest, pk: int):
         ctx["document_groups"] = groups
         ctx["can_manage_documents"] = bool({"mietverwaltung", "admin"} & roles)
 
-    ctx["all_tenants"] = (
-        list(Tenant.objects.order_by("last_name", "first_name"))
-        if ctx.get("can_manage_documents") else []
-    )
+    # GmbH signer dropdowns: only people with a signing term (checked by date on upload).
+    ctx["gmbh_signers"] = signatories.signer_choices() if ctx.get("can_manage_documents") else []
 
     show_assignment_damages = can_view_damages(roles) or "owner" in roles
     ctx["show_assignment_damages"] = show_assignment_damages

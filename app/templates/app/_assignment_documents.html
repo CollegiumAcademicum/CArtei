@@ -1,7 +1,7 @@
 {% load i18n %}
 {% comment %}
 Documents for one room assignment, rendered as cards matching the Rechtsdokumente
-section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, all_tenants.
+section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh_signers.
   - mode="status": read-only cards (download link + signature info + revoked history).
   - mode="edit":   same cards plus MV-only upload/revoke controls.
 {% endcomment %}
@@ -57,9 +57,10 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, all_
       <label style="font-size:.85rem;">{% translate "Für die GmbH" %}
         <select name="company_signed_by" required style="padding:.3rem;">
           <option value="">—</option>
-          {% for t in all_tenants %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
+          {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
         </select>
       </label>
+      {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
       <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
       <button type="submit" class="ca-button" style="font-size:.8rem;padding:.2rem .6rem;">{% translate "Hochladen" %}</button>
     </form>

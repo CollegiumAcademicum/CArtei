@@ -14,7 +14,7 @@ from django.utils.timezone import localdate, now
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
-from app import clearance, stepup
+from app import clearance, signatories, stepup
 from app.models import (
     ASSIGNMENT_DOCUMENT_MODELS, AssignmentDocumentType, DOCUMENT_MODELS,
     DocumentType, Tenant, TenantRoomAssignment, VertraulichkeitserklaerungDocument,
@@ -168,18 +168,27 @@ def _is_mv(user):
     return bool(group_names.intersection(mv_cns))
 
 
+def _not_a_signer(signer, day):
+    return gettext(
+        "%(name)s durfte am %(date)s nicht für die GmbH unterschreiben "
+        "(Admin → Geschäftsführung)."
+    ) % {"name": f"{signer.first_name} {signer.last_name}".strip(), "date": day.strftime("%d.%m.%Y")}
+
+
 # Extra POST fields per per-tenant document type. Most carry a single signed_at.
 #   dates  -> date columns (required ISO dates)
 #   text   -> required non-empty text columns (e.g. SEPA mandate fields)
 #   signer -> a model FK field whose POST value is a tenant id (Mietvertrag GmbH
 #             signer, Bescheid CA-side signer). The POST field name == model field.
+#             Must have been allowed to sign for the GmbH on the `signed` date.
 _TENANT_DOC_FIELDS = {
-    "mietvertrag": {"dates": ("renter_signed_at", "company_signed_at"), "signer": "company_signed_by"},
+    "mietvertrag": {"dates": ("renter_signed_at", "company_signed_at"), "signer": "company_signed_by",
+                    "signed": "company_signed_at"},
     "sepa_lastschriftmandat": {
         "dates": ("signed_at",),
         "text": ("mandatsreferenz", "kontoinhaber", "bank_name", "iban", "bic"),
     },
-    "bescheid_ausbildungsstelle": {"dates": ("signed_at",), "signer": "signed_by"},
+    "bescheid_ausbildungsstelle": {"dates": ("signed_at",), "signer": "signed_by", "signed": "signed_at"},
 }
 _DEFAULT_TENANT_DOC_FIELDS = {"dates": ("signed_at",)}
 
@@ -222,6 +231,9 @@ def upload_document(request, pk):
         signer = Tenant.objects.filter(pk=request.POST.get(signer_field) or 0).first()
         if signer is None:
             return HttpResponseBadRequest()
+        if not signatories.may_sign(signer, values[spec["signed"]]):
+            messages.error(request, _not_a_signer(signer, values[spec["signed"]]))
+            return redirect("tenant_detail", pk=pk)
         values[signer_field] = signer
 
     # The tenant's own signature isn't modelled here (no co-signers); the
@@ -387,6 +399,9 @@ def upload_assignment_document(request, assignment_pk):
         signer = Tenant.objects.filter(pk=request.POST.get("company_signed_by") or 0).first()
         if signer is None:
             return HttpResponseBadRequest()
+        if not signatories.may_sign(signer, values["signed_at"]):
+            messages.error(request, _not_a_signer(signer, values["signed_at"]))
+            return _assignment_redirect(request, assignment)
         values["company_signed_by"] = signer
 
     model.objects.create(

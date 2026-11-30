@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 01:34+0100\n"
+"POT-Creation-Date: 2026-11-30 10:40+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -145,8 +145,14 @@ msgstr "Wardrobe"
 msgid "Diese Person mietet das ausgewählte Zimmer nicht."
 msgstr "This person does not rent the selected room."
 
+msgid "Das Ende darf nicht vor dem Beginn liegen."
+msgstr "The end must not be before the start."
+
 msgid "Name"
 msgstr "Name"
+
+msgid "Person in CArtei (unterschreibt für die GmbH)"
+msgstr "Person in CArtei (signs for the GmbH)"
 
 msgid "Beginn"
 msgstr "Start"
@@ -154,8 +160,8 @@ msgstr "Start"
 msgid "Ende"
 msgstr "End"
 
-msgid "Das Ende darf nicht vor dem Beginn liegen."
-msgstr "The end must not be before the start."
+msgid "Person"
+msgstr "Person"
 
 msgid "freifinanziert"
 msgstr "privately financed"
@@ -496,6 +502,13 @@ msgstr "Signed on"
 msgid "Für die GmbH"
 msgstr "For the GmbH"
 
+msgid ""
+"Niemand darf für die GmbH unterschreiben – zuerst unter Admin → "
+"Geschäftsführung eintragen."
+msgstr ""
+"Nobody may sign for the GmbH – add someone under Admin → Geschäftsführung "
+"first."
+
 msgid "Hochladen"
 msgstr "Upload"
 
@@ -831,6 +844,13 @@ msgstr "Sufficient?"
 msgid "Keine aktiven Bewohner:innen."
 msgstr "No active residents."
 
+#, python-format
+msgid "Eintrag „%(name)s“ wirklich löschen?"
+msgstr "Really delete the entry “%(name)s”?"
+
+msgid "Noch keine Einträge."
+msgstr "No entries yet."
+
 msgid "Geschäftsführung"
 msgstr "Management"
 
@@ -846,15 +866,30 @@ msgstr ""
 "office. An empty end means: still in office. Official documents name the "
 "people in office on the document date."
 
-#, python-format
-msgid "Eintrag „%(name)s“ wirklich löschen?"
-msgstr "Really delete the entry “%(name)s”?"
-
-msgid "Noch keine Einträge."
-msgstr "No entries yet."
+msgid ""
+"Mit verknüpfter Person in CArtei darf ein Mitglied in seiner Amtszeit für die"
+" GmbH unterschreiben."
+msgstr ""
+"With a linked person in CArtei, a member may sign for the GmbH during their "
+"term."
 
 msgid "Person hinzufügen"
 msgstr "Add person"
+
+msgid "Zeichnungsberechtigte"
+msgstr "Authorized signatories"
+
+msgid ""
+"Weitere Personen, die in diesem Zeitraum für die GmbH unterschreiben dürfen, "
+"ohne zur Geschäftsführung zu gehören. Beim Hochladen eines Dokuments prüft "
+"CArtei, ob die unterschreibende Person am Unterschriftsdatum berechtigt war."
+msgstr ""
+"Further people allowed to sign for the GmbH during this period without being "
+"on the management. When a document is uploaded, CArtei checks that the signer"
+" was authorized on the signing date."
+
+msgid "Zeichnungsberechtigung hinzufügen"
+msgstr "Add authorized signatory"
 
 msgid "FLINTA-Quote"
 msgstr "FLINTA share"
@@ -913,11 +948,12 @@ msgid "Protokoll ansehen"
 msgstr "View log"
 
 msgid ""
-"Wer wann zur Geschäftsführung der GmbH gehört(e) — Quelle für die Namen auf "
-"offiziellen Dokumenten."
+"Wer wann zur Geschäftsführung der GmbH gehört(e) und wer für die GmbH "
+"unterschreiben darf — Quelle für die Namen auf offiziellen Dokumenten und die"
+" Unterschriftsprüfung."
 msgstr ""
-"Who is or was on the GmbH's management, and when — the source for the names "
-"on official documents."
+"Who is or was on the GmbH's management, and who may sign for the GmbH — the "
+"source for the names on official documents and for the signature check."
 
 msgid "Geschäftsführung bearbeiten"
 msgstr "Edit management"
@@ -2445,6 +2481,14 @@ msgstr "Gremien"
 
 msgid "Sonstige"
 msgstr "Other"
+
+#, python-format
+msgid ""
+"%(name)s durfte am %(date)s nicht für die GmbH unterschreiben (Admin → "
+"Geschäftsführung)."
+msgstr ""
+"%(name)s was not allowed to sign for the GmbH on %(date)s (Admin → "
+"Geschäftsführung)."
 
 #, python-format
 msgid "Entzug fehlgeschlagen: %(exc)s"

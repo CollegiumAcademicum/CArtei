@@ -450,17 +450,19 @@
         <label style="font-size:.85rem;">{% translate "Für die GmbH" %}
           <select name="company_signed_by" required style="padding:.3rem;">
             <option value="">—</option>
-            {% for t in all_tenants %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
+            {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
+          {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "bescheid_ausbildungsstelle" %}
         <label style="font-size:.85rem;">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
         <label style="font-size:.85rem;">{% translate "Unterschrieben von" %}
           <select name="signed_by" required style="padding:.3rem;">
             <option value="">—</option>
-            {% for t in all_tenants %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
+            {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
+          {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "sepa_lastschriftmandat" %}
         <label style="font-size:.85rem;">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
         <label style="font-size:.85rem;">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required style="padding:.3rem;"></label>
