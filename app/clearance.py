@@ -1,4 +1,5 @@
 """Colour/state logic for the confidentiality_clearance grant (#65)."""
+import re
 from collections.abc import Iterable
 
 from django.conf import settings
@@ -109,18 +110,25 @@ def revoke(tenant: Tenant, doc: VertraulichkeitserklaerungDocument, actor: Tenan
 
 
 # Page state across the grant round trip (native submit, maybe via Keycloak's
-# passkey step-up): the granter lands back at the same scroll position, and after
-# a successful step-up the grant dialog reopens with the typed name.
+# passkey step-up): the granter lands back at the same scroll position with the
+# same cards open, and after a successful step-up the grant dialog reopens with
+# the typed name.
 _RESUME_KEY = "clearance_resume"
+# "<number of <details> on the page>:<indices of the open ones>", e.g. "9:0,3,4".
+_OPEN_STATE = re.compile(r"\d{1,4}:(\d{1,4}(,\d{1,4})*)?")
 
 
-def remember_position(request, tenant_pk: int, scroll_y, grant_url: str | None = None) -> bool:
+def remember_position(request, tenant_pk: int, scroll_y, grant_url: str | None = None,
+                      open_state: str | None = None) -> bool:
     """Store where the granter was; False if the form sent no usable position."""
     try:
         y = max(0, min(int(scroll_y), 10**6))
     except (TypeError, ValueError):
         return False
-    request.session[_RESUME_KEY] = {"tenant": tenant_pk, "scroll_y": y, "grant_url": grant_url}
+    if not (open_state and len(open_state) <= 2000 and _OPEN_STATE.fullmatch(open_state)):
+        open_state = None
+    request.session[_RESUME_KEY] = {"tenant": tenant_pk, "scroll_y": y,
+                                    "grant_url": grant_url, "open_state": open_state}
     return True
 
 

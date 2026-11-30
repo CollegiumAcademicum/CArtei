@@ -479,7 +479,7 @@
     {% endfor %}
 
     {% if clearance.can_grant %}
-    <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:460px;width:100%;">
+    <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.open_state %} data-resume-open="{{ clearance_resume.open_state }}"{% endif %}{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:460px;width:100%;">
       <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Vertraulichkeitsfreigabe gewähren" %}</h2>
       <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:.5rem;">
         {% blocktranslate trimmed with name=clearance.full_name group=clearance.group %}
@@ -498,6 +498,7 @@
       <form method="post" action="" data-no-swap>
         {% csrf_token %}
         <input type="hidden" name="scroll_y">
+        <input type="hidden" name="open_state">
         <input type="text" name="confirm_name" id="clearance-confirm" class="input" style="margin-bottom:1rem;" autocomplete="off">
         <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
           <button type="button" class="ca-button-outline" data-clearance-cancel>{% translate "Abbrechen" %}</button>
