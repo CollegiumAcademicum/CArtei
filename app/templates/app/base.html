@@ -60,10 +60,14 @@
 {% endif %}
 
 <div class="ca-main">
+  {% comment %}Messages are fixed toasts (bottom right), so they're seen whatever the scroll position — pages often keep it across a submit. Success/info fade out; errors/warnings stay until closed.{% endcomment %}
   {% if messages %}
-  <div class="ca-messages" style="max-width:1600px;margin:1rem auto 0;">
+  <div class="ca-messages" role="status" aria-live="polite">
     {% for msg in messages %}
-      <div class="ca-message {{ msg.tags }}">{{ msg }}</div>
+      <div class="ca-message {{ msg.tags }}"{% if msg.level >= 30 %} role="alert"{% endif %}>
+        <span>{{ msg }}</span>
+        <button type="button" class="ca-message-close" data-message-close aria-label="{% translate 'Schließen' %}">×</button>
+      </div>
     {% endfor %}
   </div>
   {% endif %}
@@ -95,6 +99,19 @@
 // are re-tagged with it — but only those carrying the response's own nonce,
 // i.e. the ones the server itself emitted.
 var pageNonce = document.currentScript.nonce;
+
+// Toasts (.ca-messages, fixed): success/info fade after a few seconds,
+// errors/warnings stay until "×". Re-run after every .ca-main swap.
+function fadeToasts(root) {
+  root.querySelectorAll('.ca-messages .ca-message.success, .ca-messages .ca-message.info').forEach(function(m) {
+    setTimeout(function() { m.remove(); }, 6000);
+  });
+}
+document.addEventListener('click', function(e) {
+  var close = e.target.closest('[data-message-close]');
+  if (close) close.closest('.ca-message').remove();
+});
+fadeToasts(document);
 document.addEventListener('submit', function(e) {
   var f = e.target;
   if (!f.closest('.ca-main') || f.method.toLowerCase() !== 'post') return;
@@ -164,12 +181,7 @@ document.addEventListener('submit', function(e) {
       });
       if (window.caWireDropZones) window.caWireDropZones();
       window.scrollTo(0, scrollY);
-      // Messages render at the top, often off-screen after the scroll restore —
-      // forms with data-alert-errors must not fail silently, so pop their errors.
-      if (f.dataset.alertErrors !== undefined) {
-        var errs = Array.from(next.querySelectorAll('.ca-message.error'), function(m) { return m.textContent.trim(); });
-        if (errs.length) alert(errs.join('\n'));
-      }
+      fadeToasts(next);
     })
     .catch(function() {
       // Network/abort — re-enable so the action can be retried (on success the

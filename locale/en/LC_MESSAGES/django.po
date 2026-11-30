@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 10:47+0100\n"
+"POT-Creation-Date: 2026-11-30 11:06+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1024,6 +1024,9 @@ msgstr ""
 
 msgid "Übernahme beenden"
 msgstr "Stop acting as user"
+
+msgid "Schließen"
+msgstr "Close"
 
 msgid "Impressum"
 msgstr "Legal notice"
