@@ -368,10 +368,11 @@ def test_grant_returns_to_scroll_position(client, granter, target, spy):
     caller, user = granter
     client.force_login(user)
     doc = _doc(target)
-    r = _post(client, target, doc, confirm_name="Max Muster", scroll_y="1234")
+    r = _post(client, target, doc, confirm_name="Max Muster", scroll_y="1234", open_state="9:0,3,4")
     assert r["Location"] == reverse("tenant_detail", args=[target.pk])  # no anchor jump
     html = _page(client, target)
     assert 'data-resume-scroll="1234"' in html and "data-resume-grant" not in html
+    assert 'data-resume-open="9:0,3,4"' in html
     assert 'data-resume-scroll' not in _page(client, target)  # one use
 
 
@@ -380,12 +381,14 @@ def test_step_up_return_reopens_dialog(client, granter, target, spy):
     client.force_login(user)
     doc = _doc(target)
     grant_url = reverse("clearance_grant", args=[target.pk, doc.pk])
-    r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster", scroll_y="800")
+    r = _post(client, target, doc, stepped_up=False, confirm_name="Max Muster", scroll_y="800",
+              open_state="9:2")
     assert r["Location"].startswith(reverse("stepup_start"))
     assert spy == []
     _step_up(client)  # what /stepup/callback/ records after the passkey
     html = _page(client, target)
     assert 'data-resume-scroll="800"' in html and f'data-resume-grant="{grant_url}"' in html
+    assert 'data-resume-open="9:2"' in html
     assert "Passkey bestätigt" in html
 
 
@@ -406,4 +409,26 @@ def test_resume_is_per_tenant_and_validated(rf, client, db):
     assert clearance.pop_resume(req, 2, True) is None  # other tenant's page: dropped
     assert clearance.pop_resume(req, 1, True) is None
     clearance.remember_position(req, 1, "99999999", grant_url="/x/")
-    assert clearance.pop_resume(req, 1, True) == {"tenant": 1, "scroll_y": 10**6, "grant_url": "/x/"}
+    assert clearance.pop_resume(req, 1, True) == {"tenant": 1, "scroll_y": 10**6, "grant_url": "/x/",
+                                                  "open_state": None}
+
+
+@pytest.mark.parametrize("state,kept", [
+    ("9:0,3,4", "9:0,3,4"), ("9:", "9:"), ("0:", "0:"),
+    ("9:0;alert(1)", None), ('9:1" onload="x', None), ("abc", None), ("", None), (None, None),
+    ("9:" + ",".join(["1"] * 1100), None),  # over 2000 chars
+])
+def test_open_state_is_validated(rf, client, db, state, kept):
+    req = rf.get("/")
+    req.session = client.session
+    clearance.remember_position(req, 1, "10", open_state=state)
+    assert clearance.pop_resume(req, 1, False)["open_state"] == kept
+
+
+def test_grant_form_sends_card_state():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "app"
+    html = (root / "templates/app/tenant_detail.html").read_text()
+    js = (root / "static/app/clearance_review.js").read_text()
+    assert '<input type="hidden" name="open_state">' in html
+    assert "input[name=open_state]" in js and "resumeOpen" in js

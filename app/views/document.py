@@ -295,8 +295,9 @@ def grant_clearance(request, pk, doc_pk):
     # Back to where the granter was (scroll restored by clearance_review.js);
     # the section anchor only when the form sent no position.
     url = reverse("tenant_detail", args=[pk])
-    scroll_y = request.POST.get("scroll_y")
-    back = redirect(url if clearance.remember_position(request, pk, scroll_y) else url + "#section-documents")
+    scroll_y, open_state = request.POST.get("scroll_y"), request.POST.get("open_state")
+    back = redirect(url if clearance.remember_position(request, pk, scroll_y, open_state=open_state)
+                    else url + "#section-documents")
     if doc.revoked_at is not None:
         messages.error(request, gettext("Die Erklärung ist widerrufen."))
         return back
@@ -309,7 +310,7 @@ def grant_clearance(request, pk, doc_pk):
     if not stepup.is_fresh(request):
         # An unattended open tab must not be enough (CArtei#100): passkey first;
         # back on the page the dialog reopens for the final click.
-        clearance.remember_position(request, pk, scroll_y, grant_url=request.path)
+        clearance.remember_position(request, pk, scroll_y, grant_url=request.path, open_state=open_state)
         return redirect(f"{reverse('stepup_start')}?{urlencode({'next': back.url})}")
     try:
         clearance.grant(tenant, doc, caller)
