@@ -6,7 +6,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from app.models import (
-    GeschaeftsfuehrungMember, LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment, Zeichnungsberechtigung,
+    GmbhGeschaeftsfuehrungMember, LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment, GmbhZeichnungsberechtigung,
 )
 from app.tenant_access import EDITABLE_COLUMNS
 
@@ -309,26 +309,25 @@ class _TermForm(forms.ModelForm):
         return cleaned
 
 
-class GeschaeftsfuehrungMemberForm(_TermForm):
-    """One Geschäftsführung term; empty "Ende" = still in office. The optional
-    person link makes the member a valid GmbH signer (app/signatories.py)."""
+class GmbhGeschaeftsfuehrungMemberForm(_TermForm):
+    """One Geschäftsführung term; empty "Ende" = still in office."""
     ID_PREFIX = "gf"
 
     class Meta:
-        model = GeschaeftsfuehrungMember
-        fields = ["name", "tenant", "starts_on", "ends_on"]
+        model = GmbhGeschaeftsfuehrungMember
+        fields = ["tenant", "starts_on", "ends_on"]
         labels = {
-            "name": gettext_lazy("Name"), "tenant": gettext_lazy("Person in CArtei (unterschreibt für die GmbH)"),
-            "starts_on": gettext_lazy("Beginn"), "ends_on": gettext_lazy("Ende"),
+            "tenant": gettext_lazy("Person"), "starts_on": gettext_lazy("Beginn"),
+            "ends_on": gettext_lazy("Ende"),
         }
 
 
-class ZeichnungsberechtigungForm(_TermForm):
+class GmbhZeichnungsberechtigungForm(_TermForm):
     """Someone allowed to sign for the GmbH without being on the Geschäftsführung."""
     ID_PREFIX = "zb"
 
     class Meta:
-        model = Zeichnungsberechtigung
+        model = GmbhZeichnungsberechtigung
         fields = ["tenant", "starts_on", "ends_on"]
         labels = {
             "tenant": gettext_lazy("Person"), "starts_on": gettext_lazy("Beginn"),

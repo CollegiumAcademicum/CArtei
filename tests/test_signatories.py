@@ -7,8 +7,8 @@ from django.urls import reverse
 
 from app import signatories
 from app.models import (
-    Building, GeschaeftsfuehrungMember, MietvertragDocument, Room, Tenant, TenantRoomAssignment, WG,
-    WohnungsgeberbescheinigungDocument, Zeichnungsberechtigung,
+    Building, GmbhGeschaeftsfuehrungMember, MietvertragDocument, Room, Tenant, TenantRoomAssignment, WG,
+    WohnungsgeberbescheinigungDocument, GmbhZeichnungsberechtigung,
 )
 
 D = datetime.date
@@ -21,11 +21,10 @@ def _t(uid):
 
 @pytest.fixture
 def people(db):
-    gf, zb, unlinked_gf_person, nobody = _t("gf"), _t("zb"), _t("namesake"), _t("nobody")
-    GeschaeftsfuehrungMember.objects.create(name="Gf Test", tenant=gf, starts_on=D(2025, 1, 1), ends_on=D(2025, 12, 31))
-    GeschaeftsfuehrungMember.objects.create(name="Namesake Test", starts_on=D(2025, 1, 1))  # no person linked
-    Zeichnungsberechtigung.objects.create(tenant=zb, starts_on=D(2026, 3, 1))
-    return {"gf": gf, "zb": zb, "namesake": unlinked_gf_person, "nobody": nobody}
+    gf, zb, nobody = _t("gf"), _t("zb"), _t("nobody")
+    GmbhGeschaeftsfuehrungMember.objects.create(tenant=gf, starts_on=D(2025, 1, 1), ends_on=D(2025, 12, 31))
+    GmbhZeichnungsberechtigung.objects.create(tenant=zb, starts_on=D(2026, 3, 1))
+    return {"gf": gf, "zb": zb, "nobody": nobody}
 
 
 @pytest.mark.parametrize("who,day,ok", [
@@ -33,7 +32,6 @@ def people(db):
     ("gf", D(2024, 12, 31), False), ("gf", D(2026, 1, 1), False),
     ("zb", D(2026, 3, 1), True), ("zb", D(2030, 1, 1), True),       # open-ended
     ("zb", D(2026, 2, 28), False),
-    ("namesake", D(2025, 6, 1), False),  # GF entry without a linked person doesn't count
     ("nobody", D(2025, 6, 1), False),
 ])
 def test_may_sign(people, who, day, ok):
@@ -89,7 +87,7 @@ def test_wohnungsgeberbescheinigung_signer_checked(mv_client, people):
     post = lambda day: mv_client.post(reverse("assignment_document_upload", args=[a.pk]), {
         "document_type": "wohnungsgeberbescheinigung", "signed_at": day,
         "company_signed_by": people["zb"].pk, "document_file": _pdf()})
-    post("2026-01-15")  # before the Zeichnungsberechtigung starts
+    post("2026-01-15")  # before the GmbhZeichnungsberechtigung starts
     assert not WohnungsgeberbescheinigungDocument.objects.exists()
     post("2026-03-15")
     assert WohnungsgeberbescheinigungDocument.objects.count() == 1
@@ -100,11 +98,11 @@ def test_dropdown_lists_only_signers(mv_client, people):
     select = html[html.index('name="company_signed_by"'):]
     select = select[:select.index("</select>")]
     assert f'value="{people["gf"].pk}"' in select and f'value="{people["zb"].pk}"' in select
-    assert f'value="{people["namesake"].pk}"' not in select and f'value="{people["nobody"].pk}"' not in select
+    assert f'value="{people["nobody"].pk}"' not in select
 
 
 def test_empty_signer_list_explains_itself(mv_client, people):
-    GeschaeftsfuehrungMember.objects.all().delete()
-    Zeichnungsberechtigung.objects.all().delete()
+    GmbhGeschaeftsfuehrungMember.objects.all().delete()
+    GmbhZeichnungsberechtigung.objects.all().delete()
     html = mv_client.get(reverse("tenant_detail", args=[people["nobody"].pk])).content.decode()
     assert "Niemand darf für die GmbH unterschreiben" in html

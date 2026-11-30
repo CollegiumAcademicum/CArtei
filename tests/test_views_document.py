@@ -108,8 +108,8 @@ def test_upload_mietbedingungen_per_tenant(client, owner):
 
 
 def _may_sign_for_gmbh(tenant):
-    from app.models import Zeichnungsberechtigung
-    Zeichnungsberechtigung.objects.create(tenant=tenant, starts_on=datetime.date(2020, 1, 1))
+    from app.models import GmbhZeichnungsberechtigung
+    GmbhZeichnungsberechtigung.objects.create(tenant=tenant, starts_on=datetime.date(2020, 1, 1))
 
 
 def test_upload_mietvertrag_two_party_signing(client, owner):

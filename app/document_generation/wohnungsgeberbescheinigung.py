@@ -7,7 +7,7 @@ from pathlib import Path
 import typst
 from django.db.models import Q
 
-from app.models import GeschaeftsfuehrungMember
+from app.models import GmbhGeschaeftsfuehrungMember
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "wohnungsgeberbescheinigung.typ"
@@ -22,14 +22,16 @@ class NoGeschaeftsfuehrung(Exception):
 
 
 def geschaeftsfuehrung_on(day):
-    """Names of the Geschäftsführung in office on `day`, longest-serving first."""
-    return list(
-        GeschaeftsfuehrungMember.objects
+    """Names (first + last) of the Geschäftsführung in office on `day`,
+    longest-serving first."""
+    members = (
+        GmbhGeschaeftsfuehrungMember.objects
         .filter(starts_on__lte=day)
         .filter(Q(ends_on__isnull=True) | Q(ends_on__gte=day))
-        .order_by("starts_on", "name")
-        .values_list("name", flat=True)
+        .order_by("starts_on", "tenant__last_name", "tenant__first_name")
+        .values_list("tenant__first_name", "tenant__last_name")
     )
+    return [f"{first} {last}".strip() for first, last in members]
 
 
 def build_data(assignment, vorgang, today):

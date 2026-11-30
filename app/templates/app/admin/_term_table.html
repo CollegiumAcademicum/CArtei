@@ -15,7 +15,7 @@ an add form. Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form, add_label.
     </div>
   </form>
   <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}" style="margin-top:.5rem;"
-        data-confirm="{% blocktranslate trimmed with name=obj.name|default:obj.tenant %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
+        data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
     {% csrf_token %}
     <button type="submit" class="ca-button-outline">{% translate "Löschen" %}</button>
   </form>

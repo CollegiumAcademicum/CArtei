@@ -4,7 +4,12 @@ import pytest
 from django.contrib.auth.models import Group, User
 from django.test import Client
 
-from app.models import GeschaeftsfuehrungMember
+from app.models import GmbhGeschaeftsfuehrungMember, Tenant
+
+
+def _person(first="Max", last="Muster", uid="max"):
+    return Tenant.objects.create(first_name=first, last_name=last, email=f"{uid}@example.com",
+                                 intranet_username=uid)
 
 
 def _client(*groups):
@@ -21,8 +26,8 @@ def _client(*groups):
 def test_requires_admin_or_gmbh(groups):
     client = _client(*groups)
     assert client.get("/admin/geschaeftsfuehrung/").status_code == 403
-    assert client.post("/admin/geschaeftsfuehrung/", {"name": "X", "starts_on": "2025-01-01"}).status_code == 403
-    assert not GeschaeftsfuehrungMember.objects.exists()
+    assert client.post("/admin/geschaeftsfuehrung/", {"tenant": _person().pk, "starts_on": "2025-01-01"}).status_code == 403
+    assert not GmbhGeschaeftsfuehrungMember.objects.exists()
 
 
 @pytest.mark.django_db
@@ -30,45 +35,47 @@ def test_requires_admin_or_gmbh(groups):
 def test_editor_groups_can_add(group):
     client = _client(group)
     assert client.get("/admin/geschaeftsfuehrung/").status_code == 200
-    resp = client.post("/admin/geschaeftsfuehrung/", {"name": "Erika Mustermann", "starts_on": "2025-01-01", "ends_on": ""})
+    p = _person("Erika", "Mustermann", "erika")
+    resp = client.post("/admin/geschaeftsfuehrung/", {"tenant": p.pk, "starts_on": "2025-01-01", "ends_on": ""})
     assert resp.status_code == 302
-    m = GeschaeftsfuehrungMember.objects.get()
-    assert (m.name, m.starts_on, m.ends_on) == ("Erika Mustermann", date(2025, 1, 1), None)
+    m = GmbhGeschaeftsfuehrungMember.objects.get()
+    assert (m.tenant_id, m.starts_on, m.ends_on) == (p.pk, date(2025, 1, 1), None)
 
 
 @pytest.mark.django_db
 def test_edit_existing():
-    m = GeschaeftsfuehrungMember.objects.create(name="Max", starts_on=date(2024, 1, 1))
+    m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
+    other = _person("Erika", "Mustermann", "erika")
     client = _client("cartei_gmbh")
-    client.post("/admin/geschaeftsfuehrung/", {"pk": m.pk, "name": "Max Muster", "starts_on": "2024-01-01", "ends_on": "2026-02-28"})
+    client.post("/admin/geschaeftsfuehrung/", {"pk": m.pk, "tenant": other.pk, "starts_on": "2024-01-01", "ends_on": "2026-02-28"})
     m.refresh_from_db()
-    assert (m.name, m.ends_on) == ("Max Muster", date(2026, 2, 28))
-    assert GeschaeftsfuehrungMember.objects.count() == 1
+    assert (m.tenant_id, m.ends_on) == (other.pk, date(2026, 2, 28))
+    assert GmbhGeschaeftsfuehrungMember.objects.count() == 1
 
 
 @pytest.mark.django_db
 def test_end_before_start_rejected():
     client = _client("admins")
-    resp = client.post("/admin/geschaeftsfuehrung/", {"name": "X", "starts_on": "2025-06-01", "ends_on": "2025-05-31"})
+    resp = client.post("/admin/geschaeftsfuehrung/", {"tenant": _person().pk, "starts_on": "2025-06-01", "ends_on": "2025-05-31"})
     assert resp.status_code == 200
     assert "Das Ende darf nicht vor dem Beginn liegen." in resp.content.decode()
-    assert not GeschaeftsfuehrungMember.objects.exists()
+    assert not GmbhGeschaeftsfuehrungMember.objects.exists()
 
 
 @pytest.mark.django_db
 def test_delete():
-    m = GeschaeftsfuehrungMember.objects.create(name="Max", starts_on=date(2024, 1, 1))
+    m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
     client = _client("cartei_gmbh")
     assert client.get(f"/admin/geschaeftsfuehrung/gf/{m.pk}/delete/").status_code == 405
     assert client.post(f"/admin/geschaeftsfuehrung/gf/{m.pk}/delete/").status_code == 302
-    assert not GeschaeftsfuehrungMember.objects.exists()
+    assert not GmbhGeschaeftsfuehrungMember.objects.exists()
 
 
 @pytest.mark.django_db
 def test_delete_requires_editor_group():
-    m = GeschaeftsfuehrungMember.objects.create(name="Max", starts_on=date(2024, 1, 1))
+    m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
     assert _client().post(f"/admin/geschaeftsfuehrung/gf/{m.pk}/delete/").status_code == 403
-    assert GeschaeftsfuehrungMember.objects.exists()
+    assert GmbhGeschaeftsfuehrungMember.objects.exists()
 
 
 @pytest.mark.django_db
@@ -101,21 +108,26 @@ def _tenant(first="Erika", last="Mustermann", uid="erika"):
 
 
 @pytest.mark.django_db
-def test_gf_member_links_a_person():
-    t = _tenant()
+def test_gf_member_needs_a_person():
     client = _client("cartei_gmbh")
-    client.post("/admin/geschaeftsfuehrung/", {"kind": "gf", "name": "Erika M.", "tenant": t.pk,
-                                               "starts_on": "2025-01-01", "ends_on": ""})
-    assert GeschaeftsfuehrungMember.objects.get().tenant_id == t.pk
+    assert client.post("/admin/geschaeftsfuehrung/", {"kind": "gf", "starts_on": "2025-01-01"}).status_code == 200
+    assert not GmbhGeschaeftsfuehrungMember.objects.exists()
+
+
+@pytest.mark.django_db
+def test_page_lists_member_by_person_name():
+    GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person("Erika", "Mustermann", "erika"), starts_on=date(2025, 1, 1))
+    html = _client("admins").get("/admin/geschaeftsfuehrung/").content.decode()
+    assert "Eintrag „Erika Mustermann“ wirklich löschen?" in html
 
 
 @pytest.mark.django_db
 def test_zeichnungsberechtigung_add_edit_delete():
-    from app.models import Zeichnungsberechtigung
+    from app.models import GmbhZeichnungsberechtigung
     t = _tenant()
     client = _client("cartei_gmbh")
     client.post("/admin/geschaeftsfuehrung/", {"kind": "zb", "tenant": t.pk, "starts_on": "2026-01-01", "ends_on": ""})
-    z = Zeichnungsberechtigung.objects.get()
+    z = GmbhZeichnungsberechtigung.objects.get()
     assert (z.tenant_id, z.ends_on) == (t.pk, None)
     client.post("/admin/geschaeftsfuehrung/", {"kind": "zb", "pk": z.pk, "tenant": t.pk,
                                                "starts_on": "2026-01-01", "ends_on": "2026-06-30"})
@@ -124,19 +136,19 @@ def test_zeichnungsberechtigung_add_edit_delete():
     html = client.get("/admin/geschaeftsfuehrung/").content.decode()
     assert "Zeichnungsberechtigte" in html and f"/admin/geschaeftsfuehrung/zb/{z.pk}/delete/" in html
     assert client.post(f"/admin/geschaeftsfuehrung/zb/{z.pk}/delete/").status_code == 302
-    assert not Zeichnungsberechtigung.objects.exists()
+    assert not GmbhZeichnungsberechtigung.objects.exists()
 
 
 @pytest.mark.django_db
 def test_zeichnungsberechtigung_needs_person_and_order():
-    from app.models import Zeichnungsberechtigung
+    from app.models import GmbhZeichnungsberechtigung
     t = _tenant()
     client = _client("admins")
     assert client.post("/admin/geschaeftsfuehrung/", {"kind": "zb", "starts_on": "2026-01-01"}).status_code == 200
     r = client.post("/admin/geschaeftsfuehrung/", {"kind": "zb", "tenant": t.pk,
                                                    "starts_on": "2026-06-01", "ends_on": "2026-05-01"})
     assert "Das Ende darf nicht vor dem Beginn liegen." in r.content.decode()
-    assert not Zeichnungsberechtigung.objects.exists()
+    assert not GmbhZeichnungsberechtigung.objects.exists()
 
 
 @pytest.mark.django_db

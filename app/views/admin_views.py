@@ -14,11 +14,11 @@ from django.views.decorators.http import require_POST
 
 from app import ldap_utils
 from app.decorators import require_group
-from app.forms import GeschaeftsfuehrungMemberForm, ZeichnungsberechtigungForm
+from app.forms import GmbhGeschaeftsfuehrungMemberForm, GmbhZeichnungsberechtigungForm
 from app.history import live_snapshot
 from app.models import (
-    EnrollmentProof, EnrollmentType, EntityHistory, GeschaeftsfuehrungMember, Tenant, UserSession,
-    Zeichnungsberechtigung,
+    EnrollmentProof, EnrollmentType, EntityHistory, GmbhGeschaeftsfuehrungMember, Tenant, UserSession,
+    GmbhZeichnungsberechtigung,
 )
 from app.residency import has_active_assignment
 from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
@@ -216,8 +216,8 @@ def audit_log(request):
 
 # The two term tables on the Geschäftsführung page, by POST "kind".
 _TERM_TABLES = {
-    "gf": (GeschaeftsfuehrungMember, GeschaeftsfuehrungMemberForm),
-    "zb": (Zeichnungsberechtigung, ZeichnungsberechtigungForm),
+    "gf": (GmbhGeschaeftsfuehrungMember, GmbhGeschaeftsfuehrungMemberForm),
+    "zb": (GmbhZeichnungsberechtigung, GmbhZeichnungsberechtigungForm),
 }
 
 
@@ -246,7 +246,7 @@ def geschaeftsfuehrung(request):
         rows = [
             (o, mine if mine is not None and mine.instance.pk == o.pk else form_cls(instance=o))
             for o in model.objects.select_related("tenant").order_by(
-                F("ends_on").desc(nulls_first=True), "-starts_on", "pk",
+                F("ends_on").desc(nulls_first=True), "-starts_on", "tenant__last_name", "tenant__first_name",
             )
         ]
         return rows, mine if mine is not None and mine.instance.pk is None else form_cls()

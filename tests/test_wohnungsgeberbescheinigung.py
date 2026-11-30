@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.urls import reverse
 
 from app.document_generation import wohnungsgeberbescheinigung as wgb
-from app.models import Building, GeschaeftsfuehrungMember, Room, Tenant, TenantRoomAssignment, WG
+from app.models import Building, GmbhGeschaeftsfuehrungMember, Room, Tenant, TenantRoomAssignment, WG
 
 D = datetime.date
 
@@ -29,10 +29,14 @@ def setup(db):
     b = Building.objects.create(name="NB_WGB", street="Musterstraße 1", postal_code="69126", city="Heidelberg")
     r = Room.objects.create(wg=WG.objects.create(building=b, name="2.09"), name="2.09.3", size_sqm="11.00")
     a = TenantRoomAssignment.objects.create(tenant=tenant, room=r, moved_in=D(2026, 7, 1))
-    GeschaeftsfuehrungMember.objects.create(name="Alt Ausgeschieden", starts_on=D(2020, 1, 1), ends_on=D(2025, 12, 31))
-    GeschaeftsfuehrungMember.objects.create(name="Zoe Später", starts_on=D(2024, 1, 1))
-    GeschaeftsfuehrungMember.objects.create(name="Anna Früher", starts_on=D(2023, 1, 1))
-    GeschaeftsfuehrungMember.objects.create(name="Noch Nicht", starts_on=D(2027, 1, 1))
+    def gf(first, last, **term):
+        t = Tenant.objects.create(first_name=first, last_name=last, email=f"{first}@gf.example",
+                                  intranet_username=f"gf_{first.lower()}")
+        GmbhGeschaeftsfuehrungMember.objects.create(tenant=t, **term)
+    gf("Alt", "Ausgeschieden", starts_on=D(2020, 1, 1), ends_on=D(2025, 12, 31))
+    gf("Zoe", "Später", starts_on=D(2024, 1, 1))
+    gf("Anna", "Früher", starts_on=D(2023, 1, 1))
+    gf("Noch", "Nicht", starts_on=D(2027, 1, 1))
     return {"assignment": a}
 
 
@@ -95,7 +99,7 @@ def test_unknown_vorgang_rejected(client, setup):
 
 
 def test_no_geschaeftsfuehrung_redirects_with_message(client, setup):
-    GeschaeftsfuehrungMember.objects.all().delete()
+    GmbhGeschaeftsfuehrungMember.objects.all().delete()
     client.login(username="mv_wgb", password="x")
     resp = client.get(_url(setup, "einzug"), follow=True)
     assert "keine Geschäftsführung hinterlegt" in resp.content.decode()
