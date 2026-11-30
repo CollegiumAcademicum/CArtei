@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 
+from app import signatories
 from app.diff import damage_delta, parse_date
 from app.history import history_page, wg_timeline
 from app.damages import author_for, can_view_damages, damage_counts, is_room_resident, is_wg_resident, open_and_fixed
@@ -316,7 +317,7 @@ def wg_detail(request: HttpRequest, pk: int):
         "can_manage_documents": can_manage_documents,
         "show_assignment_notes": show_assignment_notes,
         "can_conduct_handover": can_conduct,
-        "all_tenants": list(Tenant.objects.order_by("last_name", "first_name")) if can_manage_documents else [],
+        "gmbh_signers": signatories.signer_choices() if can_manage_documents else [],
         "show_damages": show_damages,
         "resident_wg": resident_wg,
         "wg_damages_open": wg_damages_open,

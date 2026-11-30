@@ -12,7 +12,7 @@
 //   )
 //
 // geschaeftsfuehrung is the list of names in office on the document date
-// (geschaeftsfuehrung_member, filled in by the caller).
+// (gmbh_geschaeftsfuehrung_member, filled in by the caller).
 
 #let ca-briefpapier(
   titel: none,

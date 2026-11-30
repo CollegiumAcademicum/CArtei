@@ -5,7 +5,9 @@ from django.db.models import Q
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from app.models import GeschaeftsfuehrungMember, LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment
+from app.models import (
+    GmbhGeschaeftsfuehrungMember, LOCALE_CHOICES, Room, Tenant, TenantRoomAssignment, GmbhZeichnungsberechtigung,
+)
 from app.tenant_access import EDITABLE_COLUMNS
 
 
@@ -281,27 +283,23 @@ class StartHandoverForm(forms.Form):
         return cleaned
 
 
-class GeschaeftsfuehrungMemberForm(forms.ModelForm):
-    """One Geschäftsführung term; empty "Ende" = still in office."""
-
-    class Meta:
-        model = GeschaeftsfuehrungMember
-        fields = ["name", "starts_on", "ends_on"]
-        labels = {
-            "name": gettext_lazy("Name"), "starts_on": gettext_lazy("Beginn"),
-            "ends_on": gettext_lazy("Ende"),
-        }
+class _TermForm(forms.ModelForm):
+    """A person's term (Beginn/Ende, empty Ende = ongoing), one form per row on
+    the Geschäftsführung page; ID_PREFIX keeps the input ids unique there."""
+    ID_PREFIX = ""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # One form per row on the page: keep the input ids unique.
-        self.auto_id = f"id_gf{self.instance.pk or 'new'}_%s"
-        self.fields["name"].widget.attrs["class"] = "ca-input"
-        for name in ("starts_on", "ends_on"):
-            self.fields[name].widget = forms.DateInput(
-                attrs={"type": "date", "class": "ca-input"}, format="%Y-%m-%d"
-            )
-            self.fields[name].input_formats = ["%Y-%m-%d"]
+        self.auto_id = f"id_{self.ID_PREFIX}{self.instance.pk or 'new'}_%s"
+        for name, field in self.fields.items():
+            if name in ("starts_on", "ends_on"):
+                field.widget = forms.DateInput(attrs={"type": "date", "class": "ca-input"}, format="%Y-%m-%d")
+                field.input_formats = ["%Y-%m-%d"]
+            else:
+                field.widget.attrs["class"] = "ca-input"
+        if "tenant" in self.fields:
+            self.fields["tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
+            self.fields["tenant"].label_from_instance = lambda t: f"{t.last_name}, {t.first_name}"
 
     def clean(self):
         cleaned = super().clean()
@@ -309,3 +307,29 @@ class GeschaeftsfuehrungMemberForm(forms.ModelForm):
         if starts_on and ends_on and ends_on < starts_on:
             self.add_error("ends_on", _("Das Ende darf nicht vor dem Beginn liegen."))
         return cleaned
+
+
+class GmbhGeschaeftsfuehrungMemberForm(_TermForm):
+    """One Geschäftsführung term; empty "Ende" = still in office."""
+    ID_PREFIX = "gf"
+
+    class Meta:
+        model = GmbhGeschaeftsfuehrungMember
+        fields = ["tenant", "starts_on", "ends_on"]
+        labels = {
+            "tenant": gettext_lazy("Person"), "starts_on": gettext_lazy("Beginn"),
+            "ends_on": gettext_lazy("Ende"),
+        }
+
+
+class GmbhZeichnungsberechtigungForm(_TermForm):
+    """Someone allowed to sign for the GmbH without being on the Geschäftsführung."""
+    ID_PREFIX = "zb"
+
+    class Meta:
+        model = GmbhZeichnungsberechtigung
+        fields = ["tenant", "starts_on", "ends_on"]
+        labels = {
+            "tenant": gettext_lazy("Person"), "starts_on": gettext_lazy("Beginn"),
+            "ends_on": gettext_lazy("Ende"),
+        }

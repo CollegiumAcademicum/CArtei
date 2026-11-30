@@ -107,8 +107,14 @@ def test_upload_mietbedingungen_per_tenant(client, owner):
     assert doc.uploaded_by_id == owner.pk
 
 
+def _may_sign_for_gmbh(tenant):
+    from app.models import GmbhZeichnungsberechtigung
+    GmbhZeichnungsberechtigung.objects.create(tenant=tenant, starts_on=datetime.date(2020, 1, 1))
+
+
 def test_upload_mietvertrag_two_party_signing(client, owner):
     from django.core.files.uploadedfile import SimpleUploadedFile
+    _may_sign_for_gmbh(owner)
     _login(client)
     client.post(reverse("document_upload", args=[owner.pk]), {
         "document_type": DocumentType.MIETVERTRAG,
@@ -175,6 +181,7 @@ def test_upload_sepa_requires_all_mandate_fields(client, owner):
 def test_upload_bescheid_with_signer(client, owner):
     from django.core.files.uploadedfile import SimpleUploadedFile
     from app.models import BescheidAusbildungsstelleDocument
+    _may_sign_for_gmbh(owner)
     _login(client)
     client.post(reverse("document_upload", args=[owner.pk]), {
         "document_type": DocumentType.BESCHEID_AUSBILDUNGSSTELLE,

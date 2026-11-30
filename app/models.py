@@ -638,17 +638,34 @@ class ImpersonationEvent(models.Model):
         db_table = "impersonation_event"
 
 
-class GeschaeftsfuehrungMember(models.Model):
-    """Mirror of cartei_db.geschaeftsfuehrung_member — a person on the GmbH
-    Geschäftsführung for a term; source of the names at the bottom of official
-    documents. ends_on NULL = still in office."""
-    name = models.CharField(max_length=255)
+class GmbhGeschaeftsfuehrungMember(models.Model):
+    """Mirror of cartei_db.gmbh_geschaeftsfuehrung_member — a tenant on the GmbH
+    Geschäftsführung for a term; their first + last name is printed at the bottom
+    of official documents, and they may sign for the GmbH in that term
+    (app/signatories.py). ends_on NULL = still in office."""
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.DO_NOTHING, db_constraint=False, related_name="+",
+    )
     starts_on = models.DateField()
     ends_on = models.DateField(null=True, blank=True)
 
     class Meta:
         managed = False
-        db_table = "geschaeftsfuehrung_member"
+        db_table = "gmbh_geschaeftsfuehrung_member"
+
+
+class GmbhZeichnungsberechtigung(models.Model):
+    """Mirror of cartei_db.gmbh_zeichnungsberechtigung — a tenant allowed to sign
+    on behalf of the GmbH for a term without being on the Geschäftsführung."""
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.DO_NOTHING, db_constraint=False, related_name="+",
+    )
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "gmbh_zeichnungsberechtigung"
 
 
 class EntityHistory(models.Model):

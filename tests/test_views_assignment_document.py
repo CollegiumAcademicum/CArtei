@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from app.models import (
     Building, Room, Tenant, TenantRoomAssignment, WG,
-    WohnungsgeberbescheinigungDocument,
+    WohnungsgeberbescheinigungDocument, GmbhZeichnungsberechtigung,
 )
 
 
@@ -19,6 +19,7 @@ def setup(db):
     )
     u = User.objects.create_user(username="mv_adoc", password="x")
     u.groups.add(Group.objects.get_or_create(name="ag.mietverwaltung")[0])
+    GmbhZeichnungsberechtigung.objects.create(tenant=mv, starts_on=datetime.date(2020, 1, 1))
 
     tenant = Tenant.objects.create(
         first_name="Ten", last_name="Ant", email="ten@example.com", phone="123",

@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.sessions.models import Session
 from django.core.paginator import Paginator
 from django.db.models import F, OuterRef, Subquery, JSONField
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -13,10 +14,11 @@ from django.views.decorators.http import require_POST
 
 from app import ldap_utils
 from app.decorators import require_group
-from app.forms import GeschaeftsfuehrungMemberForm
+from app.forms import GmbhGeschaeftsfuehrungMemberForm, GmbhZeichnungsberechtigungForm
 from app.history import live_snapshot
 from app.models import (
-    EnrollmentProof, EnrollmentType, EntityHistory, GeschaeftsfuehrungMember, Tenant, UserSession,
+    EnrollmentProof, EnrollmentType, EntityHistory, GmbhGeschaeftsfuehrungMember, Tenant, UserSession,
+    GmbhZeichnungsberechtigung,
 )
 from app.residency import has_active_assignment
 from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
@@ -212,37 +214,56 @@ def audit_log(request):
     })
 
 
+# The two term tables on the Geschäftsführung page, by POST "kind".
+_TERM_TABLES = {
+    "gf": (GmbhGeschaeftsfuehrungMember, GmbhGeschaeftsfuehrungMemberForm),
+    "zb": (GmbhZeichnungsberechtigung, GmbhZeichnungsberechtigungForm),
+}
+
+
 @require_group(*GF_EDITOR_GROUPS)
 def geschaeftsfuehrung(request):
-    """List + edit the GmbH Geschäftsführung terms (source for the names on
-    official documents). POST with pk edits that row, without pk adds one."""
-    bound = None  # the submitted form, re-rendered with its errors
+    """List + edit the GmbH Geschäftsführung terms (names on official documents)
+    and the further Zeichnungsberechtigungen — together, who may sign for the
+    GmbH (CArtei#164). POST with pk edits that row, without pk adds one."""
+    bound, bound_kind = None, None  # the submitted form, re-rendered with its errors
     if request.method == "POST":
+        bound_kind = request.POST.get("kind", "gf")
+        if bound_kind not in _TERM_TABLES:
+            return HttpResponseBadRequest()
+        model, form_cls = _TERM_TABLES[bound_kind]
         pk = request.POST.get("pk")
-        instance = get_object_or_404(GeschaeftsfuehrungMember, pk=pk) if pk else None
-        bound = GeschaeftsfuehrungMemberForm(request.POST, instance=instance)
+        instance = get_object_or_404(model, pk=pk) if pk else None
+        bound = form_cls(request.POST, instance=instance)
         if bound.is_valid():
             bound.save()
             messages.success(request, gettext("Gespeichert."))
             return redirect("geschaeftsfuehrung")
-    members = GeschaeftsfuehrungMember.objects.order_by(
-        F("ends_on").desc(nulls_first=True), "-starts_on", "name",
-    )
-    rows = [
-        (m, bound if bound is not None and bound.instance.pk == m.pk
-         else GeschaeftsfuehrungMemberForm(instance=m))
-        for m in members
-    ]
-    new_form = bound if bound is not None and bound.instance.pk is None else GeschaeftsfuehrungMemberForm()
+
+    def table(kind):
+        model, form_cls = _TERM_TABLES[kind]
+        mine = bound if bound_kind == kind else None
+        rows = [
+            (o, mine if mine is not None and mine.instance.pk == o.pk else form_cls(instance=o))
+            for o in model.objects.select_related("tenant").order_by(
+                F("ends_on").desc(nulls_first=True), "-starts_on", "tenant__last_name", "tenant__first_name",
+            )
+        ]
+        return rows, mine if mine is not None and mine.instance.pk is None else form_cls()
+
+    gf_rows, gf_new = table("gf")
+    zb_rows, zb_new = table("zb")
     return render(request, "app/admin/geschaeftsfuehrung.html", {
-        "rows": rows, "new_form": new_form,
+        "gf_rows": gf_rows, "gf_new": gf_new, "zb_rows": zb_rows, "zb_new": zb_new,
         "is_admin": request.user.groups.filter(name="admins").exists(),
     })
 
 
 @require_POST
 @require_group(*GF_EDITOR_GROUPS)
-def geschaeftsfuehrung_delete(request, pk):
-    get_object_or_404(GeschaeftsfuehrungMember, pk=pk).delete()
+def geschaeftsfuehrung_delete(request, kind, pk):
+    if kind not in _TERM_TABLES:
+        return HttpResponseBadRequest()
+    get_object_or_404(_TERM_TABLES[kind][0], pk=pk).delete()
     messages.success(request, gettext("Eintrag gelöscht."))
     return redirect("geschaeftsfuehrung")
