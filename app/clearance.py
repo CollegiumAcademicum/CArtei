@@ -106,3 +106,30 @@ def revoke(tenant: Tenant, doc: VertraulichkeitserklaerungDocument, actor: Tenan
         .values_list("pk", flat=True)
     )
     return bool(approved_doc_ids(others))
+
+
+# Page state across the grant round trip (native submit, maybe via Keycloak's
+# passkey step-up): the granter lands back at the same scroll position, and after
+# a successful step-up the grant dialog reopens with the typed name.
+_RESUME_KEY = "clearance_resume"
+
+
+def remember_position(request, tenant_pk: int, scroll_y, grant_url: str | None = None) -> bool:
+    """Store where the granter was; False if the form sent no usable position."""
+    try:
+        y = max(0, min(int(scroll_y), 10**6))
+    except (TypeError, ValueError):
+        return False
+    request.session[_RESUME_KEY] = {"tenant": tenant_pk, "scroll_y": y, "grant_url": grant_url}
+    return True
+
+
+def pop_resume(request, tenant_pk: int, stepped_up: bool) -> dict | None:
+    """The stored position for this tenant page (one use); grant_url only survives
+    when the passkey step-up actually succeeded."""
+    resume = request.session.pop(_RESUME_KEY, None)
+    if not resume or resume.get("tenant") != tenant_pk:
+        return None
+    if not stepped_up:
+        resume["grant_url"] = None
+    return resume

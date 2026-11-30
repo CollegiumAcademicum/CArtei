@@ -1,7 +1,9 @@
 // Confidentiality clearance grant (#65): "Prüfen" opens the VE in a popup
 // (images: picture-in-picture where supported); the grant dialog only submits once the exact name
 // is typed (no paste/drop). Delegated on document and wired once: the AJAX
-// .ca-main swap re-runs this script on every in-place form submit.
+// .ca-main swap re-runs this script on every in-place form submit. After the
+// grant round trip it restores the scroll position (and, after the passkey
+// step-up, the open dialog).
 (function() {
   if (window.caClearanceWired) return;
   window.caClearanceWired = true;
@@ -65,4 +67,29 @@
   document.addEventListener('close', function(e) {
     if (e.target.id === 'clearance-dialog') reset(e.target);
   }, true);
+
+  // The grant submits natively (maybe via Keycloak's passkey step-up): send the
+  // scroll position along so the page comes back where the granter was.
+  document.addEventListener('submit', function(e) {
+    var dlg = dialog();
+    if (!dlg || !dlg.contains(e.target)) return;
+    e.target.querySelector('input[name=scroll_y]').value = Math.round(window.scrollY);
+  }, true);
+
+  // Back from the grant / step-up: restore the position, and after a successful
+  // passkey reopen the dialog with the name already typed — one click left.
+  var dlg = dialog();
+  if (dlg && dlg.dataset.resumeScroll !== undefined) {
+    window.scrollTo(0, +dlg.dataset.resumeScroll);
+    if (dlg.dataset.resumeGrant) {
+      dlg.querySelector('form').action = dlg.dataset.resumeGrant;
+      dlg.showModal();
+      dlg.querySelector('#clearance-confirm').value = dlg.dataset.name;
+      var submit = dlg.querySelector('#clearance-submit');
+      submit.disabled = false;
+      submit.focus();
+    }
+    delete dlg.dataset.resumeScroll;
+    delete dlg.dataset.resumeGrant;
+  }
 })();

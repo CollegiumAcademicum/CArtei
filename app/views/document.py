@@ -292,7 +292,11 @@ def grant_clearance(request, pk, doc_pk):
         raise PermissionDenied
     doc = get_object_or_404(VertraulichkeitserklaerungDocument, pk=doc_pk, tenant_id=pk)
     tenant = doc.tenant
-    back = redirect(reverse("tenant_detail", args=[pk]) + "#section-documents")
+    # Back to where the granter was (scroll restored by clearance_review.js);
+    # the section anchor only when the form sent no position.
+    url = reverse("tenant_detail", args=[pk])
+    scroll_y = request.POST.get("scroll_y")
+    back = redirect(url if clearance.remember_position(request, pk, scroll_y) else url + "#section-documents")
     if doc.revoked_at is not None:
         messages.error(request, gettext("Die Erklärung ist widerrufen."))
         return back
@@ -303,12 +307,9 @@ def grant_clearance(request, pk, doc_pk):
         messages.error(request, gettext("Name stimmt nicht überein"))
         return back
     if not stepup.is_fresh(request):
-        # An unattended open tab must not be enough (CArtei#100): passkey first,
-        # then the granter confirms again on the page they come back to.
-        messages.info(request, gettext(
-            "Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier "
-            "erneut bestätigen (5 Minuten gültig)."
-        ))
+        # An unattended open tab must not be enough (CArtei#100): passkey first;
+        # back on the page the dialog reopens for the final click.
+        clearance.remember_position(request, pk, scroll_y, grant_url=request.path)
         return redirect(f"{reverse('stepup_start')}?{urlencode({'next': back.url})}")
     try:
         clearance.grant(tenant, doc, caller)
