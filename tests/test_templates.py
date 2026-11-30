@@ -88,3 +88,18 @@ def test_card_tables_only_scroll_below_600px():
     assert len(phone) == 2
     tablet = css.split("@media (max-width: 768px)", 1)[1]
     assert ".ca-card .table { display: block" not in tablet
+
+
+@pytest.mark.django_db
+def test_messages_render_as_closable_toasts(client):
+    from django.contrib.auth.models import Group, User
+    from app.models import Tenant
+    p = Tenant.objects.create(first_name="Max", last_name="Muster", email="toast@x.de", intranet_username="toast")
+    u = User.objects.create_user(username="toast_admin", password="x")
+    u.groups.add(Group.objects.get_or_create(name="admins")[0])
+    client.force_login(u)
+    html = client.post("/admin/geschaeftsfuehrung/", {"kind": "gf", "tenant": p.pk, "starts_on": "2025-01-01"},
+                       follow=True).content.decode()
+    toasts = html[html.index('<div class="ca-messages"'):]
+    assert 'class="ca-message success"' in toasts and "data-message-close" in toasts
+    assert "function fadeToasts" in html  # success/info fade, errors stay
