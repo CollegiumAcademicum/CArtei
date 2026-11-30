@@ -1,0 +1,27 @@
+{% load i18n %}
+<tr style="border-top:1px solid #eee;{% if new %}background:#fafafa;{% endif %}">
+  <td style="padding:.35rem .4rem;">{{ form.tenant }}</td>
+  <td style="padding:.35rem .4rem;">{{ form.starts_on }}</td>
+  <td style="padding:.35rem .4rem;">{{ form.ends_on }}</td>
+  <td style="padding:.35rem .4rem;white-space:nowrap;text-align:right;">
+    <form id="{{ form.form_id }}" method="post" style="display:inline;">
+      {% csrf_token %}
+      <input type="hidden" name="kind" value="{{ kind }}">
+      {% if not new %}<input type="hidden" name="pk" value="{{ obj.pk }}">{% endif %}
+      <button type="submit" class="ca-button ca-button-sm">{% if new %}{% translate "Hinzufügen" %}{% else %}{% translate "Speichern" %}{% endif %}</button>
+    </form>
+    {% if not new %}
+    <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}" style="display:inline;"
+          data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
+      {% csrf_token %}
+      <button type="submit" class="ca-button-outline ca-button-sm">{% translate "Löschen" %}</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% if form.errors %}
+<tr><td colspan="4" style="padding:0 .4rem .4rem;color:#b00;font-size:.85rem;">
+  {% for field in form %}{% for e in field.errors %}{{ field.label }}: {{ e }} {% endfor %}{% endfor %}
+  {% for e in form.non_field_errors %}{{ e }} {% endfor %}
+</td></tr>
+{% endif %}

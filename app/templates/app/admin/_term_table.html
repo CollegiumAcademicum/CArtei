@@ -1,35 +1,26 @@
 {% load i18n %}
 {% comment %}
-One term table on the Geschäftsführung page: a form per row (save + delete) and
-an add form. Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form, add_label.
+One term table on the Geschäftsführung page: a row per entry (inputs attach to
+the row's <form> via form="…", since a form can't wrap a <tr>) plus an add row.
+Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form.
 {% endcomment %}
-{% for obj, form in rows %}
-<div style="margin-bottom:1rem;border:1px solid #e2e2e2;border-radius:8px;padding:1rem;">
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="kind" value="{{ kind }}">
-    <input type="hidden" name="pk" value="{{ obj.pk }}">
-    {% include "app/admin/_geschaeftsfuehrung_fields.html" %}
-    <div style="margin-top:.75rem;">
-      <button type="submit" class="ca-button">{% translate "Speichern" %}</button>
-    </div>
-  </form>
-  <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}" style="margin-top:.5rem;"
-        data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
-    {% csrf_token %}
-    <button type="submit" class="ca-button-outline">{% translate "Löschen" %}</button>
-  </form>
+<div class="ca-scroll-x">
+<table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+  <thead>
+    <tr style="text-align:left;color:#777;">
+      <th style="padding:.3rem .4rem;">{% translate "Person" %}</th>
+      <th style="padding:.3rem .4rem;">{% translate "Beginn" %}</th>
+      <th style="padding:.3rem .4rem;">{% translate "Ende" %}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for obj, form in rows %}
+    {% include "app/admin/_term_row.html" with new=False %}
+    {% empty %}
+    <tr><td colspan="4" style="padding:.4rem;color:#777;">{% translate "Noch keine Einträge." %}</td></tr>
+    {% endfor %}
+    {% include "app/admin/_term_row.html" with form=new_form obj=None new=True %}
+  </tbody>
+</table>
 </div>
-{% empty %}
-<p style="color:#777;margin-bottom:1rem;">{% translate "Noch keine Einträge." %}</p>
-{% endfor %}
-
-<h3 style="font-size:1rem;font-weight:600;margin:1rem 0 .75rem;">{{ add_label }}</h3>
-<form method="post">
-  {% csrf_token %}
-  <input type="hidden" name="kind" value="{{ kind }}">
-  {% include "app/admin/_geschaeftsfuehrung_fields.html" with form=new_form %}
-  <div style="margin-top:.75rem;">
-    <button type="submit" class="ca-button">{% translate "Hinzufügen" %}</button>
-  </div>
-</form>
