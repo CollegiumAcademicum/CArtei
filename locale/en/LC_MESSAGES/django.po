@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 00:06+0100\n"
+"POT-Creation-Date: 2026-11-30 01:13+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -431,6 +431,15 @@ msgstr "Common area – adhesive residue"
 
 msgid "Gemeinschaftsfläche – Sonstiges"
 msgstr "Common area – other"
+
+msgid "Passkey-Bestätigung abgebrochen oder abgelaufen."
+msgstr "Passkey confirmation cancelled or expired."
+
+msgid "Passkey-Bestätigung fehlgeschlagen."
+msgstr "Passkey confirmation failed."
+
+msgid "Der Passkey gehört nicht zu deinem Konto."
+msgstr "That passkey does not belong to your account."
 
 msgid "Unerwarteter Fehler, Seite neu laden"
 msgstr "Unexpected error, please reload the page"

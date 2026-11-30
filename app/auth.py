@@ -13,7 +13,6 @@ from django.utils import timezone
 from mozilla_django_oidc.auth import OIDCAuthenticationBackend
 from mozilla_django_oidc.views import OIDCAuthenticationCallbackView
 
-from app import stepup
 from app.ldap_utils import _dn_to_cn  # noqa: F401  (re-exported)
 from app.middleware import IMPERSONATION_GROUP
 
@@ -166,7 +165,6 @@ class KeycloakOIDCBackend(OIDCAuthenticationBackend):
         except IntegrityError as exc:
             raise SuspiciousOperation(f"Identity conflict for {username!r}: {exc}")
         sync_user_groups(user, claim_group_names(claims))
-        stepup.record(self.request, payload)
         return user
 
     def _link_tenant(self, intranet_uuid, username, claims) -> None:
