@@ -52,11 +52,18 @@ def abfragen_list(request: HttpRequest):
 @require_group("admins", "gr.cluster")
 def abfrage_new(request: HttpRequest):
     if request.method == "POST":
+        values = {k: request.POST.get(k, "") for k in ("date", "label", "ends_at", "grace_ends_at")}
+        try:
+            start, ends, grace = (date.fromisoformat(values[k]) for k in ("date", "ends_at", "grace_ends_at"))
+        except ValueError:
+            messages.error(request, gettext("Bitte gültige Daten angeben."))
+            return render(request, "app/abfragen/new.html", {"values": values}, status=400)
+        # Mirrors cartei_db's ag_abfrage_date_order CHECK.
+        if not start <= ends <= grace:
+            messages.error(request, gettext("Datum, Deadline und Nachfrist müssen in dieser Reihenfolge liegen."))
+            return render(request, "app/abfragen/new.html", {"values": values}, status=400)
         abfrage = AGAbfrage.objects.create(
-            date=request.POST["date"],
-            label=request.POST.get("label") or None,
-            ends_at=request.POST["ends_at"],
-            grace_ends_at=request.POST["grace_ends_at"],
+            date=start, label=values["label"] or None, ends_at=ends, grace_ends_at=grace,
         )
         return redirect("abfrage_detail", pk=abfrage.pk)
     return render(request, "app/abfragen/new.html")

@@ -387,3 +387,20 @@ def test_ag_edit_readonly_is_stack_table():
         html = client.get(f"/abfragen/{abfrage.pk}/ag/ag.kueche/").content.decode()
     assert "Nur Ansicht" in html
     assert "ca-stack-table" in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("dates", [
+    {"date": "2024-09-01", "ends_at": "2024-08-31", "grace_ends_at": "2024-10-07"},
+    {"date": "2024-09-01", "ends_at": "2024-09-30", "grace_ends_at": "2024-09-29"},
+    {"date": "not-a-date", "ends_at": "2024-09-30", "grace_ends_at": "2024-10-07"},
+])
+def test_new_abfrage_rejects_bad_dates(dates):
+    # Mirrors cartei_db's ag_abfrage_date_order CHECK: re-render, don't 500.
+    from app.models import AGAbfrage
+    client = Client()
+    client.force_login(_user_in_group("clusteruser", "gr.cluster"))
+    response = client.post("/abfragen/new/", {"label": "Bad", **dates})
+    assert response.status_code == 400
+    assert not AGAbfrage.objects.filter(label="Bad").exists()
+    assert f'value="{dates["ends_at"]}"'.encode() in response.content  # entered values are kept
