@@ -159,3 +159,40 @@ def test_wg_belegium_sees_assignments_without_names_or_iban(client, settings, se
     body = _wd(client, wg)
     history = body[body.index('id="section-history"'):]
     assert "Einzug" in history and "DE11 old" not in history and "Ada" not in history
+
+
+# --- masked IBAN (cartei_db#28) --------------------------------------------
+
+def test_iban_change_compares_masked_values(client, settings, setup):
+    # The trigger stores deposit_iban masked; the live row must be masked the same
+    # way for the comparison, so the change shows as masked old -> masked new.
+    _, _, t, _, a = setup
+    EntityHistory.objects.filter(entity_type="tenant_room_assignment").delete()
+    a.deposit_iban = "DE12 5001 0517 0648 4898 90"
+    a.save()
+    _hist(a, "tenant_room_assignment", at=T2, deposit_iban="DE •••• 3000")
+    _login(client, settings, "mvuser", "mietverwaltung")
+    body = _td(client, t)
+    assert "DE •••• 3000" in body and "DE •••• 9890" in body
+
+
+def test_unchanged_iban_is_not_reported_as_changed(client, settings, setup):
+    _, _, t, _, a = setup
+    EntityHistory.objects.filter(entity_type="tenant_room_assignment").delete()
+    a.deposit_iban = "DE89 3704 0044 0532 0130 00"
+    a.save()
+    # A later edit of moved_out only: snapshot holds the (masked) unchanged IBAN.
+    _hist(a, "tenant_room_assignment", at=T2, moved_out=None, deposit_iban="DE •••• 3000")
+    _login(client, settings, "mvuser", "mietverwaltung")
+    body = _td(client, t)
+    assert "Kaution IBAN" not in body.split('id="section-history"', 1)[1]
+
+
+@pytest.mark.parametrize("value, masked", [
+    (None, None), ("", ""), ("DE12", "••••"), ("de89370400440532013000", "de •••• 3000"),
+    ("DE89 3704 0044 0532 0130 00", "DE •••• 3000"),
+])
+def test_mask_matches_cartei_db_audit_mask(value, masked):
+    # Same cases as cartei_db's test_audit_mask: the two must stay identical.
+    from app.history import audit_mask
+    assert audit_mask(value) == masked
