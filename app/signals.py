@@ -4,7 +4,7 @@ from django.contrib.auth.signals import user_logged_in, user_logged_out
 from django.dispatch import receiver
 from django.utils import timezone
 
-from app.models import UserSession
+from app.models import SessionEndReason, UserSession
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,8 @@ def record_session(sender, request, user, **kwargs):
                 "ip_address": _client_ip(request),
                 "user_agent": request.META.get("HTTP_USER_AGENT", "")[:2000],
                 "created_at": timezone.now(),
+                "ended_at": None,
+                "end_reason": None,
             },
         )
     except Exception as exc:
@@ -40,7 +42,10 @@ def record_session(sender, request, user, **kwargs):
 
 
 @receiver(user_logged_out)
-def drop_session(sender, request, user, **kwargs):
+def end_session(sender, request, user, **kwargs):
+    """Keep the row as login history (CArtei#45); purge_sessions drops it later."""
     key = getattr(getattr(request, "session", None), "session_key", None)
     if key:
-        UserSession.objects.filter(session_key=key).delete()
+        UserSession.objects.filter(session_key=key, ended_at__isnull=True).update(
+            ended_at=timezone.now(), end_reason=SessionEndReason.LOGOUT,
+        )
