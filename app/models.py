@@ -5,6 +5,19 @@ from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy as _
 
 
+
+class DeferBlobManager(models.Manager):
+    """Default manager for mirrors with a file column: querysets skip the bytes,
+    so lists of documents/proofs/damages don't pull every PDF or photo. Reading
+    the attribute (only the download views do) fetches it in one extra query."""
+
+    def __init__(self, blob_field):
+        super().__init__()
+        self.blob_field = blob_field
+
+    def get_queryset(self):
+        return super().get_queryset().defer(self.blob_field)
+
 class AGStatus(models.TextChoices):
     ZU_AKTIV = "ZU_AKTIV", _("zu aktiv")
     AKTIV = "AKTIV", _("aktiv")
@@ -245,6 +258,8 @@ class EnrollmentProof(models.Model):
     needs_human_review = models.BooleanField(default=False)
     review_reason = models.CharField(max_length=255, null=True, blank=True)
 
+    objects = DeferBlobManager("file_data")
+
     class Meta:
         managed = False
         db_table = "enrollment_proof"
@@ -273,6 +288,8 @@ class TenantDocumentBase(models.Model):
     revoked_at = models.DateTimeField(null=True, blank=True)
     revoked_by = models.ForeignKey(Tenant, on_delete=models.DO_NOTHING, db_constraint=False, null=True, blank=True, related_name="%(class)s_revoked", db_column="revoked_by_id")
     revoked_note = models.TextField(null=True, blank=True)
+
+    objects = DeferBlobManager("file_data")
 
     class Meta:
         abstract = True
@@ -368,6 +385,8 @@ class RoomAssignmentDocumentBase(models.Model):
         related_name="%(class)s_revoked", db_column="revoked_by_id",
     )
     revoked_note = models.TextField(null=True, blank=True)
+
+    objects = DeferBlobManager("file_data")
 
     class Meta:
         abstract = True
@@ -529,6 +548,8 @@ class DamageBase(models.Model):
     )
     photo_name = models.TextField(null=True, blank=True)
     photo_data = models.BinaryField(null=True, blank=True)
+
+    objects = DeferBlobManager("photo_data")
 
     class Meta:
         abstract = True
