@@ -35,4 +35,5 @@ EXPOSE 8000
 CMD ["sh", "-c", \
   "uv run python manage.py migrate --settings=cartei.settings && \
    uv run python manage.py collectstatic --noinput --settings=cartei.settings && \
+   { uv run python manage.py purge_sessions --settings=cartei.settings || echo 'purge_sessions failed (ignored)'; } && \
    uv run gunicorn cartei.wsgi:application --config gunicorn.conf.py"]
