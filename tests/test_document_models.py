@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 from app.models import (
-    DatenschutzDocument, PhotoerlaubnisDocument, DocumentSigner, Tenant,
+    DatenschutzDocument, PhotoerlaubnisDocument, Tenant,
 )
 
 
@@ -15,20 +15,14 @@ def tenant(db):
     )
 
 
-@pytest.mark.parametrize("model,dtype", [
-    (DatenschutzDocument, "datenschutz"),
-    (PhotoerlaubnisDocument, "photoerlaubnis"),
-])
-def test_document_and_signers_roundtrip(db, tenant, model, dtype):
+@pytest.mark.parametrize("model", [DatenschutzDocument, PhotoerlaubnisDocument])
+def test_document_roundtrip(db, tenant, model):
     doc = model.objects.create(
         tenant=tenant, file_name="d.pdf", file_data=b"x",
         signed_at=datetime.date(2026, 8, 1),
         uploaded_at=datetime.datetime(2026, 8, 2, 9, 0, tzinfo=datetime.timezone.utc),
         uploaded_by=tenant,
     )
-    DocumentSigner.objects.create(document_type=dtype, document_id=doc.pk, tenant=tenant)
-    signers = DocumentSigner.objects.filter(document_type=dtype, document_id=doc.pk)
-    assert signers.count() == 1
     assert model.objects.get(pk=doc.pk).file_name == "d.pdf"
 
 

@@ -15,7 +15,7 @@ from weasyprint import HTML
 from app.models import (
     AGAbfrage, AGAbfrageHealth, AGAbfrageResult, AGHealth, AGStatus,
     BescheidAusbildungsstelleDocument, Building, DamageSize,
-    DatenschutzDocument, DocumentSigner, DocumentType, EnrollmentProof,
+    DatenschutzDocument, DocumentType, EnrollmentProof,
     EnrollmentType, InternalNote, MietbedingungenDocument, MietvertragDocument,
     NoteSourceGroup, NoteSubjectType, PhotoerlaubnisDocument, Room,
     RoomDamage, RoomDamageLine, SelbstverpflichtungEngagementDocument,
@@ -227,10 +227,6 @@ class Command(BaseCommand):
             assignment=assignments[7], file_name="demo-wohnungsgeber.pdf", file_data=pdf,
             uploaded_at=now, uploaded_by=tenants[1], signed_at=today,
             company_signed_by=tenants[1],
-        )
-        DocumentSigner.objects.create(
-            document_type=DocumentType.DATENSCHUTZ,
-            document_id=documents[DocumentType.DATENSCHUTZ].pk, tenant=tenants[7],
         )
         DatenschutzDocument.objects.filter(pk=documents[DocumentType.DATENSCHUTZ].pk).update(
             revoked_at=now, revoked_by=tenants[1], revoked_note="Demo: ersetzt",

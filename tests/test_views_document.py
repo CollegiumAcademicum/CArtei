@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.urls import reverse
 
 from app.models import (
-    DatenschutzDocument, DocumentSigner, DocumentType,
+    DatenschutzDocument, DocumentType,
     MietbedingungenDocument, MietvertragDocument, Tenant,
 )
 
@@ -44,10 +44,6 @@ def test_upload_creates_document(client, owner):
     assert doc.signed_at == datetime.date(2026, 8, 1)
     assert doc.uploaded_by_id == owner.pk
     assert doc.revoked_at is None
-    # The signer is implicitly the tenant; document_signer is left unlinked.
-    assert not DocumentSigner.objects.filter(
-        document_type="datenschutz", document_id=doc.pk
-    ).exists()
 
 
 def test_upload_photoerlaubnis_goes_to_its_own_table(client, owner):

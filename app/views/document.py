@@ -236,8 +236,7 @@ def upload_document(request, pk):
             return redirect("tenant_detail", pk=pk)
         values[signer_field] = signer
 
-    # The tenant's own signature isn't modelled here (no co-signers); the
-    # document_signer table is left unlinked from the document tables.
+    # The tenant's own signature isn't modelled here (no co-signers).
     model.objects.create(
         tenant=tenant,
         file_name=f.name,
