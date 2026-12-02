@@ -12,6 +12,7 @@ Every source is gated by the caller with the same rule as the page section that
 shows the data; tenant and assignment fields are filtered per field.
 """
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
@@ -59,8 +60,29 @@ def _at(value) -> datetime:
     return timezone.make_aware(datetime.combine(value, time.min))
 
 
+# Columns the cartei_db audit trigger stores masked (Historized.__history_mask__).
+MASKED_COLUMNS = {"tenant_room_assignment": ("deposit_iban",)}
+
+
+def audit_mask(v):
+    """Python twin of cartei_db's audit_mask() SQL function - keep identical:
+    country code + last 4 ("DE •••• 3000"), None/'' unchanged, short -> "••••"."""
+    if not v:
+        return v
+    compact = re.sub(r"\s", "", v)
+    return "••••" if len(compact) <= 6 else f"{compact[:2]} •••• {compact[-4:]}"
+
+
 def live_snapshot(entity_type, entity_id):
     """The row as it is now, in the same shape the trigger snapshots it; None if deleted."""
+    snap = _live_row(entity_type, entity_id)
+    for col in MASKED_COLUMNS.get(entity_type, ()) if snap else ():
+        if col in snap:
+            snap[col] = audit_mask(snap[col])
+    return snap
+
+
+def _live_row(entity_type, entity_id):
     model = next((m for m in apps.get_models() if m._meta.db_table == entity_type), None)
     if model is None:
         return None
