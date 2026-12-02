@@ -390,17 +390,19 @@ def test_ag_edit_readonly_is_stack_table():
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("dates", [
-    {"date": "2024-09-01", "ends_at": "2024-08-31", "grace_ends_at": "2024-10-07"},
-    {"date": "2024-09-01", "ends_at": "2024-09-30", "grace_ends_at": "2024-09-29"},
-    {"date": "not-a-date", "ends_at": "2024-09-30", "grace_ends_at": "2024-10-07"},
+@pytest.mark.parametrize("dates, error", [
+    ({"date": "2024-09-01", "ends_at": "2024-08-31", "grace_ends_at": "2024-10-07"}, "in dieser Reihenfolge"),
+    ({"date": "2024-09-01", "ends_at": "2024-09-30", "grace_ends_at": "2024-09-29"}, "in dieser Reihenfolge"),
+    ({"date": "not-a-date", "ends_at": "2024-09-30", "grace_ends_at": "2024-10-07"}, "gültige Daten"),
 ])
-def test_new_abfrage_rejects_bad_dates(dates):
+def test_new_abfrage_rejects_bad_dates(dates, error):
     # Mirrors cartei_db's ag_abfrage_date_order CHECK: re-render, don't 500.
     from app.models import AGAbfrage
     client = Client()
     client.force_login(_user_in_group("clusteruser", "gr.cluster"))
     response = client.post("/abfragen/new/", {"label": "Bad", **dates})
-    assert response.status_code == 400
+    # 200, not 4xx: the AJAX form swap would discard a 4xx response and reload.
+    assert response.status_code == 200
+    assert error in response.content.decode()  # shown as a toast on the re-rendered page
     assert not AGAbfrage.objects.filter(label="Bad").exists()
     assert f'value="{dates["ends_at"]}"'.encode() in response.content  # entered values are kept
