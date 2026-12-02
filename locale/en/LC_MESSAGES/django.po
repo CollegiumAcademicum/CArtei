@@ -2358,8 +2358,8 @@ msgstr "Could not be written to the intranet (FreeIPA) — not saved."
 msgid "Bitte gültige Daten angeben."
 msgstr "Please enter valid dates."
 
-msgid "Datum, Deadline und Nachfrist müssen in dieser Reihenfolge liegen."
-msgstr "Date, deadline and grace period must be in that order."
+msgid "Datum, Deadline und Nachfrist müssen nacheinander liegen."
+msgstr "Date, deadline and grace period must follow one another."
 
 #, python-format
 msgid ""

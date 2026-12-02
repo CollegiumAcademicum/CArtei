@@ -61,7 +61,7 @@ def abfrage_new(request: HttpRequest):
         # Mirrors cartei_db's ag_abfrage_date_order CHECK. Re-render with 200: base.html's
         # AJAX form swap treats any non-2xx as a failure and reloads, losing the message.
         if not start <= ends <= grace:
-            messages.error(request, gettext("Datum, Deadline und Nachfrist müssen in dieser Reihenfolge liegen."))
+            messages.error(request, gettext("Datum, Deadline und Nachfrist müssen nacheinander liegen."))
             return render(request, "app/abfragen/new.html", {"values": values})
         abfrage = AGAbfrage.objects.create(
             date=start, label=values["label"] or None, ends_at=ends, grace_ends_at=grace,
