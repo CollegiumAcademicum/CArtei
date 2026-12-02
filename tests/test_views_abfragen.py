@@ -391,8 +391,8 @@ def test_ag_edit_readonly_is_stack_table():
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("dates, error", [
-    ({"date": "2024-09-01", "ends_at": "2024-08-31", "grace_ends_at": "2024-10-07"}, "in dieser Reihenfolge"),
-    ({"date": "2024-09-01", "ends_at": "2024-09-30", "grace_ends_at": "2024-09-29"}, "in dieser Reihenfolge"),
+    ({"date": "2024-09-01", "ends_at": "2024-08-31", "grace_ends_at": "2024-10-07"}, "nacheinander liegen"),
+    ({"date": "2024-09-01", "ends_at": "2024-09-30", "grace_ends_at": "2024-09-29"}, "nacheinander liegen"),
     ({"date": "not-a-date", "ends_at": "2024-09-30", "grace_ends_at": "2024-10-07"}, "gültige Daten"),
 ])
 def test_new_abfrage_rejects_bad_dates(dates, error):
