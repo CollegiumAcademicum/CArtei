@@ -344,18 +344,6 @@ class AGMembershipEvent(models.Model):
         db_table = "ag_membership_event"
 
 
-class DocumentSigner(models.Model):
-    """Polymorphic signer shared across the per-type document tables
-    (mirrors cartei_db: document_type + document_id, no FK)."""
-    document_type = models.CharField(max_length=50, choices=DocumentType.choices)
-    document_id = models.IntegerField()
-    tenant = models.ForeignKey(Tenant, on_delete=models.DO_NOTHING, db_constraint=False, related_name="signed_documents")
-
-    class Meta:
-        managed = False
-        db_table = "document_signer"
-
-
 class AssignmentDocumentType(models.TextChoices):
     WOHNUNGSGEBERBESCHEINIGUNG = "wohnungsgeberbescheinigung", _("Wohnungsgeberbescheinigung")
 
