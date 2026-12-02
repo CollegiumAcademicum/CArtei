@@ -126,17 +126,35 @@ def test_sync_groups_removes_stale_groups():
 
 # --- login: uuid is the identity -------------------------------------------
 
+def linked(username="alice", uuid_=UUID_A):
+    """A tenant an admin (or provisioning) already linked to the intranet account."""
+    return Tenant.objects.create(first_name="Alice", last_name="A", email="old@ca.de",
+                                 intranet_username=username, intranet_uuid=uuid_)
+
+
 @pytest.mark.django_db
-def test_first_login_creates_user_and_tenant():
+def test_login_without_linked_tenant_creates_no_tenant():
+    # Tenants are created by the Mietverwaltung and linked by an admin; a login must
+    # never invent one (it would shadow the real, still unlinked tenant).
     user = login(claims(groups=["clearance", "ag.kueche"]))
     assert user.username == "alice" and user.email == "a@ca.de"
     assert user.groups.filter(name="ag.kueche").exists()
-    t = Tenant.objects.get(intranet_uuid=UUID_A)
-    assert t.intranet_username == "alice" and t.first_name == "Alice"
+    assert Tenant.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_login_does_not_shadow_unlinked_tenant():
+    # The tenant exists but its link was never set or was removed by an admin.
+    t = Tenant.objects.create(first_name="Alice", last_name="A", email="a@ca.de")
+    login(claims())
+    assert Tenant.objects.count() == 1
+    t.refresh_from_db()
+    assert t.intranet_uuid is None and t.intranet_username is None
 
 
 @pytest.mark.django_db
 def test_relogin_reuses_tenant():
+    linked()
     login(claims())
     login(claims())
     assert Tenant.objects.count() == 1 and User.objects.count() == 1
@@ -145,6 +163,7 @@ def test_relogin_reuses_tenant():
 @pytest.mark.django_db
 def test_login_refreshes_email_cache():
     # FreeIPA mail (via the Keycloak email claim) is the SSOT for linked tenants.
+    linked()
     login(claims())
     t = Tenant.objects.get(intranet_uuid=UUID_A)
     assert t.email == "a@ca.de" and t.email_refreshed_at is not None
@@ -154,7 +173,8 @@ def test_login_refreshes_email_cache():
 
 
 @pytest.mark.django_db
-def test_first_login_stores_locale():
+def test_login_stores_locale():
+    linked()
     login(claims(locale="en"))
     assert Tenant.objects.get(intranet_uuid=UUID_A).locale == "en"
 
@@ -162,6 +182,7 @@ def test_first_login_stores_locale():
 @pytest.mark.django_db
 def test_login_overwrites_manual_locale():
     # Keycloak is the SSOT: a hand-set value only lasts until the next sync.
+    linked()
     login(claims())
     Tenant.objects.filter(intranet_uuid=UUID_A).update(locale="de")
     login(claims(locale="en"))
@@ -170,6 +191,7 @@ def test_login_overwrites_manual_locale():
 
 @pytest.mark.django_db
 def test_absent_locale_claim_keeps_cache():
+    linked()
     login(claims())
     Tenant.objects.filter(intranet_uuid=UUID_A).update(locale="de")
     login(claims())
@@ -178,6 +200,7 @@ def test_absent_locale_claim_keeps_cache():
 
 @pytest.mark.django_db
 def test_empty_locale_claim_keeps_cache():
+    linked()
     login(claims(locale="en"))
     login(claims(locale=""))
     assert Tenant.objects.get(intranet_uuid=UUID_A).locale == "en"
@@ -185,12 +208,14 @@ def test_empty_locale_claim_keeps_cache():
 
 @pytest.mark.django_db
 def test_login_stores_unknown_locale_raw():
+    linked()
     login(claims(locale="fr"))
     assert Tenant.objects.get(intranet_uuid=UUID_A).locale == "fr"
 
 
 @pytest.mark.django_db
 def test_uid_rename_follows_uuid():
+    linked()
     login(claims(username="alice"))
     user = login(claims(username="alice.new"))
     assert user.username == "alice.new"
@@ -400,3 +425,11 @@ def test_sync_groups_maps_grant_clearance_group():
     user = User.objects.create_user(username="granter")
     sync_user_groups(user, {"cartei_grant_confidentiality_clearance"})
     assert set(user.groups.values_list("name", flat=True)) == {"cartei_grant_clearance"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", ["/", "/dashboard/"])
+def test_tenantless_user_can_use_the_app(url):
+    # Since a login no longer creates a tenant, a not-yet-linked user must still get pages.
+    resp = _client("unlinked", ["clearance"]).get(url, follow=True)
+    assert resp.status_code == 200

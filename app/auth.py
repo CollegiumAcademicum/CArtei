@@ -168,9 +168,13 @@ class KeycloakOIDCBackend(OIDCAuthenticationBackend):
         return user
 
     def _link_tenant(self, intranet_uuid, username, claims) -> None:
-        """Find the tenant by uuid (create on first login); follow uid renames and
-        refresh the email and locale caches from the claims (FreeIPA/Keycloak are the
-        SSOT). An absent locale claim keeps the last known (or hand-set) value."""
+        """Find the tenant by uuid; follow uid renames and refresh the email and
+        locale caches from the claims (FreeIPA/Keycloak are the SSOT). An absent
+        locale claim keeps the last known (or hand-set) value.
+
+        A login never creates a tenant: tenants come from the Mietverwaltung and
+        are linked by provisioning or an admin. Without a linked tenant the user
+        logs in tenant-less; an auto-created one would shadow the real tenant."""
         from app.models import Tenant
         email = claims.get("email", "")
         locale = claims.get("locale") or None
@@ -181,15 +185,7 @@ class KeycloakOIDCBackend(OIDCAuthenticationBackend):
                 raise SuspiciousOperation(
                     f"Tenant {username!r} is linked to a different intranet uuid than {intranet_uuid}"
                 )
-            Tenant.objects.create(
-                first_name=claims.get("given_name", ""),
-                last_name=claims.get("family_name", ""),
-                email=email,
-                email_refreshed_at=refreshed_at,
-                locale=locale,
-                intranet_username=username,
-                intranet_uuid=intranet_uuid,
-            )
+            logger.info(f"Login without linked tenant: {username!r} ({intranet_uuid})")
             return
         old = tenant.intranet_username
         fields = []
