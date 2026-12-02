@@ -76,6 +76,7 @@ CARTEI_STEPUP_DEV_BYPASS = False
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 15 * 60
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_AGE = 12 * 60 * 60
+SESSION_HISTORY_DAYS = 30
 # Mirrors settings.SECURE_CSP (form-action points at the test Keycloak).
 SECURE_CSP = {
     "default-src": [CSP.SELF],

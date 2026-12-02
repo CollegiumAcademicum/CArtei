@@ -38,12 +38,13 @@ def test_login_records_session_metadata():
 
 
 @pytest.mark.django_db
-def test_logout_drops_session_metadata():
+def test_logout_ends_session_but_keeps_it_as_history():
     User.objects.create_user(username="alice", password="pw")
     client = Client()
     client.login(username="alice", password="pw")
     client.logout()
-    assert not UserSession.objects.filter(username="alice").exists()
+    row = UserSession.objects.get(username="alice")
+    assert row.ended_at is not None and row.end_reason == "LOGOUT"
 
 
 @pytest.mark.django_db
@@ -75,7 +76,7 @@ def test_revoke_single_session():
     resp = client.post("/admin/sessions/k1/revoke/")
     assert resp.status_code == 302
     assert not Session.objects.filter(session_key="k1").exists()
-    assert not UserSession.objects.filter(session_key="k1").exists()
+    assert UserSession.objects.get(session_key="k1").end_reason == "REVOKED"
 
 
 @pytest.mark.django_db
@@ -87,9 +88,9 @@ def test_invalidate_all_sessions_of_user():
     client.force_login(_admin())
     resp = client.post("/admin/sessions/user/alice/revoke/")
     assert resp.status_code == 302
-    assert not UserSession.objects.filter(username="alice").exists()
+    assert set(UserSession.objects.filter(username="alice").values_list("end_reason", flat=True)) == {"REVOKED"}
     assert not Session.objects.filter(session_key__in=["k1", "k2"]).exists()
-    assert UserSession.objects.filter(username="bob").exists()  # untouched
+    assert UserSession.objects.get(username="bob").ended_at is None  # untouched
 
 
 @pytest.mark.django_db
@@ -109,3 +110,28 @@ def test_session_cookie_dies_with_browser_and_server_side_after_12h():
     assert cookie["max-age"] == "" and cookie["expires"] == ""
     expire = Session.objects.get(session_key=cookie.value).expire_date
     assert abs(expire - (timezone.now() + timedelta(hours=12))) < timedelta(minutes=1)
+
+
+@pytest.mark.django_db
+def test_invalidate_all_ends_every_session():
+    _live_session("k1", "alice")
+    client = Client()
+    admin = _admin()
+    client.force_login(admin)
+    client.post("/admin/invalidate-sessions/")
+    assert not Session.objects.exists()
+    assert set(UserSession.objects.values_list("end_reason", flat=True)) == {"REVOKED"}
+
+
+@pytest.mark.django_db
+def test_history_lists_ended_sessions_not_as_active():
+    _live_session("live1", "alice")
+    UserSession.objects.create(session_key="old1", username="bob", ip_address="10.9.9.9",
+                               user_agent="Safari", created_at=timezone.now() - timedelta(days=2),
+                               ended_at=timezone.now() - timedelta(days=1), end_reason="LOGOUT")
+    client = Client()
+    client.force_login(_admin())
+    body = client.get("/admin/sessions/").content.decode()
+    active, history = body.split('id="session-history"', 1)
+    assert "alice" in active and "bob" not in active
+    assert "bob" in history and "10.9.9.9" in history and "Abgemeldet" in history

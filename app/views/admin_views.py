@@ -1,7 +1,8 @@
 import uuid as uuid_module
-from datetime import date
+from datetime import date, timedelta
 from itertools import groupby
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.sessions.models import Session
 from django.core.paginator import Paginator
@@ -18,7 +19,7 @@ from app.forms import GmbhGeschaeftsfuehrungMemberForm, GmbhZeichnungsberechtigu
 from app.history import live_snapshot
 from app.models import (
     EnrollmentProof, EnrollmentType, EntityHistory, GmbhGeschaeftsfuehrungMember, Tenant, UserSession,
-    GmbhZeichnungsberechtigung,
+    GmbhZeichnungsberechtigung, SessionEndReason,
 )
 from app.residency import has_active_assignment
 from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
@@ -108,13 +109,18 @@ def sync_from_ldap(request):
     return redirect("admin_portal")
 
 
+def _end_revoked(qs):
+    """Mark still-open sessions as ended by an admin; they stay as history."""
+    qs.filter(ended_at__isnull=True).update(ended_at=timezone.now(), end_reason=SessionEndReason.REVOKED)
+
+
 @require_POST
 @require_group("admins")
 def invalidate_all_sessions(request):
     """Log out every user by deleting all session records (including your own)."""
     count = Session.objects.count()
     Session.objects.all().delete()
-    UserSession.objects.all().delete()
+    _end_revoked(UserSession.objects.all())
     messages.success(request, gettext("%(n)s Sitzungen ungültig gemacht. Alle Nutzer*innen wurden abgemeldet.") % {"n": count})
     return redirect("admin_portal")
 
@@ -123,15 +129,19 @@ def invalidate_all_sessions(request):
 def session_management(request):
     """List active web sessions grouped by user, so admins can revoke a single
     device or log a user out everywhere. Only sessions with a live (non-expired)
-    Django Session row are shown; orphaned metadata is ignored."""
+    Django Session row are shown; orphaned metadata is ignored. Below: sessions
+    that ended within SESSION_HISTORY_DAYS (CArtei#45)."""
     live_keys = set(
         Session.objects.filter(expire_date__gte=timezone.now())
         .values_list("session_key", flat=True)
     )
     rows = (
-        UserSession.objects.filter(session_key__in=live_keys)
+        UserSession.objects.filter(session_key__in=live_keys, ended_at__isnull=True)
         .order_by("username", "-created_at")
     )
+    history = UserSession.objects.filter(
+        ended_at__gte=timezone.now() - timedelta(days=settings.SESSION_HISTORY_DAYS)
+    ).order_by("-ended_at")
     current_key = request.session.session_key
     users = []
     for username, group in groupby(rows, key=lambda r: r.username):
@@ -145,7 +155,9 @@ def session_management(request):
                 "is_current": r.session_key == current_key,
             } for r in group],
         })
-    return render(request, "app/admin/sessions.html", {"users": users})
+    return render(request, "app/admin/sessions.html", {
+        "users": users, "history": history, "history_days": settings.SESSION_HISTORY_DAYS,
+    })
 
 
 @require_POST
@@ -153,7 +165,7 @@ def session_management(request):
 def revoke_session(request, session_key):
     """Kill one device's session."""
     Session.objects.filter(session_key=session_key).delete()
-    UserSession.objects.filter(session_key=session_key).delete()
+    _end_revoked(UserSession.objects.filter(session_key=session_key))
     messages.success(request, gettext("Sitzung beendet."))
     return redirect("session_management")
 
@@ -166,7 +178,7 @@ def invalidate_user_sessions(request, username):
         UserSession.objects.filter(username=username).values_list("session_key", flat=True)
     )
     Session.objects.filter(session_key__in=keys).delete()
-    UserSession.objects.filter(username=username).delete()
+    _end_revoked(UserSession.objects.filter(username=username))
     messages.success(request, gettext("Alle Sitzungen von %(user)s beendet.") % {"user": username})
     return redirect("session_management")
 

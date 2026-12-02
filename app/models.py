@@ -613,6 +613,12 @@ class Uebergabe(models.Model):
         db_table = "uebergabe"
 
 
+class SessionEndReason(models.TextChoices):
+    LOGOUT = "LOGOUT", "Abgemeldet"
+    REVOKED = "REVOKED", "Beendet (Admin)"
+    EXPIRED = "EXPIRED", "Abgelaufen"
+
+
 class UserSession(models.Model):
     """Mirror of cartei_db.user_session — login-time metadata for a Django web
     session. Identity is the LDAP/intranet username, matching Tenant.intranet_username."""
@@ -621,6 +627,10 @@ class UserSession(models.Model):
     ip_address = models.CharField(max_length=45, null=True, blank=True)
     user_agent = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField()
+    # Set when the session ends; the row then stays as login history for
+    # SESSION_HISTORY_DAYS (purge_sessions), CArtei#45.
+    ended_at = models.DateTimeField(null=True, blank=True)
+    end_reason = models.CharField(max_length=10, choices=SessionEndReason.choices, null=True, blank=True)
 
     class Meta:
         managed = False

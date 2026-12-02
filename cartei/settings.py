@@ -277,6 +277,8 @@ SESSION_COOKIE_SECURE = _https
 # restore session cookies). Re-login is usually a silent Keycloak SSO redirect.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_AGE = int(os.environ.get("SESSION_COOKIE_AGE", str(12 * 60 * 60)))
+# Ended sessions stay in the admin login history this long (purge_sessions).
+SESSION_HISTORY_DAYS = int(os.environ.get("SESSION_HISTORY_DAYS", "30"))
 CSRF_COOKIE_SECURE = _https
 _csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(",") if o.strip()]
