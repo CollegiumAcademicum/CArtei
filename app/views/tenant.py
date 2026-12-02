@@ -514,7 +514,7 @@ def tenant_detail(request: HttpRequest, pk: int):
                 request, roles, today,
                 TenantRoomAssignment.objects.filter(tenant=tenant),
             )
-            new_rf = TenantRoomAssignmentForm(request.POST, prefix="new_room")
+            new_rf = TenantRoomAssignmentForm(request.POST, prefix="new_room", tenant=tenant)
 
         new_room_selected = bool(new_rf and request.POST.get("new_room-room"))
         new_rf_ok = not new_room_selected or new_rf.is_valid()

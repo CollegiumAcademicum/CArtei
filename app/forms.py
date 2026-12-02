@@ -150,6 +150,23 @@ class RoomFurnitureForm(forms.ModelForm):
         widgets = {"size_sqm": forms.NumberInput(attrs={"step": "0.01", "min": "0", "class": "ca-input"})}
 
 
+def _check_assignment_invariants(form, cleaned, tenant_id):
+    """Field errors for the cartei_db CHECK constraints on tenant_room_assignment,
+    so a bad entry re-renders the form instead of failing the INSERT."""
+    for earlier, later, msg in (
+        ("moved_in", "moved_out", _("Auszug darf nicht vor dem Einzug liegen.")),
+        ("key_received", "key_returned", _("Rückgabe darf nicht vor der Ausgabe liegen.")),
+        ("mailbox_key_received", "mailbox_key_returned", _("Rückgabe darf nicht vor der Ausgabe liegen.")),
+    ):
+        if cleaned.get(earlier) and cleaned.get(later) and cleaned[later] < cleaned[earlier]:
+            form.add_error(later, msg)
+    source = cleaned.get("sublet_of_tenant")
+    if source and not cleaned.get("is_sublet"):
+        form.add_error("sublet_of_tenant", _("„Untervermietet von“ setzt Untermiete voraus."))
+    elif source and tenant_id is not None and source.pk == tenant_id:
+        form.add_error("sublet_of_tenant", _("Niemand kann von sich selbst untermieten."))
+
+
 class TenantRoomAssignmentForm(forms.ModelForm):
     class Meta:
         model = TenantRoomAssignment
@@ -159,8 +176,10 @@ class TenantRoomAssignmentForm(forms.ModelForm):
             "key_received", "key_returned", "deposit_iban",
         ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, tenant=None, **kwargs):
         super().__init__(*args, **kwargs)
+        # The new-room form on the tenant page has no tenant field; the view sets it on save.
+        self.tenant_id = tenant.pk if tenant else self.instance.tenant_id
         self.fields["room"].queryset = Room.objects.select_related("wg__building").order_by(
             "wg__building__name", "wg__name", "name"
         )
@@ -200,6 +219,7 @@ class TenantRoomAssignmentForm(forms.ModelForm):
                     "sublet_of_tenant",
                     _("Diese Person mietet das ausgewählte Zimmer nicht."),
                 )
+        _check_assignment_invariants(self, cleaned, self.tenant_id)
         return cleaned
 
 
@@ -247,6 +267,8 @@ class RoomAssignmentCreateForm(forms.ModelForm):
                     "sublet_of_tenant",
                     _("Diese Person mietet das ausgewählte Zimmer nicht."),
                 )
+        tenant = cleaned.get("tenant")
+        _check_assignment_invariants(self, cleaned, tenant.pk if tenant else None)
         return cleaned
 
 
