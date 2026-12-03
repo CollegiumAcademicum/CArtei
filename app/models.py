@@ -121,6 +121,16 @@ class AGAbfrage(models.Model):
     def user_state(self) -> str:
         return "open" if self.state in ("open", "grace") else "closed"
 
+    STATE_LABELS = {"open": _("offen"), "grace": _("Nachfrist"), "closed": _("geschlossen")}
+
+    @property
+    def state_label(self) -> str:
+        return self.STATE_LABELS[self.state]
+
+    @property
+    def user_state_label(self) -> str:
+        return self.STATE_LABELS[self.user_state]
+
     def can_ag_edit(self) -> bool:
         return self.state in ("open", "grace")
 

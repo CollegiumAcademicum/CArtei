@@ -3,7 +3,7 @@
 {% block content %}
 <div class="ca-card">
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">Aktive Sitzungen</h1>
-  <p style="color:#555;margin-bottom:1.5rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1.5rem;">
     Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
 
@@ -20,7 +20,7 @@
     <div class="ca-scroll-x">
     <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
       <thead>
-        <tr style="text-align:left;color:#777;">
+        <tr style="text-align:left;color:var(--ca-muted);">
           <th style="padding:0.3rem 0.5rem;">Angemeldet</th>
           <th style="padding:0.3rem 0.5rem;">IP</th>
           <th style="padding:0.3rem 0.5rem;">Gerät</th>
@@ -50,16 +50,16 @@
     </div>
   </div>
   {% empty %}
-  <p style="color:#777;">Keine aktiven Sitzungen.</p>
+  <p style="color:var(--ca-muted);">Keine aktiven Sitzungen.</p>
   {% endfor %}
 
   <h2 id="session-history" style="font-size:1.15rem;font-weight:700;margin:2rem 0 0.5rem;">Verlauf ({{ history_days }} Tage)</h2>
-  <p style="color:#555;margin-bottom:1rem;">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
   {% if history %}
   <div class="ca-scroll-x">
   <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
     <thead>
-      <tr style="text-align:left;color:#777;">
+      <tr style="text-align:left;color:var(--ca-muted);">
         <th style="padding:0.3rem 0.5rem;">Nutzer*in</th>
         <th style="padding:0.3rem 0.5rem;">Angemeldet</th>
         <th style="padding:0.3rem 0.5rem;">Beendet</th>
@@ -83,7 +83,7 @@
   </table>
   </div>
   {% else %}
-  <p style="color:#777;">Keine beendeten Sitzungen.</p>
+  <p style="color:var(--ca-muted);">Keine beendeten Sitzungen.</p>
   {% endif %}
 </div>
 {% endblock %}

@@ -16,7 +16,7 @@
       {% endif %}
     </p>
     {% if tenant.pronouns %}
-      <p style="font-size:0.85rem;color:#7a7a7a;">{{ tenant.pronouns }}</p>
+      <p style="font-size:0.85rem;color:var(--ca-muted);">{{ tenant.pronouns }}</p>
     {% endif %}
     {{ ag_tags_html }}
     <script src="{% static 'app/ag_tags.js' %}"></script>
@@ -82,7 +82,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="ca-card" style="color:#7a7a7a;">
+      <div class="ca-card" style="color:var(--ca-muted);">
         {% translate "Keine aktive Abfrage." %}
       </div>
     {% endif %}
