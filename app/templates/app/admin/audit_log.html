@@ -3,7 +3,7 @@
 {% block content %}
 <div class="ca-card">
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">Änderungsprotokoll</h1>
-  <p style="color:#555;margin-bottom:1rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">
     Jede Änderung und Löschung an protokollierten Tabellen, neueste zuerst. Neu angelegte Einträge erscheinen erst mit ihrer ersten Änderung.
   </p>
 
@@ -21,7 +21,7 @@
   <div class="ca-scroll-x">
   <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
     <thead>
-      <tr style="text-align:left;color:#777;">
+      <tr style="text-align:left;color:var(--ca-muted);">
         <th style="padding:0.3rem 0.5rem;">Zeit</th>
         <th style="padding:0.3rem 0.5rem;">Eintrag</th>
         <th style="padding:0.3rem 0.5rem;">Von</th>
@@ -36,21 +36,21 @@
           {% if e.h.entity_type == "tenant" %}<a href="{% url 'tenant_detail' e.h.entity_id %}">tenant #{{ e.h.entity_id }}</a>
           {% else %}<a href="?type={{ e.h.entity_type|urlencode }}&id={{ e.h.entity_id }}">{{ e.h.entity_type }} #{{ e.h.entity_id }}</a>{% endif %}
         </td>
-        <td style="padding:0.4rem 0.5rem;">{{ e.h.changed_by }} <span style="color:#999;">({{ e.h.change_source }})</span></td>
+        <td style="padding:0.4rem 0.5rem;">{{ e.h.changed_by }} <span style="color:var(--ca-muted);">({{ e.h.change_source }})</span></td>
         <td style="padding:0.4rem 0.5rem;">
           {% if e.deleted %}
-            <details><summary style="color:#b33;">gelöscht</summary>
+            <details><summary style="color:var(--ca-danger);">gelöscht</summary>
               {% for c in e.changes %}<div><code>{{ c.field }}</code>: {{ c.before|default_if_none:"—" }}</div>{% endfor %}
             </details>
           {% else %}
             {% for c in e.changes %}
-            <div><code>{{ c.field }}</code>: <s style="color:#999;">{{ c.before|default_if_none:"—" }}</s> → {{ c.after|default_if_none:"—" }}</div>
-            {% empty %}<span style="color:#999;">—</span>{% endfor %}
+            <div><code>{{ c.field }}</code>: <s style="color:var(--ca-muted);">{{ c.before|default_if_none:"—" }}</s> → {{ c.after|default_if_none:"—" }}</div>
+            {% empty %}<span style="color:var(--ca-muted);">—</span>{% endfor %}
           {% endif %}
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="4" style="padding:0.4rem 0.5rem;color:#777;">Keine Einträge.</td></tr>
+      <tr><td colspan="4" style="padding:0.4rem 0.5rem;color:var(--ca-muted);">Keine Einträge.</td></tr>
       {% endfor %}
     </tbody>
   </table>

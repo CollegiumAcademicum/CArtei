@@ -7,7 +7,7 @@ Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form.
 <div class="ca-scroll-x">
 <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
   <thead>
-    <tr style="text-align:left;color:#777;">
+    <tr style="text-align:left;color:var(--ca-muted);">
       <th style="padding:.3rem .4rem;">{% translate "Person" %}</th>
       <th style="padding:.3rem .4rem;">{% translate "Beginn" %}</th>
       <th style="padding:.3rem .4rem;">{% translate "Ende" %}</th>
@@ -18,7 +18,7 @@ Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form.
     {% for obj, form in rows %}
     {% include "app/admin/_term_row.html" with new=False %}
     {% empty %}
-    <tr><td colspan="4" style="padding:.4rem;color:#777;">{% translate "Noch keine Einträge." %}</td></tr>
+    <tr><td colspan="4" style="padding:.4rem;color:var(--ca-muted);">{% translate "Noch keine Einträge." %}</td></tr>
     {% endfor %}
     {% include "app/admin/_term_row.html" with form=new_form obj=None new=True %}
   </tbody>

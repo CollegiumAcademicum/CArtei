@@ -43,7 +43,7 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
 
     {% for d in g.docs %}{% if d.revoked_at %}
     <div class="ca-doc-row ca-doc-row--revoked">
-      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" style="color:#888;">{{ d.file_name }}</a>
+      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" style="color:var(--ca-muted);">{{ d.file_name }}</a>
       <span>· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
     </div>
     {% endif %}{% endfor %}
@@ -60,7 +60,7 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
           {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
         </select>
       </label>
-      {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+      {% if not gmbh_signers %}<span style="font-size:.8rem;color:var(--ca-danger);">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
       <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
       <button type="submit" class="ca-button" style="font-size:.8rem;padding:.2rem .6rem;">{% translate "Hochladen" %}</button>
     </form>

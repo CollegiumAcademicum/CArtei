@@ -4,7 +4,7 @@
 {% block content %}
 <div class="ca-card" style="max-width:720px;margin:1.5rem auto;">
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;">{% blocktranslate trimmed with room=u.room.wg.name|add:" "|add:u.room.name %}Übergabe – {{ room }}{% endblocktranslate %}</h1>
-  <p style="color:#555;margin:-.25rem 0 1rem;">
+  <p style="color:var(--ca-muted);margin:-.25rem 0 1rem;">
     {% if u.outgoing_assignment %}{% blocktranslate trimmed with name=u.outgoing_assignment.tenant.first_name|add:" "|add:u.outgoing_assignment.tenant.last_name %}Auszug: {{ name }}{% endblocktranslate %}{% endif %}
     {% if u.incoming_assignment %}{% if u.outgoing_assignment %} · {% endif %}{% blocktranslate trimmed with name=u.incoming_assignment.tenant.first_name|add:" "|add:u.incoming_assignment.tenant.last_name %}Einzug: {{ name }}{% endblocktranslate %}{% endif %}
   </p>
@@ -12,7 +12,7 @@
   <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
   {% include "app/_damages.html" with title=_("Schäden an Gemeinschaftsflächen") open_damages=wg_open fixed_damages=wg_fixed kind="wg" can_fix=False next=request.path %}
   {% if u.completed_at %}
-    <p style="color:#6a6a6a;margin-top:1rem;">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
+    <p style="color:var(--ca-muted);margin-top:1rem;">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
   {% else %}
     <form method="post" action="{% url 'uebergabe_complete' u.pk %}" style="margin-top:1rem;">
       {% csrf_token %}

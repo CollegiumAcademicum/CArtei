@@ -20,7 +20,7 @@
   </td>
 </tr>
 {% if form.errors %}
-<tr><td colspan="4" style="padding:0 .4rem .4rem;color:#b00;font-size:.85rem;">
+<tr><td colspan="4" style="padding:0 .4rem .4rem;color:var(--ca-danger);font-size:.85rem;">
   {% for field in form %}{% for e in field.errors %}{{ field.label }}: {{ e }} {% endfor %}{% endfor %}
   {% for e in form.non_field_errors %}{{ e }} {% endfor %}
 </td></tr>

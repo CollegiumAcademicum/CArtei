@@ -11,18 +11,18 @@ show_assignment_notes.{% endcomment %}
   <ul style="font-size:.9rem;margin:.2rem 0 .5rem;list-style:none;padding:0;">
     {% for n in assignment.notes %}
     <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
-      <span style="color:#7a7a7a;white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+      <span style="color:var(--ca-muted);white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
       <span>{{ n.body }}</span>
       <form method="post" action="{% url 'note_delete' n.pk %}" style="margin-left:auto;">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.path }}">
-        <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:#b00;border-color:#b00;">✕</button>
+        <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>
       </form>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p style="color:#888;font-size:.9rem;margin:.2rem 0 .4rem;">{% translate "Keine Notizen." %}</p>
+  <p style="color:var(--ca-muted);font-size:.9rem;margin:.2rem 0 .4rem;">{% translate "Keine Notizen." %}</p>
   {% endif %}
   <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
     {% csrf_token %}
