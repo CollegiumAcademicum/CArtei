@@ -9,6 +9,11 @@
     if (e.target.matches("[data-autosubmit]")) e.target.form.submit();
   });
 
+  // data-collapse-mobile on a <details open>: start collapsed on phones (long lists).
+  if (window.matchMedia("(max-width: 768px)").matches) {
+    document.querySelectorAll("details[data-collapse-mobile]").forEach(function (d) { d.open = false; });
+  }
+
   document.addEventListener("click", function (e) {
     var el;
     // data-toggle-hidden="id": show/hide the element with that id.

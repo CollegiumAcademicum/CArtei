@@ -383,6 +383,7 @@ def wg_list(request: HttpRequest):
                 continue
             wgs.append({
                 "wg": wg, "rooms": rooms,
+                "occupied": sum(1 for r in rooms if r["occupants"]),
                 "engagement": _wg_engagement([r["engagement"] for r in rooms]),
                 "damages": wg_dmg.get(wg.id, (0, 0)),
                 "changes": n_changes, "damage_delta": delta,

@@ -2627,3 +2627,8 @@ msgstr "Account created: %(uid)s — welcome email sent to %(email)s"
 #~ msgstr ""
 #~ "Granting clearance requires a passkey confirmation. Afterwards, confirm "
 #~ "the grant here again (valid for 5 minutes)."
+
+#: app/templates/app/wg_list.html:53
+#, python-format
+msgid "%(n)s belegt"
+msgstr "%(n)s occupied"

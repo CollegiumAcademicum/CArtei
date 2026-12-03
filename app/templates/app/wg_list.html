@@ -44,29 +44,29 @@
       {% for b in buildings %}
       <h2 style="font-size:1.1rem;font-weight:700;margin:1.25rem 0 .5rem;">{{ b.building.name }}</h2>
       {% for w in b.wgs %}
-      <div style="overflow-x:auto;margin-bottom:1rem;">
-        <table class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline" style="font-size:0.9rem;">
+      <details class="ca-wg" open data-collapse-mobile>
+        <summary class="ca-wg-head">
+          <a href="{% url 'wg_detail' w.wg.pk %}?as_of={{ as_of|date:'Y-m-d' }}">{{ w.wg.name }}</a>
+          <span class="ca-grp-tally">
+            {% if w.wg.cluster %}· Cluster {{ w.wg.cluster }} {% endif %}· {% blocktranslate count n=w.rooms|length %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}
+            · {% blocktranslate with n=w.occupied %}{{ n }} belegt{% endblocktranslate %}
+            {% if show_damages and w.damages.0 %}· <span style="color:var(--ca-danger);">{% blocktranslate with n=w.damages.0 %}{{ n }} WG-Schäden offen{% endblocktranslate %}</span>{% endif %}
+            {% if compare %}· <strong>{% blocktranslate count n=w.changes %}{{ n }} Änderung{% plural %}{{ n }} Änderungen{% endblocktranslate %}</strong>{% endif %}
+            {% if w.damage_delta %}· {% blocktranslate trimmed with n=w.damage_delta.0 f=w.damage_delta.1 %}WG-Schäden: +{{ n }} neu · {{ f }} behoben{% endblocktranslate %}{% endif %}
+          </span>
+          {% if show_engagement and w.engagement == "ok" %}<span class="ca-pill ca-pill-green">{% translate "Engagement vollständig" %}</span>
+          {% elif show_engagement and w.engagement == "flag" %}<span class="ca-pill ca-pill-amber">{% translate "Engagement unvollständig" %}</span>{% endif %}
+        </summary>
+        <div class="ca-scroll-x">
+        <table class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline ca-wg-table">
           <thead>
-            <tr class="cluster-group-header">
-              <td colspan="{{ col_count }}">
-                <a href="{% url 'wg_detail' w.wg.pk %}?as_of={{ as_of|date:'Y-m-d' }}">{{ w.wg.name }}</a>
-                <span class="ca-grp-tally">
-                  {% if w.wg.cluster %}· Cluster {{ w.wg.cluster }} {% endif %}· {% blocktranslate count n=w.rooms|length %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}
-                  {% if show_damages and w.damages.0 %}· <span style="color:var(--ca-danger);">{% blocktranslate with n=w.damages.0 %}{{ n }} WG-Schäden offen{% endblocktranslate %}</span>{% endif %}
-                  {% if compare %}· <strong>{% blocktranslate count n=w.changes %}{{ n }} Änderung{% plural %}{{ n }} Änderungen{% endblocktranslate %}</strong>{% endif %}
-                  {% if w.damage_delta %}· {% blocktranslate trimmed with n=w.damage_delta.0 f=w.damage_delta.1 %}WG-Schäden: +{{ n }} neu · {{ f }} behoben{% endblocktranslate %}{% endif %}
-                </span>
-                {% if show_engagement and w.engagement == "ok" %}<span class="ca-pill ca-pill-green">{% translate "Engagement vollständig" %}</span>
-                {% elif show_engagement and w.engagement == "flag" %}<span class="ca-pill ca-pill-amber">{% translate "Engagement unvollständig" %}</span>{% endif %}
-              </td>
-            </tr>
             <tr>
-              <th style="text-align:left;">{% translate "Zimmer" %}</th>
-              <th style="text-align:left;">m²</th>
-              <th style="text-align:left;">{% translate "Ausstattung" %}</th>
-              <th style="text-align:left;">{% translate "Belegung" %}</th>
-              {% if show_engagement %}<th style="text-align:left;">Engagement</th>{% endif %}
-              {% if show_damages %}<th style="text-align:left;">{% translate "Schäden (offen/behoben)" %}</th>{% endif %}
+              <th>{% translate "Zimmer" %}</th>
+              <th>m²</th>
+              <th>{% translate "Ausstattung" %}</th>
+              <th>{% translate "Belegung" %}</th>
+              {% if show_engagement %}<th>Engagement</th>{% endif %}
+              {% if show_damages %}<th>{% translate "Schäden (offen/behoben)" %}</th>{% endif %}
             </tr>
           </thead>
           <tbody>
@@ -74,7 +74,7 @@
             <tr{% if r.diff.changed %} class="ca-diff-changed"{% endif %}>
               <td>{{ r.room.name }}{% if r.room.freifinanziert %} <span class="ca-room-badge">{% translate "freifinanziert" %}</span>{% endif %}</td>
               <td data-label="m²">{{ r.room.size_sqm }}</td>
-              <td data-label="{% translate "Ausstattung" %}">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-tl-muted">—</span>{% endif %}</td>
+              <td data-label="{% translate "Ausstattung" %}"{% if not r.ausstattung %} class="ca-stack-skip"{% endif %}>{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-tl-muted">—</span>{% endif %}</td>
               <td data-label="{% translate "Belegung" %}">
                 {% if r.occupants %}
                   {% if may_see_names %}{% for o in r.occupants %}<a href="{% url 'tenant_detail' o.pk %}" class="ca-tl-name{% if o.pk in r.diff.added %} ca-diff-add{% endif %}">{% if o.pk in r.diff.added %}+ {% endif %}{{ o.label }}</a>{% if show_sublet and o.is_sublet %} <span class="ca-pill ca-pill-sublet">{% translate "Untermiete" %}</span>{% endif %}{% if o.realname %} <span class="ca-tl-muted">({{ o.realname }})</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}<span class="ca-pill ca-pill-green">{% blocktranslate with n=r.occupants|length %}belegt ({{ n }}){% endblocktranslate %}</span>{% if show_sublet %}{% for o in r.occupants %}{% if o.is_sublet %} <span class="ca-pill ca-pill-sublet">{% translate "Untermiete" %}</span>{% endif %}{% endfor %}{% endif %}{% endif %}
@@ -82,7 +82,7 @@
                 {% for o in r.diff.removed %}<div class="ca-diff-del">– {{ o.label }}</div>{% endfor %}
                 {% if r.diff.count %}<div class="ca-diff-dmg">{{ r.diff.count }}</div>{% endif %}
               </td>
-              {% if show_engagement %}<td data-label="Engagement">
+              {% if show_engagement %}<td data-label="Engagement"{% if not r.engagement %} class="ca-stack-skip"{% endif %}>
                 {% if r.engagement == "ok" %}<span class="ca-pill ca-pill-green">OK</span>
                 {% elif r.engagement == "flag" %}<span class="ca-pill ca-pill-amber">⚠</span>
                 {% else %}<span class="ca-tl-muted">—</span>{% endif %}
@@ -97,7 +97,8 @@
           {% endfor %}
           </tbody>
         </table>
-      </div>
+        </div>
+      </details>
       {% empty %}
       <p class="ca-tl-muted">{% translate "Keine WGs." %}</p>
       {% endfor %}
