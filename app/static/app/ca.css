@@ -696,6 +696,17 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-history-what { font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
 .ca-history-note { font-size: 0.85rem; color: #7a7a7a; }
 .ca-history-change { font-size: 0.88rem; overflow-wrap: anywhere; }
+/* Admin change log (/admin/history/): a card per entry on phones via .ca-stack-table. */
+.ca-audit-table { font-size: 0.9rem; }
+.ca-audit-table td { vertical-align: top; }
+.ca-audit-nowrap { white-space: nowrap; }
+.ca-audit-change { overflow-wrap: anywhere; }
+.ca-audit-deleted { color: var(--ca-danger, #b33); cursor: pointer; }
+@media (max-width: 768px) {
+  /* Eintrag/Von stay one-liners (.ca-stack-inline); the change list gets the full width. */
+  .ca-stack-inline td.ca-audit-change[data-label]:not(:first-child) { display: block; text-align: left; }
+  .ca-stack-inline td.ca-audit-change[data-label]:not(:first-child)::before { float: none; }
+}
 .ca-history-field { color: #7a7a7a; margin-right: 0.25rem; }
 .ca-diff-changed td:first-child { box-shadow: inset 3px 0 0 var(--ca-teal); }
 .ca-sublet-sub { font-size: 0.78rem; color: #9a5a10; margin-top: 2px; }
