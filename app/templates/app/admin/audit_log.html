@@ -19,38 +19,33 @@
   </form>
 
   <div class="ca-scroll-x">
-  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+  <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-audit-table">
     <thead>
-      <tr style="text-align:left;color:var(--ca-muted);">
-        <th style="padding:0.3rem 0.5rem;">Zeit</th>
-        <th style="padding:0.3rem 0.5rem;">Eintrag</th>
-        <th style="padding:0.3rem 0.5rem;">Von</th>
-        <th style="padding:0.3rem 0.5rem;">Änderung</th>
-      </tr>
+      <tr><th>Zeit</th><th>Eintrag</th><th>Von</th><th>Änderung</th></tr>
     </thead>
     <tbody>
       {% for e in entries %}
-      <tr style="border-top:1px solid #eee;vertical-align:top;">
-        <td style="padding:0.4rem 0.5rem;white-space:nowrap;">{{ e.h.changed_at|date:"d.m.Y H:i:s" }}</td>
-        <td style="padding:0.4rem 0.5rem;white-space:nowrap;">
+      <tr>
+        <td class="ca-audit-nowrap">{{ e.h.changed_at|date:"d.m.Y H:i:s" }}</td>
+        <td class="ca-audit-nowrap" data-label="Eintrag">
           {% if e.h.entity_type == "tenant" %}<a href="{% url 'tenant_detail' e.h.entity_id %}">tenant #{{ e.h.entity_id }}</a>
           {% else %}<a href="?type={{ e.h.entity_type|urlencode }}&id={{ e.h.entity_id }}">{{ e.h.entity_type }} #{{ e.h.entity_id }}</a>{% endif %}
         </td>
-        <td style="padding:0.4rem 0.5rem;">{{ e.h.changed_by }} <span style="color:var(--ca-muted);">({{ e.h.change_source }})</span></td>
-        <td style="padding:0.4rem 0.5rem;">
+        <td data-label="Von">{{ e.h.changed_by }} <span class="ca-tl-muted">({{ e.h.change_source }})</span></td>
+        <td class="ca-audit-change" data-label="Änderung">
           {% if e.deleted %}
-            <details><summary style="color:var(--ca-danger);">gelöscht</summary>
+            <details><summary class="ca-audit-deleted">gelöscht</summary>
               {% for c in e.changes %}<div><code>{{ c.field }}</code>: {{ c.before|default_if_none:"—" }}</div>{% endfor %}
             </details>
           {% else %}
             {% for c in e.changes %}
-            <div><code>{{ c.field }}</code>: <s style="color:var(--ca-muted);">{{ c.before|default_if_none:"—" }}</s> → {{ c.after|default_if_none:"—" }}</div>
-            {% empty %}<span style="color:var(--ca-muted);">—</span>{% endfor %}
+            <div><code>{{ c.field }}</code>: <s class="ca-tl-muted">{{ c.before|default_if_none:"—" }}</s> → {{ c.after|default_if_none:"—" }}</div>
+            {% empty %}<span class="ca-tl-muted">—</span>{% endfor %}
           {% endif %}
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="4" style="padding:0.4rem 0.5rem;color:var(--ca-muted);">Keine Einträge.</td></tr>
+      <tr><td colspan="4" class="ca-tl-muted">Keine Einträge.</td></tr>
       {% endfor %}
     </tbody>
   </table>
