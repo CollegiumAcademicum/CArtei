@@ -33,22 +33,22 @@
   </div>
 
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Berechtigungen" %}</h2>
-  <p style="color:#555;margin-bottom:1rem;">{% translate "Übersicht, welche Rollen welche Felder sehen und bearbeiten dürfen." %}</p>
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Übersicht, welche Rollen welche Felder sehen und bearbeiten dürfen." %}</p>
   <a href="{% url 'permission_matrix' %}" class="ca-button-outline">{% translate "Berechtigungsmatrix ansehen" %}</a>
 
   <hr class="ca-divider">
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Änderungsprotokoll" %}</h2>
-  <p style="color:#555;margin-bottom:1rem;">{% translate "Wer hat wann was geändert oder gelöscht." %}</p>
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Wer hat wann was geändert oder gelöscht." %}</p>
   <a href="{% url 'audit_log' %}" class="ca-button-outline">{% translate "Protokoll ansehen" %}</a>
 
   <hr class="ca-divider">
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Geschäftsführung" %}</h2>
-  <p style="color:#555;margin-bottom:1rem;">{% translate "Wer wann zur Geschäftsführung der GmbH gehört(e) und wer für die GmbH unterschreiben darf — Quelle für die Namen auf offiziellen Dokumenten und die Unterschriftsprüfung." %}</p>
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Wer wann zur Geschäftsführung der GmbH gehört(e) und wer für die GmbH unterschreiben darf — Quelle für die Namen auf offiziellen Dokumenten und die Unterschriftsprüfung." %}</p>
   <a href="{% url 'geschaeftsfuehrung' %}" class="ca-button-outline">{% translate "Geschäftsführung bearbeiten" %}</a>
 
   <hr class="ca-divider">
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">LDAP-Sync</h2>
-  <p style="color:#555;margin-bottom:1rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% blocktranslate trimmed %}
     Importiert neue Mitglieder aus der LDAP-Gruppe <code>confidentiality_clearance</code> als Mieter*innen.
     Bestehende Einträge werden nicht überschrieben.
@@ -61,11 +61,11 @@
 
   <hr class="ca-divider">
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Sitzungen" %}</h2>
-  <p style="color:#555;margin-bottom:1rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Einzelne Geräte verwalten oder alle Nutzer*innen abmelden." %}
   </p>
   <a href="{% url 'session_management' %}" class="ca-button-outline" style="margin-bottom:1rem;display:inline-block;">{% translate "Aktive Sitzungen verwalten" %}</a>
-  <p style="color:#555;margin-bottom:1rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% blocktranslate trimmed %}<strong>Alle</strong> Sitzungen ungültig machen meldet jede*n ab — dich selbst eingeschlossen.{% endblocktranslate %}
   </p>
   <form method="post" action="{% url 'invalidate_all_sessions' %}"
@@ -78,7 +78,7 @@
   {% if can_impersonate and not request.impersonator %}
   <hr class="ca-divider">
   <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Benutzerübernahme" %}</h2>
-  <p style="color:#555;margin-bottom:1rem;">
+  <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Als eine*n andere*n Nutzer*in arbeiten, um ihre Sicht zu sehen. Jede Übernahme wird protokolliert." %}
   </p>
   <a href="{% url 'impersonation_choose' %}" class="ca-button-outline">{% translate "Benutzer*in übernehmen" %}</a>

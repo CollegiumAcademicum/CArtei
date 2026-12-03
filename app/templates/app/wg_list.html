@@ -5,7 +5,7 @@
 <div class="ca-card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
     <h1 style="font-size:1.4rem;font-weight:700;">{% translate "WGs & Zimmer" %}</h1>
-    <span style="color:#7a7a7a;font-size:0.9rem;">{% blocktranslate count n=total_rooms %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}</span>
+    <span style="color:var(--ca-muted);font-size:0.9rem;">{% blocktranslate count n=total_rooms %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}</span>
   </div>
 
   <div class="ca-tl-layout">
@@ -50,7 +50,7 @@
           <span class="ca-grp-tally">
             {% if w.wg.cluster %}· Cluster {{ w.wg.cluster }} {% endif %}· {% blocktranslate count n=w.rooms|length %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}
             · {% blocktranslate with n=w.occupied %}{{ n }} belegt{% endblocktranslate %}
-            {% if show_damages and w.damages.0 %}· <span style="color:#b00;">{% blocktranslate with n=w.damages.0 %}{{ n }} WG-Schäden offen{% endblocktranslate %}</span>{% endif %}
+            {% if show_damages and w.damages.0 %}· <span style="color:var(--ca-danger);">{% blocktranslate with n=w.damages.0 %}{{ n }} WG-Schäden offen{% endblocktranslate %}</span>{% endif %}
             {% if compare %}· <strong>{% blocktranslate count n=w.changes %}{{ n }} Änderung{% plural %}{{ n }} Änderungen{% endblocktranslate %}</strong>{% endif %}
             {% if w.damage_delta %}· {% blocktranslate trimmed with n=w.damage_delta.0 f=w.damage_delta.1 %}WG-Schäden: +{{ n }} neu · {{ f }} behoben{% endblocktranslate %}{% endif %}
           </span>
@@ -88,7 +88,7 @@
                 {% else %}<span class="ca-tl-muted">—</span>{% endif %}
               </td>{% endif %}
               {% if show_damages %}<td data-label="{% translate "Schäden (offen/behoben)" %}">
-                {% if r.damages.0 %}<span style="color:#b00;">{{ r.damages.0 }}</span>{% else %}0{% endif %}<span class="ca-tl-muted"> / {{ r.damages.1 }}</span>
+                {% if r.damages.0 %}<span style="color:var(--ca-danger);">{{ r.damages.0 }}</span>{% else %}0{% endif %}<span class="ca-tl-muted"> / {{ r.damages.1 }}</span>
                 {% if r.diff.damages %}<div class="ca-diff-dmg">{% blocktranslate trimmed with n=r.diff.damages.0 f=r.diff.damages.1 %}+{{ n }} neu · {{ f }} behoben{% endblocktranslate %}</div>{% endif %}
               </td>{% endif %}
             </tr>

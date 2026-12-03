@@ -29,9 +29,9 @@
         <td data-label="{% translate "Bezeichnung" %}">{{ abfrage }}</td>
         <td data-label="{% translate "Status" %}">
           {% if is_privileged %}
-            <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state }}</span>
+            <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state_label }}</span>
           {% else %}
-            <span class="badge badge-{{ abfrage.user_state }}">{{ abfrage.user_state }}</span>
+            <span class="badge badge-{{ abfrage.user_state }}">{{ abfrage.user_state_label }}</span>
           {% endif %}
         </td>
         <td data-label="{% translate "Endet am" %}">{{ abfrage.ends_at }}</td>
@@ -50,14 +50,14 @@
         <td class="ca-stack-actions" style="white-space:nowrap;">
           {% if is_privileged %}
             <a href="{% url 'abfrage_detail' abfrage.pk %}" style="color:var(--ca-teal);font-weight:600;">{% translate "Details" %}</a>
-            <button type="button" class="ca-logout" style="color:#999;border-color:#ccc;margin-left:0.75rem;"
+            <button type="button" class="ca-logout" style="color:var(--ca-muted);border-color:#ccc;margin-left:0.75rem;"
               data-delete-pk="{{ abfrage.pk }}"
               data-delete-label="{{ abfrage }}">{% translate "Löschen" %}</button>
           {% endif %}
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" style="color:#7a7a7a;">{% translate "Keine Abfragen vorhanden." %}</td></tr>
+      <tr><td colspan="6" style="color:var(--ca-muted);">{% translate "Keine Abfragen vorhanden." %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -67,7 +67,7 @@
 {% if is_privileged %}
 <dialog id="list-delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
   <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Abfrage löschen" %}</h2>
-  <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">
+  <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
     {% translate "Zur Bestätigung bitte eingeben:" %} <strong id="list-delete-labeltext"></strong>
   </p>
@@ -76,7 +76,7 @@
     <input type="text" id="list-delete-input" class="input" style="margin-bottom:1rem;" placeholder="" autocomplete="off">
     <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
       <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-      <button type="submit" id="list-delete-btn" class="ca-logout" style="color:#B61B29;border-color:#B61B29;opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
+      <button type="submit" id="list-delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
     </div>
   </form>
 </dialog>

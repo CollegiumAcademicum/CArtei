@@ -679,6 +679,10 @@ msgstr "Status"
 msgid "Nachfrist"
 msgstr "Grace period"
 
+#: app/models.py:124
+msgid "geschlossen"
+msgstr "closed"
+
 msgid "Diese Abfrage ist geschlossen. Bearbeitungen sind nicht mehr möglich."
 msgstr "This survey is closed. It can no longer be edited."
 

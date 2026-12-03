@@ -3,18 +3,18 @@
 {% load i18n %}
 {% block content %}
 <div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
-  <p style="color:#888;margin-bottom:.25rem;">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
+  <p style="color:var(--ca-muted);margin-bottom:.25rem;">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;">{{ area }}</h1>
 
   {% for line, label, existing in categories %}
     <div style="margin:.35rem 0;">
       <span style="font-weight:500;">{{ label }}</span>
       {% for d in existing %}
-        <div style="font-size:.9rem;color:#555;margin:.05rem 0 .05rem .8rem;">
-          {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span style="color:#b00;">· {% translate "offen" %}</span>
+        <div style="font-size:.9rem;color:var(--ca-muted);margin:.05rem 0 .05rem .8rem;">
+          {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span style="color:var(--ca-danger);">· {% translate "offen" %}</span>
         </div>
       {% empty %}
-        <span style="color:#888;font-size:.85rem;"> – {% translate "keine erfassten Schäden" %}</span>
+        <span style="color:var(--ca-muted);font-size:.85rem;"> – {% translate "keine erfassten Schäden" %}</span>
       {% endfor %}
     </div>
   {% endfor %}

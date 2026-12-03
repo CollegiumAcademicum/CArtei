@@ -5,7 +5,7 @@
 <div class="ca-card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
     <h1 style="font-size:1.4rem;font-weight:700;">{% translate "Bewohner*innen" %}</h1>
-    <span style="color:#7a7a7a;font-size:0.9rem;display:flex;align-items:center;gap:1rem;">
+    <span style="color:var(--ca-muted);font-size:0.9rem;display:flex;align-items:center;gap:1rem;">
       {% if can_create_tenant %}<a href="{% url 'tenant_create' %}" class="ca-button ca-button-sm">+ {% translate "Neue*r Bewohner*in" %}</a>{% endif %}
       <span><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span>
     </span>
@@ -71,7 +71,7 @@
           <label class="ca-facet-line"><input type="checkbox" name="surveys" value="{{ a.pk }}"
             {% if a.pk in selected_ids %}checked{% endif %}> {{ a }}</label>
           {% empty %}
-          <span style="color:#7a7a7a;">{% translate "Keine Abfragen vorhanden." %}</span>
+          <span style="color:var(--ca-muted);">{% translate "Keine Abfragen vorhanden." %}</span>
           {% endfor %}
           <button type="submit" class="ca-button ca-button-sm" style="margin-top:.5rem;">{% translate "Anwenden" %}</button>
         </div>
@@ -110,11 +110,11 @@
         {% for g in summary %}
         <div style="padding:0.4rem 0;border-bottom:1px solid #ece7dc;">
           <span style="font-weight:700;">{% if g.cluster %}Cluster {{ g.cluster }}{% else %}{% translate "kein Cluster" %}{% endif %}</span>
-          <span style="color:#7a7a7a;">— {% blocktranslate count n=g.count %}{{ n }} Bewohner*in{% plural %}{{ n }} Bewohner*innen{% endblocktranslate %}</span>
+          <span style="color:var(--ca-muted);">— {% blocktranslate count n=g.count %}{{ n }} Bewohner*in{% plural %}{{ n }} Bewohner*innen{% endblocktranslate %}</span>
           {% for s in g.surveys %}
           <div style="font-size:0.85rem;margin-top:0.15rem;">
-            <span style="color:#7a7a7a;">{{ s.abfrage }}:</span>
-            {% for b in s.badges %}<span class="badge badge-{{ b.status }}" style="margin-left:0.2rem;">{{ b.label }}: {{ b.count }}</span>{% empty %}<span style="color:#7a7a7a;">—</span>{% endfor %}
+            <span style="color:var(--ca-muted);">{{ s.abfrage }}:</span>
+            {% for b in s.badges %}<span class="badge badge-{{ b.status }}" style="margin-left:0.2rem;">{{ b.label }}: {{ b.count }}</span>{% empty %}<span style="color:var(--ca-muted);">—</span>{% endfor %}
           </div>
           {% endfor %}
         </div>
@@ -178,7 +178,7 @@
           </tbody>
         </table>
       </div>
-      <p id="no-match" style="display:none;color:#7a7a7a;">{% translate "Keine Treffer für die aktuellen Filter." %}</p>
+      <p id="no-match" style="display:none;color:var(--ca-muted);">{% translate "Keine Treffer für die aktuellen Filter." %}</p>
     </div>
   </div>
 </div>

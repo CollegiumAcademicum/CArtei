@@ -8,11 +8,11 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
   {% if not hide_title %}<p style="font-weight:500;margin:.4rem 0 .25rem;">{% translate "Schäden" as t_default %}{{ title|default:t_default }}</p>{% endif %}
   {% for d in open_damages %}
     <div style="font-size:.9rem;margin:.15rem 0;display:flex;gap:.5rem;align-items:center;">
-      <span style="color:#7a7a7a;white-space:nowrap;align-self:baseline;">{{ d.created_at|date:"Y-m-d" }}</span>
+      <span style="color:var(--ca-muted);white-space:nowrap;align-self:baseline;">{{ d.created_at|date:"Y-m-d" }}</span>
       <span style="flex:1;align-self:baseline;">
         {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
-        <span style="color:#b00;">{% translate "· offen" %}</span>
-        <span style="color:#888;">· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
+        <span style="color:var(--ca-danger);">{% translate "· offen" %}</span>
+        <span style="color:var(--ca-muted);">· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
       </span>
       {% include "app/_damage_photo.html" %}
       {% if can_fix %}
@@ -23,15 +23,15 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
       {% endif %}
     </div>
   {% empty %}
-    <p style="color:#888;font-size:.85rem;margin:.15rem 0;">{% translate "Keine offenen Schäden." %}</p>
+    <p style="color:var(--ca-muted);font-size:.85rem;margin:.15rem 0;">{% translate "Keine offenen Schäden." %}</p>
   {% endfor %}
 
   {% if fixed_damages %}
   <details class="ca-collapse" style="margin-top:.4rem;">
-    <summary style="cursor:pointer;font-size:.85rem;color:#555;">{% translate "Behobene Schäden" %} ({{ fixed_damages|length }})</summary>
+    <summary style="cursor:pointer;font-size:.85rem;color:var(--ca-muted);">{% translate "Behobene Schäden" %} ({{ fixed_damages|length }})</summary>
     <div style="margin-top:.3rem;">
     {% for d in fixed_damages %}
-      <div style="font-size:.9rem;margin:.15rem 0;color:#888;display:flex;gap:.5rem;align-items:baseline;">
+      <div style="font-size:.9rem;margin:.15rem 0;color:var(--ca-muted);display:flex;gap:.5rem;align-items:baseline;">
         <span style="white-space:nowrap;">{{ d.created_at|date:"Y-m-d" }}</span>
         <span style="flex:1;">
           {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
