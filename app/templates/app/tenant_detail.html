@@ -10,7 +10,7 @@
     <h1 style="font-size:1.4rem;font-weight:700;margin:0;">{{ display_name }}</h1>
     <div style="margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;">
       {% if tenant.intranet_username %}
-        <span style="font-size:.85rem;color:#7a7a7a;">{% translate "Intranet:" %} <strong style="color:#555;">{{ tenant.intranet_username }}</strong></span>
+        <span style="font-size:.85rem;color:var(--ca-muted);">{% translate "Intranet:" %} <strong style="color:var(--ca-muted);">{{ tenant.intranet_username }}</strong></span>
         {% if can_link %}
           <form method="post" action="{% url 'tenant_link' tenant.pk %}" style="margin:0;"
                 data-confirm="{% blocktranslate trimmed with uid=tenant.intranet_username %}Verknüpfung mit {{ uid }} entfernen?{% endblocktranslate %}">
@@ -37,7 +37,7 @@
         </form>
         <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was passiert beim Anlegen?' %}">i<span class="ca-hint-bubble">{% translate "Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Bewohner:in." %}</span></span>
         {% elif not can_link %}
-        <span style="font-size:.85rem;color:#7a7a7a;">{% translate "kein Intranet-Account" %}</span>
+        <span style="font-size:.85rem;color:var(--ca-muted);">{% translate "kein Intranet-Account" %}</span>
         {% endif %}
       {% endif %}
       {% if can_reset_profile_setup %}
@@ -80,18 +80,18 @@
     <ul style="font-size:.9rem;margin:.25rem 0 .75rem;">
       {% for n in mv_notes %}
       <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
-        <span style="color:#7a7a7a;white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+        <span style="color:var(--ca-muted);white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" style="margin-left:auto;">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:#b00;border-color:#b00;">✕</button>
+          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>
         </form>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p style="color:#888;font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
+    <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
     {% endif %}
     <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
       {% csrf_token %}
@@ -126,7 +126,7 @@
       {% for assignment, aform in active_assignment_cards %}
       {% include "app/_room_assignment_edit.html" with show_damages_here=show_assignment_damages %}
       {% empty %}
-      <p style="color:#888;font-size:.9rem;margin:.25rem 0;">{% translate "Kein aktuelles Zimmer." %}</p>
+      <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0;">{% translate "Kein aktuelles Zimmer." %}</p>
       {% endfor %}
       {% if past_assignment_cards %}
       <details class="ca-collapse" style="margin-top:.75rem;">
@@ -144,9 +144,9 @@
       <details class="ca-collapse" style="margin-top:.75rem;" {% if new_room_form.errors %}open{% endif %}>
         <summary style="cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;">
           <span class="ca-button-outline" style="padding:.1rem .55rem;font-size:1.1rem;border-radius:4px;line-height:1.4;">+</span>
-          <span style="font-size:.9rem;color:#555;">{% translate "Zimmer zuordnen" %}</span>
+          <span style="font-size:.9rem;color:var(--ca-muted);">{% translate "Zimmer zuordnen" %}</span>
         </summary>
-        {% if new_room_form.errors %}<div style="color:#b00;font-size:.85rem;margin-top:.5rem;">{{ new_room_form.errors }}</div>{% endif %}
+        {% if new_room_form.errors %}<div style="color:var(--ca-danger);font-size:.85rem;margin-top:.5rem;">{{ new_room_form.errors }}</div>{% endif %}
         {# novalidate: server-side validation surfaces errors; HTML5 required would block the empty POST. #}
         <form method="post" novalidate>
         {% csrf_token %}
@@ -214,7 +214,7 @@
           {% if row.name == "mailbox_list_opt_in" and not tenant.profile_setup_completed_at and not tenant.mailbox_list_opt_in %}<span class="ca-pill ca-pill-amber">{% translate "Ausstehend" %}</span>{% endif %}
           {% if row.field %}
             {{ row.field }}
-            {% if row.field.errors %}<div style="color:#b00;font-size:.85rem;">{{ row.field.errors }}</div>{% endif %}
+            {% if row.field.errors %}<div style="color:var(--ca-danger);font-size:.85rem;">{{ row.field.errors }}</div>{% endif %}
           {% else %}
             <span class="ca-field-value">{{ row.value|default:"—" }}</span>
           {% endif %}
@@ -308,7 +308,7 @@
     </table>
     </div>
     {% else %}
-    <p style="color:#888;font-size:.9rem;">{% translate "Keine ausstehenden Nachweise." %}</p>
+    <p style="color:var(--ca-muted);font-size:.9rem;">{% translate "Keine ausstehenden Nachweise." %}</p>
     {% endif %}
 
     <p style="font-weight:600;font-size:.9rem;margin:.75rem 0 .25rem;">{% translate "Verifiziert" %}</p>
@@ -351,7 +351,7 @@
     </table>
     </div>
     {% else %}
-    <p style="color:#888;font-size:.9rem;">{% translate "Noch keine verifizierten Nachweise." %}</p>
+    <p style="color:var(--ca-muted);font-size:.9rem;">{% translate "Noch keine verifizierten Nachweise." %}</p>
     {% endif %}
 
     {% if can_upload %}
@@ -371,7 +371,7 @@
         <input name="proof_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
         <button type="submit" class="ca-button">{% translate "Hochladen" %}</button>
       </div>
-      <small style="color:#888;display:block;margin-top:.25rem;">{% translate "PDF, JPG oder PNG, max. 10 MB" %}</small>
+      <small style="color:var(--ca-muted);display:block;margin-top:.25rem;">{% translate "PDF, JPG oder PNG, max. 10 MB" %}</small>
     </form>
     {% endif %}
   </details>
@@ -427,7 +427,7 @@
         {% endif %}
         {% endif %}
         {% if d.revoked_at %}
-        <span style="color:#a00;">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+        <span style="color:var(--ca-danger);">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
         {% elif d.revoke_blocked %}
         {# approved VE: server refuses revoke while impersonating #}
         {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
@@ -453,7 +453,7 @@
             {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
-          {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+          {% if not gmbh_signers %}<span style="font-size:.8rem;color:var(--ca-danger);">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "bescheid_ausbildungsstelle" %}
         <label style="font-size:.85rem;">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
         <label style="font-size:.85rem;">{% translate "Unterschrieben von" %}
@@ -462,7 +462,7 @@
             {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
-          {% if not gmbh_signers %}<span style="font-size:.8rem;color:#b00;">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+          {% if not gmbh_signers %}<span style="font-size:.8rem;color:var(--ca-danger);">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "sepa_lastschriftmandat" %}
         <label style="font-size:.85rem;">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
         <label style="font-size:.85rem;">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required style="padding:.3rem;"></label>
@@ -483,18 +483,18 @@
     {% if clearance.can_grant %}
     <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.open_state %} data-resume-open="{{ clearance_resume.open_state }}"{% endif %}{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:460px;width:100%;">
       <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Vertraulichkeitsfreigabe gewähren" %}</h2>
-      <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:.5rem;">
+      <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:.5rem;">
         {% blocktranslate trimmed with name=clearance.full_name group=clearance.group %}
         Ich habe die Vertraulichkeitserklärung und ihre Metadaten (Name, Datum, Unterschrift) geprüft.
         Mit „Gewähren“ erhält <strong>{{ name }}</strong> die Gruppe <code>{{ group }}</code>
         und damit Zugang zu allen internen Plattformen des Collegiums.
         {% endblocktranslate %}
       </p>
-      <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">{% blocktranslate trimmed with name=clearance.full_name %}Zur Bestätigung bitte <strong>{{ name }}</strong> eintippen:{% endblocktranslate %}</p>
+      <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">{% blocktranslate trimmed with name=clearance.full_name %}Zur Bestätigung bitte <strong>{{ name }}</strong> eintippen:{% endblocktranslate %}</p>
       {% if clearance_resume.grant_url %}
       <p style="font-size:0.9rem;color:#2a7;margin-bottom:1rem;">{% translate "Passkey bestätigt – jetzt „Gewähren“ klicken." %}</p>
       {% else %}
-      <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">{% translate "Danach fragt Keycloak deinen Passkey ab (einmal alle 5 Minuten)." %}</p>
+      <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">{% translate "Danach fragt Keycloak deinen Passkey ab (einmal alle 5 Minuten)." %}</p>
       {% endif %}
       {% comment %}Native submit (data-no-swap): the grant may redirect to the Keycloak passkey step-up, which an in-place fetch can't follow cross-origin.{% endcomment %}
       <form method="post" action="" data-no-swap>
@@ -529,18 +529,18 @@
     <ul style="font-size:.9rem;margin:.25rem 0 .75rem;">
       {% for n in cluster_notes %}
       <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
-        <span style="color:#7a7a7a;white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+        <span style="color:var(--ca-muted);white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" style="margin-left:auto;">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:#b00;border-color:#b00;">✕</button>
+          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>
         </form>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p style="color:#888;font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
+    <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
     {% endif %}
     <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
       {% csrf_token %}
@@ -572,17 +572,17 @@
           <tr>
             <td>{{ r.ag_name }}</td>
             <td data-label="{% translate 'Status' %}"><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
-            <td data-label="{% translate 'Notiz' %}" style="color:#7a7a7a;">{{ r.note|default:"—" }}</td>
+            <td data-label="{% translate 'Notiz' %}" style="color:var(--ca-muted);">{{ r.note|default:"—" }}</td>
           </tr>
           {% endfor %}
           {% empty %}
-          <tr><td colspan="3" style="color:#7a7a7a;">{% translate "Kein Engagement erfasst." %}</td></tr>
+          <tr><td colspan="3" style="color:var(--ca-muted);">{% translate "Kein Engagement erfasst." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <p style="color:#888;font-size:.9rem;margin-top:.5rem;">{% translate "Kein Engagement erfasst." %}</p>
+    <p style="color:var(--ca-muted);font-size:.9rem;margin-top:.5rem;">{% translate "Kein Engagement erfasst." %}</p>
     {% endif %}
   </details>
   {% endif %}

@@ -5,7 +5,7 @@
 <div class="ca-card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
     <h1 style="font-size:1.4rem;font-weight:700;">{% translate "Dokumente" %}</h1>
-    <span style="color:#7a7a7a;font-size:0.9rem;"><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Dokument{% plural %}{{ n }} Dokumente{% endblocktranslate %}</span>
+    <span style="color:var(--ca-muted);font-size:0.9rem;"><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Dokument{% plural %}{{ n }} Dokumente{% endblocktranslate %}</span>
   </div>
 
   {% if can_generate_forms %}{% include "app/_document_generators.html" %}{% endif %}
@@ -52,8 +52,8 @@
         <tr class="detail-row">
           <td colspan="8" style="padding:0;background:#faf8f2;font-size:.85rem;">
             <div class="detail-body" style="display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;">
-              {% for label, value in r.detail %}<span><span style="color:#7a7a7a;">{{ label }}:</span> {% if value.pk %}{% tenant_link value %}{% else %}{{ value }}{% endif %}</span>{% endfor %}
-              {% if r.revoked %}<span style="color:#a00;">{% blocktranslate trimmed with at=r.revoked_at %}Widerrufen am {{ at }}{% endblocktranslate %}{% if r.revoked_by %} {% translate "von" %} {% tenant_link r.revoked_by %}{% endif %}{% if r.revoked_note %} — {{ r.revoked_note }}{% endif %}</span>{% endif %}
+              {% for label, value in r.detail %}<span><span style="color:var(--ca-muted);">{{ label }}:</span> {% if value.pk %}{% tenant_link value %}{% else %}{{ value }}{% endif %}</span>{% endfor %}
+              {% if r.revoked %}<span style="color:var(--ca-danger);">{% blocktranslate trimmed with at=r.revoked_at %}Widerrufen am {{ at }}{% endblocktranslate %}{% if r.revoked_by %} {% translate "von" %} {% tenant_link r.revoked_by %}{% endif %}{% if r.revoked_note %} — {{ r.revoked_note }}{% endif %}</span>{% endif %}
             </div>
           </td>
         </tr>
@@ -64,7 +64,7 @@
       </tbody>
     </table>
   </div>
-  <p id="no-match" style="display:none;color:#7a7a7a;">{% translate "Keine Treffer für die aktuellen Filter." %}</p>
+  <p id="no-match" style="display:none;color:var(--ca-muted);">{% translate "Keine Treffer für die aktuellen Filter." %}</p>
 </div>
 
 <script nonce="{{ csp_nonce }}">

@@ -5,10 +5,10 @@
 <div class="ca-card" style="max-width:560px;margin:1.5rem auto;">
   <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;">{% translate "Übergabe starten" %}</h1>
   {% if room %}
-    <p style="color:#555;margin:-.4rem 0 1rem;">{{ room.wg.name }} {{ room.name }}</p>
+    <p style="color:var(--ca-muted);margin:-.4rem 0 1rem;">{{ room.wg.name }} {{ room.name }}</p>
     <form method="post" action="{% url 'uebergabe_start' %}?room={{ room.id }}" novalidate>
       {% csrf_token %}
-      {% if form.non_field_errors %}<div style="color:#b00;font-size:.85rem;margin-bottom:.75rem;">{{ form.non_field_errors }}</div>{% endif %}
+      {% if form.non_field_errors %}<div style="color:var(--ca-danger);font-size:.85rem;margin-bottom:.75rem;">{{ form.non_field_errors }}</div>{% endif %}
       <div class="ca-field-grid">
         {% for field in form %}
         <div class="ca-field">
@@ -20,7 +20,7 @@
       <button type="submit" class="ca-button" style="margin-top:1.25rem;">{% translate "Weiter" %}</button>
     </form>
   {% else %}
-    <p style="color:#555;margin:-.4rem 0 1rem;">{% translate "Zimmer wählen:" %}</p>
+    <p style="color:var(--ca-muted);margin:-.4rem 0 1rem;">{% translate "Zimmer wählen:" %}</p>
     <form method="get" action="{% url 'uebergabe_start' %}" class="ca-inline-form">
       <select name="room" required class="ca-input ca-input-sm">
         <option value="">{% translate "– Zimmer –" %}</option>

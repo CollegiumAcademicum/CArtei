@@ -4,7 +4,7 @@
 {% block content %}
 <div class="ca-card" style="max-width:1100px;margin:1.5rem auto;">
   <h1 style="font-size:1.4rem;font-weight:700;">{{ wg.name }}</h1>
-  <p style="color:#666;margin:.2rem 0 1rem;">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
+  <p style="color:var(--ca-muted);margin:.2rem 0 1rem;">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
 
   <form method="get" class="ca-inline-form" style="margin:0 0 1rem;">
     <label for="as_of" class="ca-field-label" style="margin:0;">{% translate "Stichtag" %}</label>
@@ -16,15 +16,15 @@
   <div class="ca-card" style="margin-bottom:1.25rem;background:#fafafa;">
     {% if rollup %}
     <div>{% blocktranslate trimmed with met=rollup.met total=rollup.total %}<strong>{{ met }} von {{ total }}</strong> erfüllen ihr Engagement{% endblocktranslate %}
-      <span style="color:#888;">({% translate "Abfrage" %} {{ rollup.abfrage.label|default:rollup.abfrage.date }})</span></div>
+      <span style="color:var(--ca-muted);">({% translate "Abfrage" %} {{ rollup.abfrage.label|default:rollup.abfrage.date }})</span></div>
     <div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;">
       {% for row in rollup.rows %}
       <span class="badge badge-{{ row.status }}">{{ row.label }}: {{ row.count }}</span>
       {% endfor %}
-      {% if rollup.no_entry %}<span class="badge" style="background:#eee;color:#555;">{% blocktranslate with n=rollup.no_entry %}kein Eintrag: {{ n }}{% endblocktranslate %}</span>{% endif %}
+      {% if rollup.no_entry %}<span class="badge" style="background:#eee;color:var(--ca-muted);">{% blocktranslate with n=rollup.no_entry %}kein Eintrag: {{ n }}{% endblocktranslate %}</span>{% endif %}
     </div>
     {% else %}
-    <span style="color:#888;">{% translate "Kein Engagement auswertbar (keine Abfrage / keine Bewohner*innen am Stichtag)." %}</span>
+    <span style="color:var(--ca-muted);">{% translate "Kein Engagement auswertbar (keine Abfrage / keine Bewohner*innen am Stichtag)." %}</span>
     {% endif %}
   </div>
   {% endif %}
@@ -33,7 +33,7 @@
   <details id="section-gemeinschaft" class="ca-collapse" style="margin-bottom:1.5rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
     <summary style="font-weight:600;cursor:pointer;">{% translate "Gemeinschaftsflächen" %}</summary>
     <p style="font-weight:500;margin:.75rem 0 .4rem;">{% translate "Ausstattung" %}</p>
-    <p style="color:#888;">{% translate "Ausstattung der Gemeinschaftsflächen folgt in einem späteren Schritt." %}</p>
+    <p style="color:var(--ca-muted);">{% translate "Ausstattung der Gemeinschaftsflächen folgt in einem späteren Schritt." %}</p>
     <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
     {% translate "Schäden an Gemeinschaftsflächen (WG)" as t_wg_damages %}
     {% if show_damages %}
@@ -44,7 +44,7 @@
       {% include "app/_damages.html" with open_damages=wg_damages_open fixed_damages=wg_damages_fixed add_url=wg_add_url lines=wg_damage_lines sizes=damage_sizes can_fix=False kind="wg" next=request.path title=t_wg_damages %}
     {% else %}
       <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Schäden" %}</p>
-      <p style="color:#888;">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
+      <p style="color:var(--ca-muted);">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}
   </details>
 
@@ -52,7 +52,7 @@
   <details id="room-{{ r.room.pk }}" class="ca-collapse" style="margin-bottom:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;" {% if r.cform.errors %}open{% endif %}>
     <summary style="font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.75rem;">
       <span>{{ r.room.name }}</span>
-      <span style="color:#888;font-weight:400;font-size:.9rem;">{{ r.room.size_sqm }} m²</span>
+      <span style="color:var(--ca-muted);font-weight:400;font-size:.9rem;">{{ r.room.size_sqm }} m²</span>
       <span style="margin-left:auto;">
         {% if r.active_count %}<span class="ca-pill ca-pill-green">{% blocktranslate with n=r.active_count %}belegt ({{ n }}){% endblocktranslate %}</span>
         {% else %}<span class="ca-pill ca-pill-no">{% translate "frei" %}</span>{% endif %}
@@ -71,7 +71,7 @@
       <button type="submit" class="ca-button" style="padding:.2rem .75rem;font-size:.82rem;">{% translate "Ausstattung speichern" %}</button>
     </form>
     {% else %}
-    <p style="color:#666;margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span style="color:#888;">{% translate "keine" %}</span>{% endif %}</p>
+    <p style="color:var(--ca-muted);margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span style="color:var(--ca-muted);">{% translate "keine" %}</span>{% endif %}</p>
     {% endif %}
 
     {# Bewohner*innen #}
@@ -84,7 +84,7 @@
         {% include "app/_room_assignment_edit.html" with assignment=c.assignment aform=c.aform %}
       </div>
       {% empty %}
-      <p style="color:#888;">{% translate "Keine aktuelle Belegung." %}</p>
+      <p style="color:var(--ca-muted);">{% translate "Keine aktuelle Belegung." %}</p>
       {% endfor %}
       {% if r.past_cards %}
       <details class="ca-collapse" style="margin-top:.75rem;">
@@ -105,9 +105,9 @@
       <details class="ca-collapse" style="margin-top:.75rem;" {% if r.cform.errors %}open{% endif %}>
         <summary style="cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;">
           <span class="ca-button-outline" style="padding:.1rem .55rem;font-size:1.1rem;border-radius:4px;line-height:1.4;">+</span>
-          <span style="font-size:.9rem;color:#555;">{% translate "Bewohner*in zuordnen" %}</span>
+          <span style="font-size:.9rem;color:var(--ca-muted);">{% translate "Bewohner*in zuordnen" %}</span>
         </summary>
-        {% if r.cform.errors %}<div style="color:#b00;font-size:.85rem;margin-top:.5rem;">{{ r.cform.errors }}</div>{% endif %}
+        {% if r.cform.errors %}<div style="color:var(--ca-danger);font-size:.85rem;margin-top:.5rem;">{{ r.cform.errors }}</div>{% endif %}
         {# novalidate: server-side validation surfaces errors; HTML5 required would block the empty POST from a collapsed section. #}
         <form method="post" novalidate class="ca-room-assignment">
           {% csrf_token %}
@@ -116,12 +116,12 @@
             <div class="ca-field{% if r.cform.tenant.errors %} ca-field-error{% endif %}">
               <span class="ca-field-label">{% translate "Bewohner*in" %}</span>
               {{ r.cform.tenant }}
-              {% if r.cform.tenant.errors %}<div style="color:#b00;font-size:.85rem;">{{ r.cform.tenant.errors }}</div>{% endif %}
+              {% if r.cform.tenant.errors %}<div style="color:var(--ca-danger);font-size:.85rem;">{{ r.cform.tenant.errors }}</div>{% endif %}
             </div>
             <div class="ca-field{% if r.cform.moved_in.errors %} ca-field-error{% endif %}">
               <span class="ca-field-label">{% translate "Eingezogen" %}</span>
               {{ r.cform.moved_in }}
-              {% if r.cform.moved_in.errors %}<div style="color:#b00;font-size:.85rem;">{{ r.cform.moved_in.errors }}</div>{% endif %}
+              {% if r.cform.moved_in.errors %}<div style="color:var(--ca-danger);font-size:.85rem;">{{ r.cform.moved_in.errors }}</div>{% endif %}
             </div>
             <div class="ca-field">
               <span class="ca-field-label">{% translate "Ausgezogen" %}</span>
@@ -150,7 +150,7 @@
             <div class="ca-field ca-sublet-dep">
               <span class="ca-field-label">{% translate "Untervermietet von" %}</span>
               {{ r.cform.sublet_of_tenant }}
-              {% if r.cform.sublet_of_tenant.errors %}<div style="color:#b00;font-size:.85rem;">{{ r.cform.sublet_of_tenant.errors }}</div>{% endif %}
+              {% if r.cform.sublet_of_tenant.errors %}<div style="color:var(--ca-danger);font-size:.85rem;">{{ r.cform.sublet_of_tenant.errors }}</div>{% endif %}
             </div>
             <div class="ca-field">
               <span class="ca-field-label">{% translate "Kaution IBAN" %}</span>
@@ -168,8 +168,8 @@
       {% include "app/_room_assignment_edit.html" with assignment=c.assignment aform=None %}
       {% endfor %}
     {% else %}
-      {% if r.active_count %}<p style="color:#888;">{% blocktranslate with n=r.active_count %}belegt ({{ n }}){% endblocktranslate %}</p>
-      {% else %}<p style="color:#888;">{% translate "frei" %}</p>{% endif %}
+      {% if r.active_count %}<p style="color:var(--ca-muted);">{% blocktranslate with n=r.active_count %}belegt ({{ n }}){% endblocktranslate %}</p>
+      {% else %}<p style="color:var(--ca-muted);">{% translate "frei" %}</p>{% endif %}
     {% endif %}
 
     {# Schäden #}
@@ -183,7 +183,7 @@
       {% include "app/_damages.html" with open_damages=r.room.damages_open fixed_damages=r.room.damages_fixed add_url=room_add_url lines=room_damage_lines sizes=damage_sizes can_fix=False kind="room" next=request.path title=t_room_damages %}
     {% else %}
       <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Schäden" %}</p>
-      <p style="color:#888;">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
+      <p style="color:var(--ca-muted);">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}
     {% if can_conduct_handover %}
     <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
@@ -194,7 +194,7 @@
     {% endif %}
   </details>
   {% empty %}
-  <p style="color:#888;">{% translate "Keine Zimmer erfasst." %}</p>
+  <p style="color:var(--ca-muted);">{% translate "Keine Zimmer erfasst." %}</p>
   {% endfor %}
   {% include "app/_history.html" %}
 </div>

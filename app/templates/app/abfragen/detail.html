@@ -6,8 +6,8 @@
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;">
     <div>
       <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">{{ abfrage }}</h1>
-      <p style="color:#7a7a7a;font-size:0.9rem;">
-        {% translate "Status" %}: <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state }}</span>
+      <p style="color:var(--ca-muted);font-size:0.9rem;">
+        {% translate "Status" %}: <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state_label }}</span>
         &nbsp;·&nbsp; {% translate "Endet" %}: {{ abfrage.ends_at }}
         &nbsp;·&nbsp; {% translate "Nachfrist" %}: {{ abfrage.grace_ends_at }}
       </p>
@@ -16,11 +16,11 @@
       </p>
     </div>
     {% if is_privileged %}
-    <button type="button" class="ca-logout" style="color:#B61B29;border-color:#B61B29;" data-show-modal="delete-dialog">{% translate "Löschen" %}</button>
+    <button type="button" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);" data-show-modal="delete-dialog">{% translate "Löschen" %}</button>
 
     <dialog id="delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
       <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Abfrage löschen" %}</h2>
-      <p style="font-size:0.9rem;color:#7a7a7a;margin-bottom:1rem;">
+      <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">
         {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
         {% translate "Zur Bestätigung bitte eingeben:" %} <strong>{{ abfrage }}</strong>
       </p>
@@ -29,7 +29,7 @@
         <input type="text" id="delete-confirm" class="input" style="margin-bottom:1rem;" placeholder="{{ abfrage }}" autocomplete="off">
         <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
           <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-          <button type="submit" id="delete-btn" class="ca-logout" style="color:#B61B29;border-color:#B61B29;opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
+          <button type="submit" id="delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
         </div>
       </form>
     </dialog>
@@ -82,7 +82,7 @@
     </table>
   </div>
   {% else %}
-  <p style="color:#7a7a7a;">{% translate "Noch keine Ergebnisse." %}</p>
+  <p style="color:var(--ca-muted);">{% translate "Noch keine Ergebnisse." %}</p>
   {% endif %}
 </div>
 {% endblock %}
