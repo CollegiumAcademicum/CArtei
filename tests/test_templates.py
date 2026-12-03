@@ -84,10 +84,9 @@ def test_card_tables_only_scroll_below_600px():
     # display:block on Bulma tables breaks is-fullwidth; keep that fallback to
     # phones so admin tables still span the card on 601–768px tablets.
     css = Path("app/static/app/ca.css").read_text()
-    phone = css.split("@media (max-width: 600px) {\n  .ca-card .table", 1)
-    assert len(phone) == 2
-    tablet = css.split("@media (max-width: 768px)", 1)[1]
-    assert ".ca-card .table { display: block" not in tablet
+    rule = ".ca-card .table { display: block"
+    assert css.count(rule) == 1
+    assert "@media (max-width: 600px) {\n  " + rule in css
 
 
 @pytest.mark.django_db
