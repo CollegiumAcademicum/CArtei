@@ -27,9 +27,9 @@
       <form method="post" action="{% url 'abfrage_delete' abfrage.pk %}">
         {% csrf_token %}
         <input type="text" id="delete-confirm" class="input mb-4" placeholder="{{ abfrage }}" autocomplete="off">
-        <div class="ca-flex ca-gap-3 ca-justify-end">
-          <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-          <button type="submit" id="delete-btn" class="ca-logout ca-button-danger ca-disabled" disabled>{% translate "Endgültig löschen" %}</button>
+        <div class="ca-dialog-actions">
+          <button type="button" class="ca-button-text" data-close-dialog>{% translate "Abbrechen" %}</button>
+          <button type="submit" id="delete-btn" class="ca-button-danger" disabled>{% translate "Endgültig löschen" %}</button>
         </div>
       </form>
     </dialog>
@@ -39,15 +39,11 @@
         document.getElementById('delete-confirm').value = '';
         var btn = document.getElementById('delete-btn');
         btn.disabled = true;
-        btn.style.opacity = '0.4';
-        btn.style.cursor = 'not-allowed';
       });
       document.getElementById('delete-confirm').addEventListener('input', function() {
         var ok = this.value === '{{ abfrage|escapejs }}';
         var btn = document.getElementById('delete-btn');
         btn.disabled = !ok;
-        btn.style.opacity = ok ? '1' : '0.4';
-        btn.style.cursor = ok ? 'pointer' : 'not-allowed';
       });
     </script>
     {% endif %}

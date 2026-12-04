@@ -6,7 +6,7 @@
   <div class="ca-page-head">
     <h1 class="ca-h1">{% translate "AG-Engagement-Abfragen" %}</h1>
     {% if is_privileged %}
-    <a href="{% url 'abfrage_new' %}" class="ca-button">+ {% translate "Neue Abfrage" %}</a>
+    <a href="{% url 'abfrage_new' %}" class="ca-button" style="text-decoration:none;">+ {% translate "Neue Abfrage" %}</a>
     {% endif %}
   </div>
   <div class="ca-scroll-x">
@@ -40,7 +40,7 @@
         <td data-label="{% translate "Meine Gruppen" %}">
           {% if abfrage.user_state == "open" %}
             {% for g in user_groups %}
-              <a href="{% url 'ag_edit' abfrage.pk g %}" class="has-text-weight-semibold ca-block">{{ g }}</a>
+              <a href="{% url 'ag_edit' abfrage.pk g %}" style="color:var(--ca-teal);font-weight:600;display:block;">{{ g }}</a>
             {% endfor %}
           {% else %}
             —
@@ -74,9 +74,9 @@
   <form id="list-delete-form" method="post">
     {% csrf_token %}
     <input type="text" id="list-delete-input" class="input mb-4" placeholder="" autocomplete="off">
-    <div class="ca-flex ca-gap-3 ca-justify-end">
-      <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-      <button type="submit" id="list-delete-btn" class="ca-logout ca-button-danger ca-disabled" disabled>{% translate "Endgültig löschen" %}</button>
+    <div class="ca-dialog-actions">
+      <button type="button" class="ca-button-text" data-close-dialog>{% translate "Abbrechen" %}</button>
+      <button type="submit" id="list-delete-btn" class="ca-button-danger" disabled>{% translate "Endgültig löschen" %}</button>
     </div>
   </form>
 </dialog>
@@ -94,16 +94,12 @@
     document.getElementById('list-delete-input').placeholder = _listDeleteExpected;
     var confirmBtn = document.getElementById('list-delete-btn');
     confirmBtn.disabled = true;
-    confirmBtn.style.opacity = '0.4';
-    confirmBtn.style.cursor = 'not-allowed';
     document.getElementById('list-delete-dialog').showModal();
   }
   document.getElementById('list-delete-input').addEventListener('input', function() {
     var ok = this.value === _listDeleteExpected;
     var btn = document.getElementById('list-delete-btn');
     btn.disabled = !ok;
-    btn.style.opacity = ok ? '1' : '0.4';
-    btn.style.cursor = ok ? 'pointer' : 'not-allowed';
   });
 </script>
 {% endif %}

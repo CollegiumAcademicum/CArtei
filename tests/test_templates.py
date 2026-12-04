@@ -102,3 +102,14 @@ def test_messages_render_as_closable_toasts(client):
     toasts = html[html.index('<div class="ca-messages"'):]
     assert 'class="ca-message success"' in toasts and "data-message-close" in toasts
     assert "function fadeToasts" in html  # success/info fade, errors stay
+
+
+def test_confirmations_use_the_shared_dialog():
+    # #205: data-confirm opens base.html's #ca-confirm dialog; no native confirm()/alert-style pop-ups.
+    base = Path("app/templates/app/base.html").read_text()
+    assert 'id="ca-confirm"' in base and "askConfirm(f, e.submitter)" in base
+    offenders = [
+        str(p) for p in [*Path("app/templates").rglob("*.html"), *Path("app/static/app").glob("*.js")]
+        if re.search(r"(?<![\w.])confirm\(", p.read_text())
+    ]
+    assert offenders == []
