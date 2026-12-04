@@ -38,8 +38,17 @@ a:hover { color: var(--ca-text); }
 .ca-navbar .navbar-burger:hover, .ca-navbar .navbar-burger.is-active { background: none; }
 @media (max-width: 1023px) {
   .ca-navbar { padding: 0 0.5rem; }
-  .ca-navbar .navbar-menu { box-shadow: none; padding: 0 0 0.5rem; }
-  .ca-navbar .navbar-menu .navbar-item { padding: 0.75rem 1rem; font-size: 1rem; }
+  .ca-navbar .navbar-menu { box-shadow: none; padding: 0 0 0.4rem; }
+  /* Open menu: links in two columns, name + Abmelden share the last row. */
+  .ca-navbar .navbar-menu .navbar-end { display: grid; grid-template-columns: 1fr 1fr; }
+  .ca-navbar .navbar-menu .navbar-item { padding: 0.4rem 1rem; font-size: 0.95rem; }
+  .ca-navbar .navbar-menu .ca-navbar-user {
+    grid-column: 1; margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid #eee;
+    font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ca-navbar .navbar-menu .ca-navbar-user + .navbar-item {
+    grid-column: 2; display: flex; justify-content: flex-end; margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid #eee;
+  }
 }
 .ca-logout {
   font-size: 0.85rem; color: var(--ca-teal); border: 1px solid var(--ca-teal);
