@@ -6,13 +6,13 @@
   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;">
     <div>
       <h1 class="ca-h1">{{ abfrage }}</h1>
-      <p style="color:var(--ca-muted);font-size:0.9rem;">
+      <p class="ca-muted ca-small">
         {% translate "Status" %}: <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state_label }}</span>
         &nbsp;·&nbsp; {% translate "Endet" %}: {{ abfrage.ends_at }}
         &nbsp;·&nbsp; {% translate "Nachfrist" %}: {{ abfrage.grace_ends_at }}
       </p>
-      <p style="margin-top:0.75rem;">
-        <a href="{% url 'abfrage_tenants' abfrage.pk %}" style="color:var(--ca-teal);font-weight:600;">{% translate "Alle Bewohner:innen" %} →</a>
+      <p class="mt-3">
+        <a href="{% url 'abfrage_tenants' abfrage.pk %}" class="has-text-weight-semibold">{% translate "Alle Bewohner:innen" %} →</a>
       </p>
     </div>
     {% if is_privileged %}
@@ -20,13 +20,13 @@
 
     <dialog id="delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
       <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
-      <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">
+      <p class="ca-small ca-muted mb-4">
         {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
         {% translate "Zur Bestätigung bitte eingeben:" %} <strong>{{ abfrage }}</strong>
       </p>
       <form method="post" action="{% url 'abfrage_delete' abfrage.pk %}">
         {% csrf_token %}
-        <input type="text" id="delete-confirm" class="input" style="margin-bottom:1rem;" placeholder="{{ abfrage }}" autocomplete="off">
+        <input type="text" id="delete-confirm" class="input mb-4" placeholder="{{ abfrage }}" autocomplete="off">
         <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
           <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
           <button type="submit" id="delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
@@ -76,7 +76,7 @@
     {% endfor %}
   </table>
   {% else %}
-  <p style="color:var(--ca-muted);">{% translate "Noch keine Ergebnisse." %}</p>
+  <p class="ca-muted">{% translate "Noch keine Ergebnisse." %}</p>
   {% endif %}
 </div>
 {% endblock %}

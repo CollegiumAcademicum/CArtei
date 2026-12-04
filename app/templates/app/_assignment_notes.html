@@ -11,9 +11,9 @@ show_assignment_notes.{% endcomment %}
   <ul style="font-size:.9rem;margin:.2rem 0 .5rem;list-style:none;padding:0;">
     {% for n in assignment.notes %}
     <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
-      <span style="color:var(--ca-muted);white-space:nowrap;">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
       <span>{{ n.body }}</span>
-      <form method="post" action="{% url 'note_delete' n.pk %}" style="margin-left:auto;">
+      <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.path }}">
         <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>

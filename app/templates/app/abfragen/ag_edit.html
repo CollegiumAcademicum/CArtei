@@ -3,14 +3,14 @@
 {% block title %}{{ ag_name }} — {{ abfrage }} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <div style="margin-bottom:1.5rem;">
+  <div class="mb-5">
     {% if is_privileged %}
     <a href="{% url 'abfrage_detail' abfrage.pk %}" class="ca-back">← {% translate "Zur Übersicht" %}</a>
     {% else %}
     <a href="{% url 'abfragen_list' %}" class="ca-back">← {% translate "Zur Übersicht" %}</a>
     {% endif %}
     <h1 class="ca-h1">{{ ag_name }} — {{ abfrage }}</h1>
-    <p style="color:var(--ca-muted);font-size:0.9rem;">
+    <p class="ca-muted ca-small">
       {% if is_privileged %}
         {% translate "Status" %}: <span class="badge badge-{{ abfrage.state }}">{{ abfrage.state_label }}</span>
         &nbsp;·&nbsp; Deadline: {{ abfrage.ends_at }}
@@ -29,8 +29,8 @@
   <div class="ca-message warning">{% translate "Diese Abfrage ist geschlossen. Bearbeitungen sind nicht mehr möglich." %}</div>
   {% elif readonly %}
   <div class="ca-message info">{% if abfrage.can_ag_edit %}{% translate "Nur Ansicht: Bewertungen trägt die AG selbst ein." %}{% else %}{% translate "Diese Abfrage ist geschlossen – nur Ansicht." %}{% endif %}</div>
-  <p style="margin-bottom:1rem;">{% translate "nicht angegeben" as t_unset %}<strong>{% translate "Gesamtzustand" %}:</strong> {{ health_label|default:t_unset }}{% if health.note %} – {{ health.note }}{% endif %}</p>
-  <table class="table is-fullwidth is-striped ca-stack-table" style="font-size:0.9rem;">
+  <p class="mb-4">{% translate "nicht angegeben" as t_unset %}<strong>{% translate "Gesamtzustand" %}:</strong> {{ health_label|default:t_unset }}{% if health.note %} – {{ health.note }}{% endif %}</p>
+  <table class="table is-fullwidth is-striped ca-stack-table ca-small">
     <thead><tr><th>{% translate "Bewohner:in" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz" %}</th></tr></thead>
     <tbody>
     {% for row in rows %}
@@ -40,7 +40,7 @@
       <td data-label="{% translate "Notiz" %}">{{ row.result.note|default:"" }}</td>
     </tr>
     {% empty %}
-    <tr><td colspan="3" style="color:var(--ca-muted);">{% translate "Keine Mitglieder in LDAP gefunden." %}</td></tr>
+    <tr><td colspan="3" class="ca-muted">{% translate "Keine Mitglieder in LDAP gefunden." %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -58,8 +58,8 @@
       <input class="input is-small ca-mobile-full" type="text" name="health_note" value="{{ health.note|default:'' }}" placeholder="{% translate "Notiz zum Zustand (optional) …" %}" style="margin-top:0.6rem;max-width:420px;">
     </div>
 
-    <div style="overflow-x:auto;">
-      <table class="table is-fullwidth is-striped ca-stack-table" style="font-size:0.9rem;">
+    <div class="ca-scroll-x">
+      <table class="table is-fullwidth is-striped ca-stack-table ca-small">
         <thead>
           <tr><th>{% translate "Bewohner:in" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz (optional)" %}</th>{% if can_manage %}<th></th>{% endif %}</tr>
         </thead>
@@ -68,7 +68,7 @@
         <tr>
           <td>
             <span class="ag-row-name">{% if row.tenant %}{% tenant_link row.tenant %}{% else %}{{ row.name }}{% endif %}</span>
-            {% if not row.tenant %}<br><em style="color:var(--ca-muted);font-size:0.8rem;">({% translate "kein Eintrag im System" %})</em>{% endif %}
+            {% if not row.tenant %}<br><em class="ca-muted ca-xsmall">({% translate "kein Eintrag im System" %})</em>{% endif %}
             {% if can_manage and not row.member %}<span class="ag-row-tag ag-row-tag-out">{% translate "nicht in der AG" %}</span>{% endif %}
           </td>
           {% if row.tenant %}
@@ -83,14 +83,14 @@
             <input class="input is-small" type="text" name="note_{{ row.tenant.pk }}" value="{{ row.result.note|default:'' }}" placeholder="{% translate "Notiz …" %}">
           </td>
           {% else %}
-          <td colspan="2" style="color:var(--ca-muted);font-size:0.85rem;">{% translate "Nicht im System — bitte LDAP-Sync durchführen" %}</td>
+          <td colspan="2" class="ca-muted ca-small">{% translate "Nicht im System — bitte LDAP-Sync durchführen" %}</td>
           {% endif %}
           {% if can_manage %}
           <td class="ca-stack-actions">{% if row.member %}<button type="button" class="remove-btn" data-uid="{{ row.member.username }}" data-name="{{ row.name }}">{% translate "Entfernen" %}</button>{% elif row.tenant.intranet_username %}<button type="button" class="readd-btn" data-pk="{{ row.tenant.pk }}" data-name="{{ row.name }}" data-uid="{{ row.tenant.intranet_username }}">{% translate "Wieder hinzufügen" %}</button>{% endif %}</td>
           {% endif %}
         </tr>
         {% empty %}
-        <tr><td colspan="{% if can_manage %}4{% else %}3{% endif %}" style="color:var(--ca-muted);">{% translate "Keine Mitglieder in LDAP gefunden." %}</td></tr>
+        <tr><td colspan="{% if can_manage %}4{% else %}3{% endif %}" class="ca-muted">{% translate "Keine Mitglieder in LDAP gefunden." %}</td></tr>
         {% endfor %}
         </tbody>
       </table>

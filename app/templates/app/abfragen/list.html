@@ -9,8 +9,8 @@
     <a href="{% url 'abfrage_new' %}" class="ca-button" style="text-decoration:none;">+ {% translate "Neue Abfrage" %}</a>
     {% endif %}
   </div>
-  <div style="overflow-x:auto;">
-    <table class="table is-fullwidth is-striped is-hoverable ca-stack-table" style="font-size:0.9rem;">
+  <div class="ca-scroll-x">
+    <table class="table is-fullwidth is-striped is-hoverable ca-stack-table ca-small">
       <thead>
         <tr>
           <th>{% translate "Datum" %}</th>
@@ -47,9 +47,9 @@
           {% endif %}
         </td>
         {% endif %}
-        <td class="ca-stack-actions" style="white-space:nowrap;">
+        <td class="ca-stack-actions ca-nowrap">
           {% if is_privileged %}
-            <a href="{% url 'abfrage_detail' abfrage.pk %}" style="color:var(--ca-teal);font-weight:600;">{% translate "Details" %}</a>
+            <a href="{% url 'abfrage_detail' abfrage.pk %}" class="has-text-weight-semibold">{% translate "Details" %}</a>
             <button type="button" class="ca-logout" style="color:var(--ca-muted);border-color:#ccc;margin-left:0.75rem;"
               data-delete-pk="{{ abfrage.pk }}"
               data-delete-label="{{ abfrage }}">{% translate "Löschen" %}</button>
@@ -57,7 +57,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" style="color:var(--ca-muted);">{% translate "Keine Abfragen vorhanden." %}</td></tr>
+      <tr><td colspan="6" class="ca-muted">{% translate "Keine Abfragen vorhanden." %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -67,13 +67,13 @@
 {% if is_privileged %}
 <dialog id="list-delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
   <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
-  <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">
+  <p class="ca-small ca-muted mb-4">
     {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
     {% translate "Zur Bestätigung bitte eingeben:" %} <strong id="list-delete-labeltext"></strong>
   </p>
   <form id="list-delete-form" method="post">
     {% csrf_token %}
-    <input type="text" id="list-delete-input" class="input" style="margin-bottom:1rem;" placeholder="" autocomplete="off">
+    <input type="text" id="list-delete-input" class="input mb-4" placeholder="" autocomplete="off">
     <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
       <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
       <button type="submit" id="list-delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>

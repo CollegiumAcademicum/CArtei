@@ -3,23 +3,23 @@
 {% load i18n %}
 {% block content %}
 <div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
-  <p style="color:var(--ca-muted);margin-bottom:.25rem;">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
+  <p class="ca-muted mb-1">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
   <h1 class="ca-h1">{{ area }}</h1>
 
   {% for line, label, existing in categories %}
     <div style="margin:.35rem 0;">
-      <span style="font-weight:500;">{{ label }}</span>
+      <span class="has-text-weight-medium">{{ label }}</span>
       {% for d in existing %}
         <div style="font-size:.9rem;color:var(--ca-muted);margin:.05rem 0 .05rem .8rem;">
-          {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span style="color:var(--ca-danger);">· {% translate "offen" %}</span>
+          {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span class="ca-danger">· {% translate "offen" %}</span>
         </div>
       {% empty %}
-        <span style="color:var(--ca-muted);font-size:.85rem;"> – {% translate "keine erfassten Schäden" %}</span>
+        <span class="ca-muted ca-small"> – {% translate "keine erfassten Schäden" %}</span>
       {% endfor %}
     </div>
   {% endfor %}
 
-  <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
+  <hr class="ca-hr">
   <form method="post" action="{% url 'uebergabe_damage' u.pk %}?step={{ n }}" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     <div class="ca-field-grid">
@@ -34,7 +34,7 @@
     <input type="text" name="note" placeholder="{% translate "Notiz (optional)" %}" maxlength="500" class="ca-input" aria-label="{% translate "Notiz" %}">
     <input type="file" name="photo" accept="image/jpeg,image/png,application/pdf" aria-label="{% translate "Foto" %}">
     </div>
-    <button type="submit" class="ca-button" style="margin-top:.75rem;">{% translate "Schaden erfassen" %}</button>
+    <button type="submit" class="ca-button mt-3">{% translate "Schaden erfassen" %}</button>
   </form>
   <a class="ca-button-outline" style="margin-top:.6rem;display:inline-block;text-decoration:none;"
      href="{% url 'uebergabe_step' u.pk %}?step={{ n|add:1 }}">{% translate "Weiter" %}</a>

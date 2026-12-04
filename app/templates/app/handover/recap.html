@@ -9,12 +9,12 @@
     {% if u.incoming_assignment %}{% if u.outgoing_assignment %} · {% endif %}{% blocktranslate trimmed with name=u.incoming_assignment.tenant.first_name|add:" "|add:u.incoming_assignment.tenant.last_name %}Einzug: {{ name }}{% endblocktranslate %}{% endif %}
   </p>
   {% include "app/_damages.html" with title=_("Schäden am Zimmer") open_damages=room_open fixed_damages=room_fixed kind="room" can_fix=False next=request.path %}
-  <hr style="margin:.75rem 0;border:none;border-top:1px solid #eee;">
+  <hr class="ca-hr">
   {% include "app/_damages.html" with title=_("Schäden an Gemeinschaftsflächen") open_damages=wg_open fixed_damages=wg_fixed kind="wg" can_fix=False next=request.path %}
   {% if u.completed_at %}
-    <p style="color:var(--ca-muted);margin-top:1rem;">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
+    <p class="ca-muted mt-4">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
   {% else %}
-    <form method="post" action="{% url 'uebergabe_complete' u.pk %}" style="margin-top:1rem;">
+    <form method="post" action="{% url 'uebergabe_complete' u.pk %}" class="mt-4">
       {% csrf_token %}
       <button type="submit" class="ca-button">{% translate "Übergabe abschließen" %}</button>
     </form>

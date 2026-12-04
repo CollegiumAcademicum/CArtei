@@ -8,7 +8,7 @@
     <h2 class="ca-h2">
       {% if tenant %}<a href="{% url 'tenant_detail' tenant.pk %}">{% translate "Mein Profil" %}</a>{% else %}{% translate "Mein Profil" %}{% endif %}
     </h2>
-    <p style="font-weight:600;">
+    <p class="has-text-weight-semibold">
       {% if tenant %}
         {% tenant_link tenant %}
       {% else %}
@@ -16,7 +16,7 @@
       {% endif %}
     </p>
     {% if tenant.pronouns %}
-      <p style="font-size:0.85rem;color:var(--ca-muted);">{{ tenant.pronouns }}</p>
+      <p class="ca-small ca-muted">{{ tenant.pronouns }}</p>
     {% endif %}
     {{ ag_tags_html }}
     <script src="{% static 'app/ag_tags.js' %}"></script>
@@ -82,7 +82,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="ca-card" style="color:var(--ca-muted);">
+      <div class="ca-card ca-muted">
         {% translate "Keine aktive Abfrage." %}
       </div>
     {% endif %}
