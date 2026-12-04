@@ -6,7 +6,7 @@
   <div class="ca-page-head">
     <h1 class="ca-h1">{% translate "AG-Engagement-Abfragen" %}</h1>
     {% if is_privileged %}
-    <a href="{% url 'abfrage_new' %}" class="ca-button" style="text-decoration:none;">+ {% translate "Neue Abfrage" %}</a>
+    <a href="{% url 'abfrage_new' %}" class="ca-button">+ {% translate "Neue Abfrage" %}</a>
     {% endif %}
   </div>
   <div class="ca-scroll-x">
@@ -40,7 +40,7 @@
         <td data-label="{% translate "Meine Gruppen" %}">
           {% if abfrage.user_state == "open" %}
             {% for g in user_groups %}
-              <a href="{% url 'ag_edit' abfrage.pk g %}" style="color:var(--ca-teal);font-weight:600;display:block;">{{ g }}</a>
+              <a href="{% url 'ag_edit' abfrage.pk g %}" class="has-text-weight-semibold ca-block">{{ g }}</a>
             {% endfor %}
           {% else %}
             —
@@ -65,7 +65,7 @@
 </div>
 
 {% if is_privileged %}
-<dialog id="list-delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
+<dialog id="list-delete-dialog" class="ca-dialog">
   <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
   <p class="ca-small ca-muted mb-4">
     {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
@@ -74,9 +74,9 @@
   <form id="list-delete-form" method="post">
     {% csrf_token %}
     <input type="text" id="list-delete-input" class="input mb-4" placeholder="" autocomplete="off">
-    <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+    <div class="ca-flex ca-gap-3 ca-justify-end">
       <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-      <button type="submit" id="list-delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
+      <button type="submit" id="list-delete-btn" class="ca-logout ca-button-danger ca-disabled" disabled>{% translate "Endgültig löschen" %}</button>
     </div>
   </form>
 </dialog>
