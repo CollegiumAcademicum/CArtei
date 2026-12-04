@@ -709,10 +709,49 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-audit-change { overflow-wrap: anywhere; }
 .ca-audit-deleted { color: var(--ca-danger); cursor: pointer; }
 @media (max-width: 768px) {
-  /* Eintrag/Von stay one-liners (.ca-stack-inline); the change list gets the full width. */
-  .ca-stack-inline td.ca-audit-change[data-label]:not(:first-child) { display: block; text-align: left; }
-  .ca-stack-inline td.ca-audit-change[data-label]:not(:first-child)::before { float: none; }
+  /* .ca-stack-block: a long value inside .ca-stack-inline cards gets its own full-width block. */
+  .ca-stack-inline td.ca-stack-block[data-label]:not(:first-child) { display: block; text-align: left; }
+  .ca-stack-inline td.ca-stack-block[data-label]:not(:first-child)::before { float: none; }
 }
+
+/* Admin sessions (/admin/sessions/). */
+.ca-session-user { margin-bottom: 1.5rem; border: 1px solid #e2e2e2; border-radius: 8px; padding: 1rem; }
+.ca-session-user-head {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between;
+  align-items: center; margin-bottom: 0.75rem; font-size: 1.05rem;
+}
+.ca-session-table { font-size: 0.9rem; }
+.ca-session-ua { max-width: 24rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-session-current { color: #1c6b3a; }
+@media (max-width: 768px) {
+  .ca-session-ua { max-width: none; white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Permission matrix (/admin/permissions/): field column and section labels stay put
+   while the role columns scroll sideways. */
+.ca-matrix { width: 100%; }
+.ca-matrix th:first-child, .ca-matrix td:first-child:not([colspan]) {
+  position: sticky; left: 0; z-index: 1; min-width: 160px; background: #fff;
+  box-shadow: inset -1px 0 0 #dbdbdb;
+}
+.ca-matrix td:first-child:not([colspan]) { font-size: 0.9rem; }
+.ca-matrix-role { text-align: center !important; white-space: nowrap; }
+.ca-matrix-cell { text-align: center; vertical-align: middle !important; }
+.ca-matrix-name { display: block; font-size: 0.75rem; color: var(--ca-muted); }
+.ca-matrix-section { background: #f5fffe; padding: 0.4rem 0.75rem !important; }
+.ca-matrix-section span {
+  position: sticky; left: 0.75rem; font-weight: 700; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--ca-teal-dark);
+}
+.ca-perm {
+  display: inline-block; border-radius: 3px; padding: 2px 7px;
+  font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+}
+.ca-perm-both { background: #d4edda; color: #155724; }
+.ca-perm-view { background: #e3f2fd; color: #0d47a1; }
+.ca-perm-edit { background: #fff3cd; color: #856404; }
+.ca-perm-none { color: #bbb; }
+.ca-matrix-legend { margin-top: 1rem; font-size: 0.8rem; color: var(--ca-muted); }
 .ca-history-field { color: var(--ca-muted); margin-right: 0.25rem; }
 .ca-diff-changed td:first-child { box-shadow: inset 3px 0 0 var(--ca-teal); }
 .ca-sublet-sub { font-size: 0.78rem; color: #9a5a10; margin-top: 2px; }
