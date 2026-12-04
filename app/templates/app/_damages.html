@@ -11,8 +11,8 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
       <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>
       <span class="ca-damage-text">
         {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
-        <span style="color:var(--ca-danger);">{% translate "· offen" %}</span>
-        <span style="color:var(--ca-muted);">· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
+        <span class="ca-danger">{% translate "· offen" %}</span>
+        <span class="ca-muted">· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
       </span>
       <span class="ca-damage-actions">
       {% include "app/_damage_photo.html" %}

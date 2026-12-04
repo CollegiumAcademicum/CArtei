@@ -19,14 +19,14 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
 
     {% if g.active_doc %}
     <div class="ca-doc-row">
-      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}" style="color:var(--ca-teal);">{{ g.active_doc.file_name }}</a>
+      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}">{{ g.active_doc.file_name }}</a>
       <span>· {{ g.active_doc.signed_at|date:"d.m.Y" }} ({{ g.active_doc.company_signed_by.first_name }} {{ g.active_doc.company_signed_by.last_name }})</span>
       {% if mode == "edit" and can_manage_documents %}
       <form method="post" action="{% url 'assignment_document_revoke' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% translate 'Dokument widerrufen? Dies kann nicht rückgängig gemacht werden.' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" style="padding:.2rem;">
-        <button type="submit" class="ca-button" style="font-size:.8rem;padding:.2rem .6rem;">{% translate "Widerrufen" %}</button>
+        <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
       </form>
       {% endif %}
     </div>
@@ -35,15 +35,15 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
     {% if g.type == "wohnungsgeberbescheinigung" %}
     <div class="ca-doc-row">
       <span>{% translate "Vordruck erzeugen:" %}</span>
-      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='einzug' %}" style="color:var(--ca-teal);">{% translate "Einzug" %}</a>
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='einzug' %}">{% translate "Einzug" %}</a>
       {% if assignment.moved_out %}<span>·</span>
-      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='auszug' %}" style="color:var(--ca-teal);">{% translate "Auszug" %}</a>{% endif %}
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='auszug' %}">{% translate "Auszug" %}</a>{% endif %}
     </div>
     {% endif %}
 
     {% for d in g.docs %}{% if d.revoked_at %}
     <div class="ca-doc-row ca-doc-row--revoked">
-      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" style="color:var(--ca-muted);">{{ d.file_name }}</a>
+      <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" class="ca-muted">{{ d.file_name }}</a>
       <span>· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
     </div>
     {% endif %}{% endfor %}
@@ -53,16 +53,16 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <input type="hidden" name="document_type" value="{{ g.type }}">
-      <label style="font-size:.85rem;">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
-      <label style="font-size:.85rem;">{% translate "Für die GmbH" %}
+      <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
+      <label class="ca-small">{% translate "Für die GmbH" %}
         <select name="company_signed_by" required style="padding:.3rem;">
           <option value="">—</option>
           {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
         </select>
       </label>
-      {% if not gmbh_signers %}<span style="font-size:.8rem;color:var(--ca-danger);">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+      {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
       <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
-      <button type="submit" class="ca-button" style="font-size:.8rem;padding:.2rem .6rem;">{% translate "Hochladen" %}</button>
+      <button type="submit" class="ca-button ca-button-sm">{% translate "Hochladen" %}</button>
     </form>
     {% endif %}
   </div>

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="ca-card">
   <h1 class="ca-h1">Aktive Sitzungen</h1>
-  <p style="color:var(--ca-muted);margin-bottom:1.5rem;">
+  <p class="ca-muted mb-5">
     Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
 
@@ -43,11 +43,11 @@
     </table>
   </div>
   {% empty %}
-  <p style="color:var(--ca-muted);">Keine aktiven Sitzungen.</p>
+  <p class="ca-muted">Keine aktiven Sitzungen.</p>
   {% endfor %}
 
   <h2 id="session-history" class="ca-h2">Verlauf ({{ history_days }} Tage)</h2>
-  <p style="color:var(--ca-muted);margin-bottom:1rem;">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
+  <p class="ca-muted mb-4">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
   {% if history %}
   <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
     <thead>
@@ -67,7 +67,7 @@
     </tbody>
   </table>
   {% else %}
-  <p style="color:var(--ca-muted);">Keine beendeten Sitzungen.</p>
+  <p class="ca-muted">Keine beendeten Sitzungen.</p>
   {% endif %}
 </div>
 {% endblock %}

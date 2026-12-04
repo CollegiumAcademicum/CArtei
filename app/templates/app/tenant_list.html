@@ -19,8 +19,8 @@
       <form method="get" id="scope-form">
         <div class="ca-facet">
           <h5>{% translate "Bewohner*innen" %}</h5>
-          <div class="select is-small" style="width:100%;">
-            <select name="residents" data-autosubmit style="width:100%;">
+          <div class="select is-small ca-w-full">
+            <select name="residents" data-autosubmit class="ca-w-full">
               <option value="active" {% if residents == "active" %}selected{% endif %}>{% translate "Aktuelle" %}</option>
               <option value="former" {% if residents == "former" %}selected{% endif %}>{% translate "Ehemalige" %}</option>
               <option value="all" {% if residents == "all" %}selected{% endif %}>{% translate "Alle" %}</option>
@@ -31,8 +31,8 @@
         {% if show_room %}
         <div class="ca-facet">
           <h5>{% translate "Untermiete" %}</h5>
-          <div class="select is-small" style="width:100%;">
-            <select name="sublet" data-autosubmit style="width:100%;">
+          <div class="select is-small ca-w-full">
+            <select name="sublet" data-autosubmit class="ca-w-full">
               <option value="" {% if not sublet %}selected{% endif %}>{% translate "Alle" %}</option>
               <option value="only" {% if sublet == "only" %}selected{% endif %}>{% translate "nur Untermiete" %}</option>
               <option value="exclude" {% if sublet == "exclude" %}selected{% endif %}>{% translate "ohne Untermiete" %}</option>
@@ -49,8 +49,8 @@
             <input type="date" name="diff_from" value="{{ diff_from|date:'Y-m-d' }}" class="input is-small"></label>
           <label class="ca-facet-line">{% translate "bis (leer: heute)" %}
             <input type="date" name="diff_to" value="{% if diff_active %}{{ diff_to|date:'Y-m-d' }}{% endif %}" class="input is-small"></label>
-          <button type="submit" class="ca-button ca-button-sm" style="margin-top:.5rem;">{% translate "Vergleichen" %}</button>
-          {% if diff_active %}<a href="?residents={{ residents }}" class="ca-facet-line" style="color:var(--ca-teal);">{% translate "Vergleich beenden" %}</a>{% endif %}
+          <button type="submit" class="ca-button ca-button-sm mt-2">{% translate "Vergleichen" %}</button>
+          {% if diff_active %}<a href="?residents={{ residents }}" class="ca-facet-line">{% translate "Vergleich beenden" %}</a>{% endif %}
         </div>
         {% endif %}
 
@@ -71,9 +71,9 @@
           <label class="ca-facet-line"><input type="checkbox" name="surveys" value="{{ a.pk }}"
             {% if a.pk in selected_ids %}checked{% endif %}> {{ a }}</label>
           {% empty %}
-          <span style="color:var(--ca-muted);">{% translate "Keine Abfragen vorhanden." %}</span>
+          <span class="ca-muted">{% translate "Keine Abfragen vorhanden." %}</span>
           {% endfor %}
-          <button type="submit" class="ca-button ca-button-sm" style="margin-top:.5rem;">{% translate "Anwenden" %}</button>
+          <button type="submit" class="ca-button ca-button-sm mt-2">{% translate "Anwenden" %}</button>
         </div>
         {% endif %}
       </form>
@@ -106,15 +106,15 @@
       {% endblocktranslate %}</p>
       {% endif %}
       {% if summary and not grouped %}
-      <div class="engagement-summary" style="margin-bottom:1rem;">
+      <div class="engagement-summary mb-4">
         {% for g in summary %}
         <div style="padding:0.4rem 0;border-bottom:1px solid #ece7dc;">
-          <span style="font-weight:700;">{% if g.cluster %}Cluster {{ g.cluster }}{% else %}{% translate "kein Cluster" %}{% endif %}</span>
-          <span style="color:var(--ca-muted);">— {% blocktranslate count n=g.count %}{{ n }} Bewohner*in{% plural %}{{ n }} Bewohner*innen{% endblocktranslate %}</span>
+          <span class="has-text-weight-bold">{% if g.cluster %}Cluster {{ g.cluster }}{% else %}{% translate "kein Cluster" %}{% endif %}</span>
+          <span class="ca-muted">— {% blocktranslate count n=g.count %}{{ n }} Bewohner*in{% plural %}{{ n }} Bewohner*innen{% endblocktranslate %}</span>
           {% for s in g.surveys %}
           <div style="font-size:0.85rem;margin-top:0.15rem;">
-            <span style="color:var(--ca-muted);">{{ s.abfrage }}:</span>
-            {% for b in s.badges %}<span class="badge badge-{{ b.status }}" style="margin-left:0.2rem;">{{ b.label }}: {{ b.count }}</span>{% empty %}<span style="color:var(--ca-muted);">—</span>{% endfor %}
+            <span class="ca-muted">{{ s.abfrage }}:</span>
+            {% for b in s.badges %}<span class="badge badge-{{ b.status }}" style="margin-left:0.2rem;">{{ b.label }}: {{ b.count }}</span>{% empty %}<span class="ca-muted">—</span>{% endfor %}
           </div>
           {% endfor %}
         </div>
@@ -122,8 +122,8 @@
       </div>
       {% endif %}
 
-      <div style="overflow-x:auto;">
-        <table id="tenant-table" class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline" style="font-size:0.9rem;">
+      <div class="ca-scroll-x">
+        <table id="tenant-table" class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline ca-small">
           <thead>
             <tr>
               <th data-col="name" {% if not grouped %}data-sort-type="text" class="ca-sortable"{% endif %}>Name <span class="sort-ind"></span></th>

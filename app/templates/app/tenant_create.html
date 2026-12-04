@@ -4,7 +4,7 @@
 {% block content %}
 <div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
   <h1 class="ca-h1">{% translate "Neue*r Bewohner*in" %}</h1>
-  <p style="color:var(--ca-muted);font-size:.9rem;margin-bottom:1rem;">
+  <p class="ca-muted ca-small mb-4">
     {% translate "Manuell angelegt, ohne Intranet-Account. Der Account kann später verknüpft werden." %}
   </p>
 
@@ -16,7 +16,7 @@
           <span class="ca-field-label">{{ field.label }}{% if field.name == "create_ldap_account" %}
             <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate "Was passiert beim Anlegen?" %}">i<span class="ca-hint-bubble">{% translate "Legt beim Speichern den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Bewohner:in." %}</span></span>{% endif %}</span>
           {{ field }}
-          {% if field.errors %}<div style="color:var(--ca-danger);font-size:.85rem;">{{ field.errors }}</div>{% endif %}
+          {% if field.errors %}<div class="ca-danger ca-small">{{ field.errors }}</div>{% endif %}
         </div>
       {% endfor %}
     </div>

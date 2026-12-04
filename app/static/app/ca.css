@@ -66,6 +66,16 @@ a:hover { color: var(--ca-text); }
 .ca-page-head .ca-h1, .ca-td-header .ca-h1 { margin: 0; }
 .ca-back { display: inline-block; margin-bottom: 0.5rem; font-weight: 600; }
 
+/* ── Text/utility classes (replace inline style=; !important like the inline
+   styles and Bulma helpers they replace). Spacing/weight/alignment: Bulma helpers. ── */
+.ca-muted { color: var(--ca-muted) !important; }
+.ca-danger { color: var(--ca-danger) !important; }
+.ca-teal { color: var(--ca-teal) !important; }
+.ca-small { font-size: 0.875rem !important; }
+.ca-xsmall { font-size: 0.8rem !important; }
+.ca-w-full { width: 100% !important; }
+.ca-hr { margin: 0.75rem 0; border: none; border-top: 1px solid #eee; }
+
 /* ── Card ── */
 .ca-card {
   background: white;

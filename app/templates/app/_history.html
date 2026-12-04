@@ -16,7 +16,7 @@
     {% endfor %}
   </ol>
   {% if history_total > history|length %}
-  <a href="?verlauf=alle#section-history" style="color:var(--ca-teal);font-size:.9rem;">{% blocktranslate with n=history_total %}Alle {{ n }} Einträge anzeigen{% endblocktranslate %}</a>
+  <a href="?verlauf=alle#section-history" class="ca-small">{% blocktranslate with n=history_total %}Alle {{ n }} Einträge anzeigen{% endblocktranslate %}</a>
   {% endif %}
 </details>
 {% endif %}
