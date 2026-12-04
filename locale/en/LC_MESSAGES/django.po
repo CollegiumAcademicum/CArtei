@@ -2632,3 +2632,7 @@ msgstr "Account created: %(uid)s — welcome email sent to %(email)s"
 #, python-format
 msgid "%(n)s belegt"
 msgstr "%(n)s occupied"
+
+#: app/templates/app/admin/_term_row.html:4
+msgid "Neu"
+msgstr "New"
