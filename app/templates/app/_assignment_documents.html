@@ -25,7 +25,7 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
       <form method="post" action="{% url 'assignment_document_revoke' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% translate 'Dokument widerrufen? Dies kann nicht rückgängig gemacht werden.' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" style="padding:.2rem;">
+        <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
         <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
       </form>
       {% endif %}
@@ -53,15 +53,15 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <input type="hidden" name="document_type" value="{{ g.type }}">
-      <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
+      <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
       <label class="ca-small">{% translate "Für die GmbH" %}
-        <select name="company_signed_by" required style="padding:.3rem;">
+        <select name="company_signed_by" required class="p-1">
           <option value="">—</option>
           {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
         </select>
       </label>
       {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
-      <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
+      <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="ca-grow ca-minw">
       <button type="submit" class="ca-button ca-button-sm">{% translate "Hochladen" %}</button>
     </form>
     {% endif %}

@@ -1,8 +1,8 @@
 {% load i18n %}
 {# Change timeline (#115). Expects `history` (app.history.Event list, newest first), `history_total`, `history_all`. #}
 {% if history %}
-<details id="section-history" class="ca-collapse" style="margin-top:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;"{% if history_all %} open{% endif %}>
-  <summary style="font-weight:600;cursor:pointer;">{% translate "Verlauf" %} <span class="ca-tl-muted" style="font-weight:400;">({{ history_total }})</span></summary>
+<details id="section-history" class="ca-collapse ca-panel mt-4"{% if history_all %} open{% endif %}>
+  <summary class="has-text-weight-semibold is-clickable">{% translate "Verlauf" %} <span class="ca-tl-muted has-text-weight-normal">({{ history_total }})</span></summary>
   <ol class="ca-history">
     {% for e in history %}
     <li>

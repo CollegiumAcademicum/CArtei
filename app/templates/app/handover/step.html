@@ -2,7 +2,7 @@
 {% extends "app/base.html" %}
 {% load i18n %}
 {% block content %}
-<div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
+<div class="ca-card ca-maxw-640 mb-5">
   <p class="ca-muted mb-1">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
   <h1 class="ca-h1">{{ area }}</h1>
 

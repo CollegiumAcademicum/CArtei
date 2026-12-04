@@ -84,6 +84,46 @@ a:hover { color: var(--ca-text); }
 .ca-xsmall { font-size: 0.8rem !important; }
 .ca-w-full { width: 100% !important; }
 .ca-hr { margin: 0.75rem 0; border: none; border-top: 1px solid #eee; }
+.ca-success { color: #1c6b3a !important; }
+.ca-warn { color: #b26a00 !important; }
+.ca-inherit-color { color: inherit !important; }
+
+/* Layout helpers: deliberately not !important, so JS can still set style.display. */
+.ca-flex { display: flex; }
+.ca-inline-flex { display: inline-flex; }
+.ca-block { display: block; }
+.ca-inline { display: inline; }
+.ca-items-center { align-items: center; }
+.ca-items-baseline { align-items: baseline; }
+.ca-justify-end { justify-content: flex-end; }
+.ca-justify-between { justify-content: space-between; }
+.ca-wrap { flex-wrap: wrap; }
+.ca-grow { flex: 1; }
+.ca-shrink-0 { flex-shrink: 0; }
+.ca-gap-1 { gap: 0.25rem; }
+.ca-gap-2 { gap: 0.4rem; }
+.ca-gap-3 { gap: 0.75rem; }
+.ca-minw { min-width: 9rem; }
+.ca-no-marker { list-style: none; }
+.ca-no-marker::-webkit-details-marker { display: none; }
+/* !important: they narrow .ca-card, which sets max-width later in this file. */
+.ca-maxw-560 { max-width: 560px !important; }
+.ca-maxw-640 { max-width: 640px !important; }
+.ca-maxw-720 { max-width: 720px !important; }
+.ca-maxw-1100 { max-width: 1100px !important; }
+
+/* Small shared components (formerly inline). The button modifiers use !important
+   because .ca-button / .ca-button-outline are defined later with the same specificity. */
+.ca-panel { border: 1px solid #ddd; border-radius: 8px; padding: 0.5rem 1rem; }
+.ca-subsection { margin-top: 0.5rem; border-top: 1px dashed #e0e0e0; padding-top: 0.4rem; }
+.ca-subhead { font-weight: 500; margin: 0.25rem 0 0.4rem; }
+.ca-mini-table { width: 100%; border-collapse: collapse; margin: 0.25rem 0 0.75rem; font-size: 0.9rem; }
+.ca-mini-th { text-align: left; padding: 0.25rem 0.5rem; }
+.ca-note-input { flex: 1; font-size: 0.9rem; border: 1px solid #ddd; border-radius: 4px; padding: 0.3rem 0.5rem; }
+.ca-send-btn { padding: 0.45rem 0.65rem !important; font-size: 1.1rem !important; line-height: 1; flex-shrink: 0; }
+.ca-plus-icon { padding: 0.1rem 0.55rem !important; font-size: 1.1rem !important; border-radius: 4px; line-height: 1.4; }
+.ca-button-xs { font-size: 0.8rem !important; padding: 0.1rem 0.4rem !important; }
+.ca-button-xs.ca-button-danger { padding: 0.05rem 0.35rem !important; }
 
 /* ── Card ── */
 .ca-card {
@@ -635,6 +675,25 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   letter-spacing: 0.06em; color: var(--ca-muted); margin: 0.9rem 0 0.4rem;
 }
 .ca-ag-status-group:first-of-type { margin-top: 0; }
+.ca-ag-status-list { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.ca-ag-status-item {
+  display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;
+  padding: 0.25rem 0.5rem; border: 1px solid #e0e0e0; border-radius: 6px; background: #fafafa;
+}
+/* Small phones: the chip itself takes the status colour; the badge text stays for
+   screen readers (visually hidden) and as the chip's tooltip. */
+@media (max-width: 480px) {
+  .ca-ag-status-list { gap: 0.3rem; }
+  .ca-ag-status-group { margin: 0.6rem 0 0.3rem; }
+  .ca-ag-status-item { padding: 0.15rem 0.5rem; border: none; font-weight: 600; }
+  .ca-ag-status-item .badge {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .ca-ag-health-GESUND       { background: #2e7d32; color: #fff; }
+  .ca-ag-health-KERNAUFGABEN { background: #c9a400; color: #3a2f00; }
+  .ca-ag-health-KRITISCH     { background: #c62828; color: #fff; }
+  .ca-ag-health-TOT          { background: #111;    color: #fff; }
+}
 
 /* ── Tenant detail header ── */
 .ca-td-header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }

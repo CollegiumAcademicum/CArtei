@@ -2,7 +2,7 @@
 {% extends "app/base.html" %}
 {% load i18n %}
 {% block content %}
-<div class="ca-card" style="max-width:720px;margin:1.5rem auto;">
+<div class="ca-card ca-maxw-720 mb-5">
   <h1 class="ca-h1">{% blocktranslate trimmed with room=u.room.wg.name|add:" "|add:u.room.name %}Übergabe – {{ room }}{% endblocktranslate %}</h1>
   <p style="color:var(--ca-muted);margin:-.25rem 0 1rem;">
     {% if u.outgoing_assignment %}{% blocktranslate trimmed with name=u.outgoing_assignment.tenant.first_name|add:" "|add:u.outgoing_assignment.tenant.last_name %}Auszug: {{ name }}{% endblocktranslate %}{% endif %}

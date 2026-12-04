@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% translate "Neue*r Bewohner*in" %} — CArtei{% endblock %}
 {% block content %}
-<div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
+<div class="ca-card ca-maxw-640 mb-5">
   <h1 class="ca-h1">{% translate "Neue*r Bewohner*in" %}</h1>
   <p class="ca-muted ca-small mb-4">
     {% translate "Manuell angelegt, ohne Intranet-Account. Der Account kann später verknüpft werden." %}
@@ -23,7 +23,7 @@
 
     <div style="margin-top:1.25rem;display:flex;gap:.75rem;">
       <button type="submit" class="ca-button">{% translate "Anlegen" %}</button>
-      <a href="{% url 'tenant_list' %}" class="ca-button-outline" style="text-decoration:none;">{% translate "Abbrechen" %}</a>
+      <a href="{% url 'tenant_list' %}" class="ca-button-outline">{% translate "Abbrechen" %}</a>
     </div>
   </form>
 </div>

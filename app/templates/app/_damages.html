@@ -30,7 +30,7 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
 
   {% if fixed_damages %}
   <details class="ca-collapse" style="margin-top:.4rem;">
-    <summary style="cursor:pointer;font-size:.85rem;color:var(--ca-muted);">{% translate "Behobene Schäden" %} ({{ fixed_damages|length }})</summary>
+    <summary class="is-clickable ca-small ca-muted">{% translate "Behobene Schäden" %} ({{ fixed_damages|length }})</summary>
     <div style="margin-top:.3rem;">
     {% for d in fixed_damages %}
       <div class="ca-damage ca-damage--fixed">
