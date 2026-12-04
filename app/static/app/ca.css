@@ -702,6 +702,21 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-history-what { font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
 .ca-history-note { font-size: 0.85rem; color: var(--ca-muted); }
 .ca-history-change { font-size: 0.88rem; overflow-wrap: anywhere; }
+/* Geschäftsführung editor (admin/_term_table.html): a card per entry on phones. */
+.ca-term-table { font-size: 0.9rem; }
+.ca-term-table td { vertical-align: middle; }
+.ca-term-new { background: #fafafa; }
+.ca-term-actions { white-space: nowrap; text-align: right; }
+.ca-term-actions form { display: inline; }
+.ca-term-errors td { color: var(--ca-danger); font-size: 0.85rem; border-top: none; }
+@media (max-width: 768px) {
+  .ca-term-table select, .ca-term-table input { width: 100%; }
+  .ca-term-table .ca-term-new { border-style: dashed; }
+  .ca-term-table .ca-term-errors { border: none; margin-top: -0.5rem; background: none; }
+  .ca-term-actions { text-align: left; }
+  .ca-term-table td[colspan] { font-weight: 400; }
+}
+
 /* Admin change log (/admin/history/): a card per entry on phones via .ca-stack-table. */
 .ca-audit-table { font-size: 0.9rem; }
 .ca-audit-table td { vertical-align: top; }
