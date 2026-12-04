@@ -2,86 +2,70 @@
 {% block title %}Aktive Sitzungen — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">Aktive Sitzungen</h1>
+  <h1 class="ca-h1">Aktive Sitzungen</h1>
   <p style="color:var(--ca-muted);margin-bottom:1.5rem;">
     Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
 
   {% for u in users %}
-  <div style="margin-bottom:1.5rem;border:1px solid #e2e2e2;border-radius:8px;padding:1rem;">
-    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-      <strong style="font-size:1.05rem;">{{ u.username }}</strong>
+  <div class="ca-session-user">
+    <div class="ca-session-user-head">
+      <strong>{{ u.username }}</strong>
       <form method="post" action="{% url 'invalidate_user_sessions' u.username %}"
             data-confirm="Alle Sitzungen von {{ u.username }} beenden?">
         {% csrf_token %}
         <button type="submit" class="ca-button-outline">Überall abmelden</button>
       </form>
     </div>
-    <div class="ca-scroll-x">
-    <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
       <thead>
-        <tr style="text-align:left;color:var(--ca-muted);">
-          <th style="padding:0.3rem 0.5rem;">Angemeldet</th>
-          <th style="padding:0.3rem 0.5rem;">IP</th>
-          <th style="padding:0.3rem 0.5rem;">Gerät</th>
-          <th></th>
-        </tr>
+        <tr><th>Angemeldet</th><th>IP</th><th>Gerät</th><th></th></tr>
       </thead>
       <tbody>
         {% for s in u.sessions %}
-        <tr style="border-top:1px solid #eee;">
-          <td style="padding:0.4rem 0.5rem;">{{ s.created_at|date:"d.m.Y H:i" }}</td>
-          <td style="padding:0.4rem 0.5rem;">{{ s.ip_address|default:"—" }}</td>
-          <td style="padding:0.4rem 0.5rem;max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+        <tr>
+          <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+          <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
+          <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">
             {{ s.user_agent|default:"—" }}
-            {% if s.is_current %}<span style="color:#2a7;">(diese Sitzung)</span>{% endif %}
+            {% if s.is_current %}<span class="ca-session-current">(diese Sitzung)</span>{% endif %}
           </td>
-          <td style="padding:0.4rem 0.5rem;text-align:right;">
+          <td class="ca-stack-actions">
             <form method="post" action="{% url 'revoke_session' s.session_key %}"
                   data-confirm="Diese Sitzung beenden?">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline">Beenden</button>
+              <button type="submit" class="ca-button-outline ca-button-sm">Beenden</button>
             </form>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    </div>
   </div>
   {% empty %}
   <p style="color:var(--ca-muted);">Keine aktiven Sitzungen.</p>
   {% endfor %}
 
-  <h2 id="session-history" style="font-size:1.15rem;font-weight:700;margin:2rem 0 0.5rem;">Verlauf ({{ history_days }} Tage)</h2>
+  <h2 id="session-history" class="ca-h2">Verlauf ({{ history_days }} Tage)</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
   {% if history %}
-  <div class="ca-scroll-x">
-  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+  <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
     <thead>
-      <tr style="text-align:left;color:var(--ca-muted);">
-        <th style="padding:0.3rem 0.5rem;">Nutzer*in</th>
-        <th style="padding:0.3rem 0.5rem;">Angemeldet</th>
-        <th style="padding:0.3rem 0.5rem;">Beendet</th>
-        <th style="padding:0.3rem 0.5rem;">Wie</th>
-        <th style="padding:0.3rem 0.5rem;">IP</th>
-        <th style="padding:0.3rem 0.5rem;">Gerät</th>
-      </tr>
+      <tr><th>Nutzer*in</th><th>Angemeldet</th><th>Beendet</th><th>Wie</th><th>IP</th><th>Gerät</th></tr>
     </thead>
     <tbody>
       {% for s in history %}
-      <tr style="border-top:1px solid #eee;">
-        <td style="padding:0.4rem 0.5rem;">{{ s.username }}</td>
-        <td style="padding:0.4rem 0.5rem;">{{ s.created_at|date:"d.m.Y H:i" }}</td>
-        <td style="padding:0.4rem 0.5rem;">{{ s.ended_at|date:"d.m.Y H:i" }}</td>
-        <td style="padding:0.4rem 0.5rem;">{{ s.get_end_reason_display }}</td>
-        <td style="padding:0.4rem 0.5rem;">{{ s.ip_address|default:"—" }}</td>
-        <td style="padding:0.4rem 0.5rem;max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.user_agent|default:"—" }}</td>
+      <tr>
+        <td>{{ s.username }}</td>
+        <td data-label="Angemeldet">{{ s.created_at|date:"d.m.Y H:i" }}</td>
+        <td data-label="Beendet">{{ s.ended_at|date:"d.m.Y H:i" }}</td>
+        <td data-label="Wie">{{ s.get_end_reason_display }}</td>
+        <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
+        <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">{{ s.user_agent|default:"—" }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
-  </div>
   {% else %}
   <p style="color:var(--ca-muted);">Keine beendeten Sitzungen.</p>
   {% endif %}

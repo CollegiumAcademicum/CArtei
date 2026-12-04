@@ -3,8 +3,8 @@
 {% block title %}{% translate "Dokumente" %} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <h1 style="font-size:1.4rem;font-weight:700;">{% translate "Dokumente" %}</h1>
+  <div class="ca-page-head">
+    <h1 class="ca-h1">{% translate "Dokumente" %}</h1>
     <span style="color:var(--ca-muted);font-size:0.9rem;"><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Dokument{% plural %}{{ n }} Dokumente{% endblocktranslate %}</span>
   </div>
 

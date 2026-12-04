@@ -2642,3 +2642,11 @@ msgstr ""
 "The member list can't be loaded right now (LDAP). Saved entries are shown "
 "and can be edited; adding or removing members works again once the "
 "connection is back."
+
+#: app/templates/app/admin/_term_row.html:4
+msgid "Neu"
+msgstr "New"
+
+#: app/templates/app/_damages.html:61
+msgid "Schaden"
+msgstr "Damage"

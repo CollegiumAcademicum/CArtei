@@ -3,8 +3,8 @@
 {% block title %}{% translate "Abfragen" %} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
-    <h1 style="font-size:1.4rem;font-weight:700;">{% translate "AG-Engagement-Abfragen" %}</h1>
+  <div class="ca-page-head">
+    <h1 class="ca-h1">{% translate "AG-Engagement-Abfragen" %}</h1>
     {% if is_privileged %}
     <a href="{% url 'abfrage_new' %}" class="ca-button" style="text-decoration:none;">+ {% translate "Neue Abfrage" %}</a>
     {% endif %}
@@ -66,7 +66,7 @@
 
 {% if is_privileged %}
 <dialog id="list-delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Abfrage löschen" %}</h2>
+  <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
   <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
     {% translate "Zur Bestätigung bitte eingeben:" %} <strong id="list-delete-labeltext"></strong>

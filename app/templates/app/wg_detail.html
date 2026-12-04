@@ -3,7 +3,7 @@
 {% block title %}{{ wg.name }} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card" style="max-width:1100px;margin:1.5rem auto;">
-  <h1 style="font-size:1.4rem;font-weight:700;">{{ wg.name }}</h1>
+  <h1 class="ca-h1">{{ wg.name }}</h1>
   <p style="color:var(--ca-muted);margin:.2rem 0 1rem;">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
 
   <form method="get" class="ca-inline-form" style="margin:0 0 1rem;">
@@ -62,13 +62,14 @@
     {# Ausstattung #}
     <p style="font-weight:500;margin:.75rem 0 .4rem;">{% translate "Ausstattung" %}</p>
     {% if r.fform %}
-    <form method="post" style="margin:.2rem 0 .4rem;">
+    <form method="post" class="ca-inline-form ca-furniture-form">
       {% csrf_token %}
       <input type="hidden" name="furniture_room_id" value="{{ r.room.pk }}">
       {% for f in r.fform %}
-      <label style="margin-right:1rem;">{{ f }} {{ f.label }}</label>
+      {% if f.widget_type == "checkbox" %}<label class="ca-check">{{ f }} {{ f.label }}</label>
+      {% else %}<label class="ca-furniture-size">{{ f.label }} {{ f }}</label>{% endif %}
       {% endfor %}
-      <button type="submit" class="ca-button" style="padding:.2rem .75rem;font-size:.82rem;">{% translate "Ausstattung speichern" %}</button>
+      <button type="submit" class="ca-button ca-button-sm">{% translate "Ausstattung speichern" %}</button>
     </form>
     {% else %}
     <p style="color:var(--ca-muted);margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span style="color:var(--ca-muted);">{% translate "keine" %}</span>{% endif %}</p>
