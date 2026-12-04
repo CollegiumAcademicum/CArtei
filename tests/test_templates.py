@@ -113,3 +113,12 @@ def test_confirmations_use_the_shared_dialog():
         if re.search(r"(?<![\w.])confirm\(", p.read_text())
     ]
     assert offenders == []
+
+
+def test_one_unsaved_changes_indicator():
+    # #208: every .is-dirty uses the same teal bar; the old yellow variants are gone, and
+    # each page with Speichern/Zurücksetzen-on-change says "Ungespeicherte Änderungen".
+    css = Path("app/static/app/ca.css").read_text()
+    assert "#f5c518" not in css and ".is-dirty .ca-dirty-note" in css
+    for name in ["tenant_detail.html", "abfragen/ag_edit.html", "_room_assignment_edit.html"]:
+        assert 'class="ca-dirty-note"' in Path("app/templates/app", name).read_text(), name
