@@ -113,3 +113,12 @@ def test_confirmations_use_the_shared_dialog():
         if re.search(r"(?<![\w.])confirm\(", p.read_text())
     ]
     assert offenders == []
+
+
+def test_filters_apply_without_a_button():
+    # #209: filter forms submit on change (data-autosubmit, ui.js); no Anzeigen/Filtern/Anwenden buttons.
+    for name in ["wg_list.html", "wg_detail.html", "tenant_list.html", "admin/audit_log.html"]:
+        s = Path("app/templates/app", name).read_text()
+        for form in re.findall(r'<form method="get".*?</form>', s, flags=re.S):
+            assert 'type="submit"' not in form, name
+            assert "data-autosubmit" in form, name
