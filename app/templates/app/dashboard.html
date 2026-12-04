@@ -5,8 +5,8 @@
 <div class="ca-dash">
 
   <div class="ca-card ca-dash-profile">
-    <h2 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">
-      {% if tenant %}<a href="{% url 'tenant_detail' tenant.pk %}" style="color:var(--ca-teal);">{% translate "Mein Profil" %}</a>{% else %}{% translate "Mein Profil" %}{% endif %}
+    <h2 class="ca-h2">
+      {% if tenant %}<a href="{% url 'tenant_detail' tenant.pk %}">{% translate "Mein Profil" %}</a>{% else %}{% translate "Mein Profil" %}{% endif %}
     </h2>
     <p style="font-weight:600;">
       {% if tenant %}
@@ -51,7 +51,7 @@
     </div>
     {% if ag_status_groups %}
       <div class="ca-card">
-        <h2 style="font-size:1rem;font-weight:700;margin-bottom:0.6rem;">{% translate "AG-Status" %}</h2>
+        <h2 class="ca-h2">{% translate "AG-Status" %}</h2>
         {% for group in ag_status_groups %}
         <h3 class="ca-ag-status-group">{{ group.label }}</h3>
         <div style="display:flex;flex-wrap:wrap;gap:0.35rem 0.9rem;">
@@ -67,7 +67,7 @@
     {% endif %}
     {% if active_abfragen %}
       <div class="ca-card">
-        <h2 style="font-size:1rem;font-weight:700;margin-bottom:0.5rem;"><a href="{% url 'abfragen_list' %}">{% translate "Engagement-Abfragen" %}</a></h2>
+        <h2 class="ca-h2"><a href="{% url 'abfragen_list' %}">{% translate "Engagement-Abfragen" %}</a></h2>
         {% for abfrage in active_abfragen %}
           <div style="{% if not forloop.first %}margin-top:1rem;padding-top:1rem;border-top:1px solid #eee;{% endif %}">
             <p>{{ abfrage.label|default:abfrage.date }} — {% blocktranslate trimmed with ends=abfrage.ends_at %}endet am {{ ends }}{% endblocktranslate %}</p>

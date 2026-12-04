@@ -3,8 +3,8 @@
 {% block title %}{% translate "WGs & Zimmer" %} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <h1 style="font-size:1.4rem;font-weight:700;">{% translate "WGs & Zimmer" %}</h1>
+  <div class="ca-page-head">
+    <h1 class="ca-h1">{% translate "WGs & Zimmer" %}</h1>
     <span style="color:var(--ca-muted);font-size:0.9rem;">{% blocktranslate count n=total_rooms %}{{ n }} Zimmer{% plural %}{{ n }} Zimmer{% endblocktranslate %}</span>
   </div>
 
@@ -42,7 +42,7 @@
       {% endblocktranslate %}</p>
       {% endif %}
       {% for b in buildings %}
-      <h2 style="font-size:1.1rem;font-weight:700;margin:1.25rem 0 .5rem;">{{ b.building.name }}</h2>
+      <h2 class="ca-h2">{{ b.building.name }}</h2>
       {% for w in b.wgs %}
       <details class="ca-wg" open data-collapse-mobile>
         <summary class="ca-wg-head">

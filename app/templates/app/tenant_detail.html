@@ -7,7 +7,7 @@
 {% block content %}
 <div class="ca-card" style="max-width:1100px;margin:1.5rem auto;">
   <div class="ca-td-header">
-    <h1 style="font-size:1.4rem;font-weight:700;margin:0;">{{ display_name }}</h1>
+    <h1 class="ca-h1">{{ display_name }}</h1>
     <div style="margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;">
       {% if tenant.intranet_username %}
         <span style="font-size:.85rem;color:var(--ca-muted);">{% translate "Intranet:" %} <strong style="color:var(--ca-muted);">{{ tenant.intranet_username }}</strong></span>
@@ -482,7 +482,7 @@
 
     {% if clearance.can_grant %}
     <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.open_state %} data-resume-open="{{ clearance_resume.open_state }}"{% endif %}{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:460px;width:100%;">
-      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;">{% translate "Vertraulichkeitsfreigabe gewähren" %}</h2>
+      <h2 class="ca-h2">{% translate "Vertraulichkeitsfreigabe gewähren" %}</h2>
       <p style="font-size:0.9rem;color:var(--ca-muted);margin-bottom:.5rem;">
         {% blocktranslate trimmed with name=clearance.full_name group=clearance.group %}
         Ich habe die Vertraulichkeitserklärung und ihre Metadaten (Name, Datum, Unterschrift) geprüft.

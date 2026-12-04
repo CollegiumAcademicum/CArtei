@@ -4,7 +4,7 @@
 {% block content %}
 <div class="ca-card" style="max-width:640px;margin:1.5rem auto;">
   <p style="color:var(--ca-muted);margin-bottom:.25rem;">{% blocktranslate trimmed with step=n|add:1 %}Übergabe · Schritt {{ step }} von {{ total }}{% endblocktranslate %}</p>
-  <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;">{{ area }}</h1>
+  <h1 class="ca-h1">{{ area }}</h1>
 
   {% for line, label, existing in categories %}
     <div style="margin:.35rem 0;">

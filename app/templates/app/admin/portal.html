@@ -3,7 +3,7 @@
 {% block title %}Admin — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;">{% translate "Admin-Portal" %}</h1>
+  <h1 class="ca-h1">{% translate "Admin-Portal" %}</h1>
 
   <div class="ca-stat-grid" style="margin-bottom:2rem;">
     <div class="ca-stat-card">
@@ -32,22 +32,22 @@
     </div>
   </div>
 
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Berechtigungen" %}</h2>
+  <h2 class="ca-h2">{% translate "Berechtigungen" %}</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Übersicht, welche Rollen welche Felder sehen und bearbeiten dürfen." %}</p>
   <a href="{% url 'permission_matrix' %}" class="ca-button-outline">{% translate "Berechtigungsmatrix ansehen" %}</a>
 
   <hr class="ca-divider">
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Änderungsprotokoll" %}</h2>
+  <h2 class="ca-h2">{% translate "Änderungsprotokoll" %}</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Wer hat wann was geändert oder gelöscht." %}</p>
   <a href="{% url 'audit_log' %}" class="ca-button-outline">{% translate "Protokoll ansehen" %}</a>
 
   <hr class="ca-divider">
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Geschäftsführung" %}</h2>
+  <h2 class="ca-h2">{% translate "Geschäftsführung" %}</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">{% translate "Wer wann zur Geschäftsführung der GmbH gehört(e) und wer für die GmbH unterschreiben darf — Quelle für die Namen auf offiziellen Dokumenten und die Unterschriftsprüfung." %}</p>
   <a href="{% url 'geschaeftsfuehrung' %}" class="ca-button-outline">{% translate "Geschäftsführung bearbeiten" %}</a>
 
   <hr class="ca-divider">
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">LDAP-Sync</h2>
+  <h2 class="ca-h2">LDAP-Sync</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% blocktranslate trimmed %}
     Importiert neue Mitglieder aus der LDAP-Gruppe <code>confidentiality_clearance</code> als Mieter*innen.
@@ -60,7 +60,7 @@
   </form>
 
   <hr class="ca-divider">
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Sitzungen" %}</h2>
+  <h2 class="ca-h2">{% translate "Sitzungen" %}</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Einzelne Geräte verwalten oder alle Nutzer*innen abmelden." %}
   </p>
@@ -77,7 +77,7 @@
   {# Link placement only: impersonation needs can_impersonate, not admin — the views aren't admin-gated. #}
   {% if can_impersonate and not request.impersonator %}
   <hr class="ca-divider">
-  <h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">{% translate "Benutzerübernahme" %}</h2>
+  <h2 class="ca-h2">{% translate "Benutzerübernahme" %}</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">
     {% translate "Als eine*n andere*n Nutzer*in arbeiten, um ihre Sicht zu sehen. Jede Übernahme wird protokolliert." %}
   </p>
