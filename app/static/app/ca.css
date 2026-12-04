@@ -252,6 +252,36 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .ca-rail-toggle { display: none; }
 .ca-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ca-nowrap { white-space: nowrap; }
+
+/* Damage list (_damages.html): date · text · actions; actions drop below the text on phones. */
+.ca-damage {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem 0.5rem; align-items: center; font-size: 0.9rem; margin: 0.15rem 0;
+}
+.ca-damage--fixed { color: var(--ca-muted); }
+.ca-damage-date { color: var(--ca-muted); white-space: nowrap; align-self: baseline; }
+.ca-damage-text { align-self: baseline; overflow-wrap: anywhere; }
+.ca-damage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ca-damage-thumb { height: 44px; border-radius: 4px; border: 1px solid #ddd; display: block; }
+.ca-damage-add { margin-top: 0.4rem; }
+.ca-damage-add select.ca-input-sm { width: auto; max-width: 100%; }
+.ca-damage-note { flex: 1 1 10rem; min-width: 0; }
+.ca-file { max-width: 100%; font-size: 0.85rem; }
+.ca-file::file-selector-button {
+  background: white; color: var(--ca-teal); border: 1px solid var(--ca-teal); border-radius: 4px;
+  padding: 0.3rem 0.75rem; margin-right: 0.5rem; font-family: inherit; font-weight: 600; cursor: pointer;
+}
+/* Room Ausstattung form (wg_detail.html): label before the size input, checkboxes in a row. */
+.ca-furniture-form { margin: 0.2rem 0 0.4rem; gap: 0.4rem 1rem; }
+.ca-furniture-size { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ca-furniture-size .ca-input { width: 6rem; padding: 0.3rem 0.6rem; font-size: 0.9rem; }
+.ca-check { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 32px; white-space: nowrap; }
+@media (max-width: 768px) {
+  .ca-damage { grid-template-columns: auto minmax(0, 1fr); padding: 0.3rem 0; }
+  .ca-damage-actions { grid-column: 2; }
+  .ca-damage-add > select.ca-input-sm, .ca-damage-note, .ca-file { flex: 1 1 100%; width: 100%; }
+}
 .ca-notes-toggle {
   background: white; color: var(--ca-muted); border: 1px solid #ddd; border-radius: 999px;
   padding: 0.15rem 0.6rem; font-family: inherit; font-size: 0.8rem;
