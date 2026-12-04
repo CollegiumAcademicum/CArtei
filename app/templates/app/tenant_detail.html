@@ -80,7 +80,7 @@
     <ul class="ca-small mt-1 mb-3 mx-0">
       {% for n in mv_notes %}
       <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"d.m.Y" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
           {% csrf_token %}
@@ -529,7 +529,7 @@
     <ul class="ca-small mt-1 mb-3 mx-0">
       {% for n in cluster_notes %}
       <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"d.m.Y" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
           {% csrf_token %}

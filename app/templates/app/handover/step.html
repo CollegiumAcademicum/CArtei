@@ -11,7 +11,7 @@
       <span class="has-text-weight-medium">{{ label }}</span>
       {% for d in existing %}
         <div style="font-size:.9rem;color:var(--ca-muted);margin:.05rem 0 .05rem .8rem;">
-          {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span class="ca-danger">· {% translate "offen" %}</span>
+          {{ d.created_at|date:"d.m.Y" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span class="ca-danger">· {% translate "offen" %}</span>
         </div>
       {% empty %}
         <span class="ca-muted ca-small"> – {% translate "keine erfassten Schäden" %}</span>

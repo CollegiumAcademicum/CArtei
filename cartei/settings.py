@@ -80,6 +80,7 @@ DATABASES = {
 }
 
 LANGUAGE_CODE = "de-de"
+FORMAT_MODULE_PATH = ["cartei.formats"]  # d.m.Y everywhere (#210)
 TIME_ZONE = "Europe/Berlin"
 USE_I18N = True
 # UI language per request: tenant.locale -> browser -> German (TenantLocaleMiddleware).

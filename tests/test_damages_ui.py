@@ -91,7 +91,7 @@ def test_staff_sees_damages_and_fix_on_tenant_detail(client, world):
     assert f"/rooms/{world['room'].id}/damages/add/" in body   # staff add form present
     assert f"/wgs/{world['wg'].id}/damages/add/" in body
     assert "als behoben markieren" in body                      # staff fix button
-    assert "2026-08-15" in body                                 # submission date shown
+    assert "15.08.2026" in body                                 # submission date shown
     assert "Upant" in body                                      # reporter name shown
 
 
@@ -109,7 +109,7 @@ def test_fixed_damage_collapsed_with_fixer_on_tenant_detail(client, world):
     body = client.get(f"/tenants/{t.id}/").content.decode()
     assert "Behobene Schäden" in body        # collapsed fixed section heading
     assert "Fixer" in body                    # fixer name
-    assert "2026-08-10" in body               # fixed date
+    assert "10.08.2026" in body               # fixed date
     assert "wieder öffnen" in body            # staff reopen button
 
 
