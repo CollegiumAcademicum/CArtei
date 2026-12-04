@@ -25,6 +25,16 @@
     if ((el = e.target.closest("[data-edit-toggle]"))) {
       el.closest("[data-edit-scope]").classList.toggle("is-editing");
     }
+    // data-notes="id": open/close that internal-notes panel (_notes.html, #211). Inside a
+    // <summary> it must not toggle the section; opening it also opens the section.
+    if ((el = e.target.closest("[data-notes]"))) {
+      e.preventDefault();
+      var panel = document.getElementById(el.dataset.notes);
+      var shown = panel.classList.toggle("open");
+      el.classList.toggle("open", shown);
+      el.setAttribute("aria-expanded", shown);
+      if (shown && panel.closest("details")) panel.closest("details").open = true;
+    }
     // data-show-modal="id": open that <dialog>.
     if ((el = e.target.closest("[data-show-modal]"))) {
       document.getElementById(el.dataset.showModal).showModal();
