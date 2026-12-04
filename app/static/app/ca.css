@@ -408,7 +408,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--thumb, #555); cursor: pointer; border: 2px solid #fff;
 }
-.ca-slider-out { font-weight: 700; font-size: 0.85em; white-space: nowrap; min-width: 8.5rem; }
+.ca-slider-out { font-weight: 700; font-size: max(0.85em, 0.75rem); white-space: nowrap; min-width: 8.5rem; }
 
 /* ── Login page ── */
 .ca-login-wrap {
