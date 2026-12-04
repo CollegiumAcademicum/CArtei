@@ -21,6 +21,10 @@
       var target = document.getElementById(el.dataset.toggleHidden);
       target.hidden = !target.hidden;
     }
+    // data-edit-toggle: switch the enclosing [data-edit-scope] between view and edit (.is-editing).
+    if ((el = e.target.closest("[data-edit-toggle]"))) {
+      el.closest("[data-edit-scope]").classList.toggle("is-editing");
+    }
     // data-show-modal="id": open that <dialog>.
     if ((el = e.target.closest("[data-show-modal]"))) {
       document.getElementById(el.dataset.showModal).showModal();

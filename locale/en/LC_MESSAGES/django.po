@@ -2650,3 +2650,7 @@ msgstr "New"
 #: app/templates/app/_damages.html:61
 msgid "Schaden"
 msgstr "Damage"
+
+#: app/templates/app/admin/_term_row.html:19
+msgid "im Amt"
+msgstr "in office"
