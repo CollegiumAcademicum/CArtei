@@ -5,10 +5,10 @@
 {% load tenant_extras %}
 {% block title %}{{ display_name }} — CArtei{% endblock %}
 {% block content %}
-<div class="ca-card" style="max-width:1100px;margin:1.5rem auto;">
+<div class="ca-card ca-maxw-1100 mb-5">
   <div class="ca-td-header">
     <h1 class="ca-h1">{{ display_name }}</h1>
-    <div style="margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;">
+    <div class="ml-auto ca-flex ca-wrap ca-items-center ca-gap-2">
       {% if tenant.intranet_username %}
         <span class="ca-small ca-muted">{% translate "Intranet:" %} <strong class="ca-muted">{{ tenant.intranet_username }}</strong></span>
         {% if can_link %}
@@ -20,7 +20,7 @@
         {% endif %}
       {% else %}
         {% if can_link %}
-          <form method="post" action="{% url 'tenant_link' tenant.pk %}" style="margin:0;display:flex;align-items:center;gap:.4rem;">
+          <form method="post" action="{% url 'tenant_link' tenant.pk %}" class="m-0 ca-flex ca-items-center ca-gap-2">
             {% csrf_token %}
             <input class="ca-input ca-input-sm ca-link-uid" name="uid" placeholder="{% translate 'Intranet-Account suchen' %}" required
                    list="link-accounts" autocomplete="off" data-search-url="{% url 'tenant_link_search' %}">
@@ -55,10 +55,10 @@
   </div>
 
   {% for section in sections %}
-  <details id="section-{{ section.key }}" {% if section.key == "personal" %}open {% endif %}class="ca-section ca-collapse" style="margin-bottom:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
-    <summary style="font-weight:600;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;">
+  <details id="section-{{ section.key }}" {% if section.key == "personal" %}open {% endif %}class="ca-section ca-collapse ca-panel mb-4">
+    <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{{ section.title }}</span>
-      <span style="margin-left:auto;display:flex;gap:.4rem;align-items:center;">
+      <span class="ml-auto ca-flex ca-gap-2 ca-items-center">
         {% if section.key == "housing" and can_write_mv %}
         <button type="button" class="ca-notes-toggle" data-notes="mv-notes">🗒 {% translate "Notizen" %} {{ mv_notes|length }}</button>
         {% endif %}
@@ -74,24 +74,24 @@
 
     {% if section.key == "housing" and can_write_mv %}
     <div class="ca-notes-panel" id="mv-notes"><div class="ca-notes-inner">
-    <p style="font-weight:500;margin:.5rem 0 .4rem;">{% translate "Interne Notizen (Mietverwaltung)" %}
+    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Mietverwaltung)" %}
       <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Mietverwaltung (und Admins) sichtbar." %}</span></span></p>
     {% if mv_notes %}
-    <ul style="font-size:.9rem;margin:.25rem 0 .75rem;">
+    <ul class="ca-small mt-1 mb-3 mx-0">
       {% for n in mv_notes %}
-      <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
+      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
         <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>
+          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
         </form>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
+    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
     {% endif %}
     <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
       {% csrf_token %}
@@ -99,9 +99,9 @@
       <input type="hidden" name="subject_type" value="tenant">
       <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
       <input type="hidden" name="next" value="{{ request.path }}">
-      <div style="display:flex;align-items:center;gap:.4rem;">
-        <textarea name="body" rows="2" style="flex:1;font-size:.9rem;border:1px solid #ddd;border-radius:4px;padding:.3rem .5rem;" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button" style="padding:.45rem .65rem;font-size:1.1rem;line-height:1;flex-shrink:0;">→</button>
+      <div class="ca-flex ca-items-center ca-gap-2">
+        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
+        <button type="submit" class="ca-button ca-send-btn">→</button>
       </div>
     </form>
     </div></div>
@@ -121,16 +121,16 @@
       {# Each editable card carries its own <form id="form-room-{pk}"> for per-card save/revert. #}
       {# aform is None for read-only cards (owner, or Belegium outside the edit window). #}
       <hr class="ca-hr">
-      <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Aktuelle Zimmer" %}
+      <p class="ca-subhead">{% translate "Aktuelle Zimmer" %}
         {% if can_create_room %}<span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann Zimmerbelegungen bearbeiten?' %}">i<span class="ca-hint-bubble">{% translate "Die Mietverwaltung kann Zimmerbelegungen jederzeit bearbeiten. Die Belegium nur bei zukünftigen Einzügen und in den ersten zwei Wochen nach Einzug – danach nur Lesezugriff. Notizen bleiben für beide immer bearbeitbar." %}</span></span>{% endif %}</p>
       {% for assignment, aform in active_assignment_cards %}
       {% include "app/_room_assignment_edit.html" with show_damages_here=show_assignment_damages %}
       {% empty %}
-      <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0;">{% translate "Kein aktuelles Zimmer." %}</p>
+      <p class="ca-muted ca-small mt-1 mb-1 mx-0">{% translate "Kein aktuelles Zimmer." %}</p>
       {% endfor %}
       {% if past_assignment_cards %}
       <details class="ca-collapse mt-3">
-        <summary style="cursor:pointer;list-style:none;font-weight:500;">
+        <summary class="is-clickable ca-no-marker has-text-weight-medium">
           {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }}) ▾
         </summary>
         <div style="margin-top:.4rem;">
@@ -142,8 +142,8 @@
       {% endif %}
       {% if can_create_room %}
       <details class="ca-collapse mt-3" {% if new_room_form.errors %}open{% endif %}>
-        <summary style="cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;">
-          <span class="ca-button-outline" style="padding:.1rem .55rem;font-size:1.1rem;border-radius:4px;line-height:1.4;">+</span>
+        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+          <span class="ca-button-outline ca-plus-icon">+</span>
           <span class="ca-small ca-muted">{% translate "Zimmer zuordnen" %}</span>
         </summary>
         {% if new_room_form.errors %}<div class="ca-danger ca-small mt-2">{{ new_room_form.errors }}</div>{% endif %}
@@ -226,7 +226,7 @@
 
     {% if section.key == "housing" and sublet_out %}
     <hr class="ca-hr">
-    <p style="font-weight:500;margin:.25rem 0 .25rem;">{% translate "Untervermietet an" %}</p>
+    <p class="has-text-weight-medium mt-1 mb-1 mx-0">{% translate "Untervermietet an" %}</p>
     <ul>
       {% for a in sublet_out %}
       <li class="ca-sublet-line">
@@ -242,24 +242,24 @@
   {% endfor %}
 
   {% if can_see_proofs %}
-  <details id="section-proofs" class="ca-collapse" style="margin-top:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
-    <summary style="font-weight:600;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;">
+  <details id="section-proofs" class="ca-collapse ca-panel mt-4">
+    <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Ausbildungsnachweis" %}</span>
     </summary>
 
-    <p style="font-weight:600;font-size:.9rem;margin:.75rem 0 .25rem;">{% translate "Ausstehend" %}</p>
+    <p class="has-text-weight-semibold ca-small mt-3 mb-1 mx-0">{% translate "Ausstehend" %}</p>
     {% if pending_proofs %}
     <div class="ca-scroll-x">
-    <table class="ca-stack-table ca-proof-table" style="width:100%;border-collapse:collapse;margin:.25rem 0 .75rem;font-size:.9rem;">
+    <table class="ca-stack-table ca-proof-table ca-mini-table">
       <thead>
         <tr>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Datei" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Typ" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Fach / Bereich" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Einrichtung" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Gültig bis" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Hochgeladen" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Status" %}</th>
+          <th class="ca-mini-th">{% translate "Datei" %}</th>
+          <th class="ca-mini-th">{% translate "Typ" %}</th>
+          <th class="ca-mini-th">{% translate "Fach / Bereich" %}</th>
+          <th class="ca-mini-th">{% translate "Einrichtung" %}</th>
+          <th class="ca-mini-th">{% translate "Gültig bis" %}</th>
+          <th class="ca-mini-th">{% translate "Hochgeladen" %}</th>
+          <th class="ca-mini-th">{% translate "Status" %}</th>
           {% if can_write_mv %}<th></th>{% endif %}
         </tr>
       </thead>
@@ -272,13 +272,13 @@
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
           <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
-          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small style="color:#a15c00;">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
+          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
-            <button type="button" class="ca-button" style="font-size:.8rem;padding:.1rem .4rem;" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
-            <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" style="display:inline;" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
+            <button type="button" class="ca-button ca-button-xs" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
+            <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.1rem .4rem;">{% translate "Ablehnen" %}</button>
+              <button type="submit" class="ca-button-outline ca-button-xs">{% translate "Ablehnen" %}</button>
             </form>
           </td>
           {% endif %}
@@ -286,17 +286,17 @@
         {% if can_write_mv %}
         <tr id="verify-form-{{ p.pk }}" hidden>
           <td colspan="8" style="padding:.5rem;background:#f7f7f7;border-top:1px solid #eee;">
-            <form method="post" action="{% url 'enrollment_proof_verify' pk=tenant.pk proof_pk=p.pk %}" style="display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;">
+            <form method="post" action="{% url 'enrollment_proof_verify' pk=tenant.pk proof_pk=p.pk %}" class="ca-flex ca-wrap ca-gap-2 ca-items-center">
               {% csrf_token %}
-              <select name="enrollment_type" style="padding:.25rem;">
+              <select name="enrollment_type" class="p-1">
                 <option value="STUDY" {% if p.enrollment_type == "STUDY" %}selected{% endif %}>{% translate "Studium" %}</option>
                 <option value="APPRENTICESHIP" {% if p.enrollment_type == "APPRENTICESHIP" %}selected{% endif %}>{% translate "Ausbildung" %}</option>
                 <option value="SCHUELER" {% if p.enrollment_type == "SCHUELER" %}selected{% endif %}>{% translate "Schüler*in" %}</option>
                 <option value="FSJ" {% if p.enrollment_type == "FSJ" %}selected{% endif %}>{% translate "FSJ" %}</option>
               </select>
-              <input name="field_of_study" type="text" value="{{ p.field_of_study|default:'' }}" placeholder="{% translate 'Fach / Bereich' %}" style="padding:.25rem;flex:1;min-width:120px;">
-              <input name="educational_institution" type="text" value="{{ p.educational_institution|default:'' }}" placeholder="{% translate 'Bildungseinrichtung' %}" style="padding:.25rem;flex:1;min-width:150px;">
-              <input name="valid_until" type="date" value="{{ p.valid_until|date:'Y-m-d' }}" required style="padding:.25rem;">
+              <input name="field_of_study" type="text" value="{{ p.field_of_study|default:'' }}" placeholder="{% translate 'Fach / Bereich' %}" class="p-1 ca-grow ca-minw">
+              <input name="educational_institution" type="text" value="{{ p.educational_institution|default:'' }}" placeholder="{% translate 'Bildungseinrichtung' %}" class="p-1 ca-grow ca-minw">
+              <input name="valid_until" type="date" value="{{ p.valid_until|date:'Y-m-d' }}" required class="p-1">
               <button type="submit" class="ca-button ca-button-sm">{% translate "Bestätigen" %}</button>
               <button type="button" class="ca-button-outline ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
             </form>
@@ -311,19 +311,19 @@
     <p class="ca-muted ca-small">{% translate "Keine ausstehenden Nachweise." %}</p>
     {% endif %}
 
-    <p style="font-weight:600;font-size:.9rem;margin:.75rem 0 .25rem;">{% translate "Verifiziert" %}</p>
+    <p class="has-text-weight-semibold ca-small mt-3 mb-1 mx-0">{% translate "Verifiziert" %}</p>
     {% if verified_proofs %}
     <div class="ca-scroll-x">
-    <table class="ca-stack-table ca-proof-table" style="width:100%;border-collapse:collapse;margin:.25rem 0 .75rem;font-size:.9rem;">
+    <table class="ca-stack-table ca-proof-table ca-mini-table">
       <thead>
         <tr>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Datei" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Typ" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Fach / Bereich" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Einrichtung" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Gültig bis" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Hochgeladen" %}</th>
-          <th style="text-align:left;padding:.25rem .5rem;">{% translate "Verifiziert am" %}</th>
+          <th class="ca-mini-th">{% translate "Datei" %}</th>
+          <th class="ca-mini-th">{% translate "Typ" %}</th>
+          <th class="ca-mini-th">{% translate "Fach / Bereich" %}</th>
+          <th class="ca-mini-th">{% translate "Einrichtung" %}</th>
+          <th class="ca-mini-th">{% translate "Gültig bis" %}</th>
+          <th class="ca-mini-th">{% translate "Hochgeladen" %}</th>
+          <th class="ca-mini-th">{% translate "Verifiziert am" %}</th>
           {% if can_write_mv %}<th></th>{% endif %}
         </tr>
       </thead>
@@ -339,9 +339,9 @@
           <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"d.m.Y" }}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions">
-            <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" style="display:inline;" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
+            <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.1rem .4rem;" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
+              <button type="submit" class="ca-button-outline ca-button-xs" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
             </form>
           </td>
           {% endif %}
@@ -358,44 +358,44 @@
     <form method="post" action="{% url 'enrollment_proof_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="mt-4">
       {% csrf_token %}
       <label style="font-size:.9rem;font-weight:600;display:block;margin-bottom:.4rem;">{% translate "Nachweis hochladen" %}</label>
-      <div style="display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;">
-        <select name="enrollment_type" required style="padding:.3rem;">
+      <div class="ca-flex ca-wrap ca-gap-2 ca-items-center">
+        <select name="enrollment_type" required class="p-1">
           <option value="">{% translate "— Typ wählen —" %}</option>
           <option value="STUDY">{% translate "Studium" %}</option>
           <option value="APPRENTICESHIP">{% translate "Ausbildung" %}</option>
           <option value="SCHUELER">{% translate "Schüler*in" %}</option>
           <option value="FSJ">{% translate "Freiwilliges Soziales Jahr" %}</option>
         </select>
-        <input name="field_of_study" type="text" placeholder="{% translate 'Fach / Bereich (optional)' %}" style="padding:.3rem;flex:1;min-width:140px;">
-        <input name="educational_institution" type="text" placeholder="{% translate 'Bildungseinrichtung (optional)' %}" style="padding:.3rem;flex:1;min-width:160px;">
-        <input name="proof_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
+        <input name="field_of_study" type="text" placeholder="{% translate 'Fach / Bereich (optional)' %}" class="p-1 ca-grow ca-minw">
+        <input name="educational_institution" type="text" placeholder="{% translate 'Bildungseinrichtung (optional)' %}" class="p-1 ca-grow ca-minw">
+        <input name="proof_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="ca-grow ca-minw">
         <button type="submit" class="ca-button">{% translate "Hochladen" %}</button>
       </div>
-      <small style="color:var(--ca-muted);display:block;margin-top:.25rem;">{% translate "PDF, JPG oder PNG, max. 10 MB" %}</small>
+      <small class="ca-muted ca-block mt-1">{% translate "PDF, JPG oder PNG, max. 10 MB" %}</small>
     </form>
     {% endif %}
   </details>
   {% endif %}
 
   {% if can_see_documents %}
-  <details id="section-documents" class="ca-collapse" style="margin-top:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
-    <summary style="cursor:pointer;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;">
+  <details id="section-documents" class="ca-collapse ca-panel mt-4">
+    <summary class="is-clickable has-text-weight-semibold ca-flex ca-wrap ca-items-center ca-gap-2">
       <span>{% translate "Rechtsdokumente" %}</span>
       {% for g in document_groups %}{% if g.type == "vertraulichkeitserklaerung" %}<span class="ca-pill ca-pill-{{ clearance.color }}" title="{{ clearance.tooltip }}">{{ g.short }}</span>{% else %}<span class="ca-pill {% if g.has_active %}ca-pill-green{% else %}ca-pill-red{% endif %}" title="{{ g.label }}{% if not g.has_active %} – {% translate "noch nicht unterschrieben" %}{% endif %}">{{ g.short }}</span>{% endif %}{% endfor %}
     </summary>
 
     {% for g in document_groups %}
     <div class="ca-doc-card" style="margin-top:.75rem;border:1px solid #e2e2e2;border-radius:6px;padding:.5rem .75rem;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;">
+      <div class="ca-flex ca-wrap ca-items-center ca-gap-2">
         <strong>{{ g.label }}</strong>
         {% if g.type == "vertraulichkeitserklaerung" %}
         <span class="ca-pill ca-pill-{{ clearance.color }}">{% if clearance.color == "green" %}{% translate "Freigegeben" %}{% elif clearance.color == "yellow" %}{% translate "Wartet auf Bestätigung" %}{% elif clearance.color == "red" %}{% translate "Keine Freigabe" %}{% elif clearance.color == "black" %}{% translate "Inkonsistent" %}{% else %}{% translate "Gruppenstatus unbekannt" %}{% endif %}</span>
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was bedeuten die Farben?' %}">i<span class="ca-hint-bubble ca-hint-bubble-wide">{% for name, text in clearance.legend %}<strong style="color:inherit;">{{ name }}:</strong> {{ text }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was bedeuten die Farben?' %}">i<span class="ca-hint-bubble ca-hint-bubble-wide">{% for name, text in clearance.legend %}<strong class="ca-inherit-color">{{ name }}:</strong> {{ text }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></span>
         {% if clearance.is_granter %}<span class="ca-small">{% translate "Name:" %} {{ clearance.full_name }}</span>{% endif %}
         {% elif g.has_active %}
-        <span style="color:#0a0;font-size:.8rem;">{% translate "● Aktiv" %}</span>
+        <span class="ca-success ca-xsmall">{% translate "● Aktiv" %}</span>
         {% else %}
-        <span style="color:#b26a00;font-size:.8rem;">{% translate "○ Noch nicht unterschrieben" %}</span>
+        <span class="ca-warn ca-xsmall">{% translate "○ Noch nicht unterschrieben" %}</span>
         {% endif %}
       </div>
 
@@ -433,7 +433,7 @@
         {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
         <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
           {% csrf_token %}
-          <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" style="padding:.2rem;">
+          <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
           <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
         </form>
         {% endif %}
@@ -445,35 +445,35 @@
         {% csrf_token %}
         <input type="hidden" name="document_type" value="{{ g.type }}">
         {% if g.type == "mietvertrag" %}
-        <label class="ca-small">{% translate "Mieter*in unterschrieben" %} <input type="date" name="renter_signed_at" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required style="padding:.3rem;"></label>
+        <label class="ca-small">{% translate "Mieter*in unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
+        <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
         <label class="ca-small">{% translate "Für die GmbH" %}
-          <select name="company_signed_by" required style="padding:.3rem;">
+          <select name="company_signed_by" required class="p-1">
             <option value="">—</option>
             {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
           {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "bescheid_ausbildungsstelle" %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
+        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
         <label class="ca-small">{% translate "Unterschrieben von" %}
-          <select name="signed_by" required style="padding:.3rem;">
+          <select name="signed_by" required class="p-1">
             <option value="">—</option>
             {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
           </select>
         </label>
           {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
         {% elif g.type == "sepa_lastschriftmandat" %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "Kontoinhaber*in" %} <input name="kontoinhaber" type="text" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required style="padding:.3rem;"></label>
-        <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required style="padding:.3rem;"></label>
+        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
+        <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "Kontoinhaber*in" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required class="p-1"></label>
         {% else %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required style="padding:.3rem;"></label>
+        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
         {% endif %}
-        <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required style="flex:1;min-width:160px;">
+        <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="ca-grow ca-minw">
         <button type="submit" class="ca-button ca-button-sm">{% translate "Hochladen" %}</button>
       </form>
       {% endif %}
@@ -492,7 +492,7 @@
       </p>
       <p class="ca-small ca-muted mb-4">{% blocktranslate trimmed with name=clearance.full_name %}Zur Bestätigung bitte <strong>{{ name }}</strong> eintippen:{% endblocktranslate %}</p>
       {% if clearance_resume.grant_url %}
-      <p style="font-size:0.9rem;color:#2a7;margin-bottom:1rem;">{% translate "Passkey bestätigt – jetzt „Gewähren“ klicken." %}</p>
+      <p class="ca-small ca-success mb-4">{% translate "Passkey bestätigt – jetzt „Gewähren“ klicken." %}</p>
       {% else %}
       <p class="ca-small ca-muted mb-4">{% translate "Danach fragt Keycloak deinen Passkey ab (einmal alle 5 Minuten)." %}</p>
       {% endif %}
@@ -513,8 +513,8 @@
   {% endif %}
 
   {% if engagement or can_write_cluster %}
-  <details id="section-engagement" class="ca-collapse" style="margin-top:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
-    <summary style="font-weight:600;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;">
+  <details id="section-engagement" class="ca-collapse ca-panel mt-4">
+    <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Engagement" %}</span>
       {% if can_write_cluster %}
       <button type="button" class="ca-notes-toggle ml-auto" data-notes="cluster-notes">🗒 {% translate "Notizen" %} {{ cluster_notes|length }}</button>
@@ -523,24 +523,24 @@
 
     {% if can_write_cluster %}
     <div class="ca-notes-panel" id="cluster-notes"><div class="ca-notes-inner">
-    <p style="font-weight:500;margin:.5rem 0 .4rem;">{% translate "Interne Notizen (Clustersprechende)" %}
+    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Clustersprechende)" %}
       <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Clustersprechenden (und Admins) sichtbar." %}</span></span></p>
     {% if cluster_notes %}
-    <ul style="font-size:.9rem;margin:.25rem 0 .75rem;">
+    <ul class="ca-small mt-1 mb-3 mx-0">
       {% for n in cluster_notes %}
-      <li style="margin-bottom:.25rem;display:flex;align-items:baseline;gap:.5rem;">
+      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
         <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
         <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline" style="font-size:.8rem;padding:.05rem .35rem;color:var(--ca-danger);border-color:var(--ca-danger);">✕</button>
+          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
         </form>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p style="color:var(--ca-muted);font-size:.9rem;margin:.25rem 0 .5rem;">{% translate "Keine Notizen." %}</p>
+    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
     {% endif %}
     <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
       {% csrf_token %}
@@ -548,9 +548,9 @@
       <input type="hidden" name="subject_type" value="tenant">
       <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
       <input type="hidden" name="next" value="{{ request.path }}">
-      <div style="display:flex;align-items:center;gap:.4rem;">
-        <textarea name="body" rows="2" style="flex:1;font-size:.9rem;border:1px solid #ddd;border-radius:4px;padding:.3rem .5rem;" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button" style="padding:.45rem .65rem;font-size:1.1rem;line-height:1;flex-shrink:0;">→</button>
+      <div class="ca-flex ca-items-center ca-gap-2">
+        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
+        <button type="submit" class="ca-button ca-send-btn">→</button>
       </div>
     </form>
     </div></div>
