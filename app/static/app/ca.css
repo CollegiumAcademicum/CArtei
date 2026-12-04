@@ -613,6 +613,25 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   letter-spacing: 0.06em; color: var(--ca-muted); margin: 0.9rem 0 0.4rem;
 }
 .ca-ag-status-group:first-of-type { margin-top: 0; }
+.ca-ag-status-list { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.ca-ag-status-item {
+  display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;
+  padding: 0.25rem 0.5rem; border: 1px solid #e0e0e0; border-radius: 6px; background: #fafafa;
+}
+/* Small phones: the chip itself takes the status colour; the badge text stays for
+   screen readers (visually hidden) and as the chip's tooltip. */
+@media (max-width: 480px) {
+  .ca-ag-status-list { gap: 0.3rem; }
+  .ca-ag-status-group { margin: 0.6rem 0 0.3rem; }
+  .ca-ag-status-item { padding: 0.15rem 0.5rem; border: none; font-weight: 600; }
+  .ca-ag-status-item .badge {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .ca-ag-health-GESUND       { background: #2e7d32; color: #fff; }
+  .ca-ag-health-KERNAUFGABEN { background: #c9a400; color: #3a2f00; }
+  .ca-ag-health-KRITISCH     { background: #c62828; color: #fff; }
+  .ca-ag-health-TOT          { background: #111;    color: #fff; }
+}
 
 /* ── Tenant detail header ── */
 .ca-td-header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
