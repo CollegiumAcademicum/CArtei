@@ -769,6 +769,12 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   }
   .ca-term-table tr.ca-term-row:not(.is-editing) td:first-child { padding-right: 7rem; }
   .ca-term-table td[colspan] { font-weight: 400; }
+  /* Beginn and Ende side by side; person and buttons span the card. */
+  .ca-term-table tr.ca-term-row, .ca-term-table tr.ca-term-new:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.5rem;
+  }
+  .ca-term-table tr.ca-term-row > td:first-child, .ca-term-table tr.ca-term-new > td:first-child,
+  .ca-term-table .ca-term-actions { grid-column: 1 / -1; }
 }
 
 /* Admin change log (/admin/history/): a card per entry on phones via .ca-stack-table. */
