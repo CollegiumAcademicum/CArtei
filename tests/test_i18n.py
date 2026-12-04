@@ -335,14 +335,14 @@ def test_wg_list_and_detail_english(client, staff, wg_room):
     assert "WGs & rooms" in body and "1 room<" in body and "Furnishings" in body and "Bed" in body
     assert "Ausstattung" not in body and "Bett" not in body
     body = _body(client, f"/wgs/{wg_room.wg.pk}/")
-    assert "Common areas" in body and "Save furnishings" in body and "Mattress" in body
+    assert "Common areas" in body and "Reset" in body and "Mattress" in body
     assert "Gemeinschaftsflächen" not in body and "Matratze" not in body
 
 
 @pytest.mark.django_db
 def test_wg_detail_german(client, staff, wg_room):
     body = client.get(f"/wgs/{wg_room.wg.pk}/", **DE).content.decode()
-    assert "Gemeinschaftsflächen" in body and "Ausstattung speichern" in body
+    assert "Gemeinschaftsflächen" in body and "Zurücksetzen" in body
 
 
 @pytest.mark.django_db
