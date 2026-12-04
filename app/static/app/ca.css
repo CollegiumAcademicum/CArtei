@@ -86,14 +86,14 @@ a:hover { color: var(--ca-text); }
 }
 .ca-field { display: flex; flex-direction: column; min-width: 0; position: relative; }
 .ca-field-label {
-  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--ca-muted); margin-bottom: 0.3rem;
 }
 .ca-field-value { font-size: 0.95rem; color: var(--ca-text); word-break: break-word; }
 .ca-hint {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 1px solid var(--ca-teal);
-  color: var(--ca-teal); font-size: 0.68rem; font-weight: 700; text-transform: none;
+  width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid var(--ca-teal);
+  color: var(--ca-teal); font-size: 0.75rem; font-weight: 700; text-transform: none;
   cursor: pointer; position: relative; user-select: none;
 }
 .ca-hint:hover, .ca-hint:focus-visible { background: var(--ca-teal); color: #fff; outline: none; }
@@ -177,7 +177,7 @@ a:hover { color: var(--ca-text); }
   background: rgba(53,173,164,0.12); border-radius: 999px; padding: 0.05rem 0.5rem;
 }
 .ca-room-edit-btn {
-  flex-shrink: 0; padding: 0.05rem 0.3rem; font-size: 0.72rem;
+  flex-shrink: 0; padding: 0.05rem 0.3rem; font-size: 0.8rem;
   border: none; background: none; color: var(--ca-muted); cursor: pointer;
   opacity: 0; transition: opacity 0.15s ease, color 0.15s ease;
 }
@@ -313,7 +313,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-divider { border: none; border-top: 1px solid #efefef; margin: 1.5rem 0; }
 
 /* ── Status badges ── */
-.badge { padding: 2px 8px; border-radius: 3px; font-size: 0.82em; font-weight: 700; }
+.badge { padding: 2px 8px; border-radius: 3px; font-size: max(0.82em, 0.75rem); font-weight: 700; }
 .badge-open   { background: #d4edda; color: #155724; }
 .badge-grace  { background: #fff3cd; color: #856404; }
 .badge-closed { background: #f8d7da; color: #721c24; }
@@ -387,7 +387,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   text-align: center;
 }
 .ca-stat-value { font-size: 1.15rem; font-weight: 700; color: var(--ca-teal); }
-.ca-stat-label { font-size: 0.7rem; color: var(--ca-muted); margin-top: 0.1rem; }
+.ca-stat-label { font-size: 0.8rem; color: var(--ca-muted); margin-top: 0.1rem; }
 
 /* ── Cluster row colors (Belegium) ── */
 .cluster-row-0A { background: hsl(0,   55%, 94%) !important; }
@@ -496,10 +496,10 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 }
 .lp-toggle-body table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
 .lp-toggle-body th, .lp-toggle-body td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #eee; font-size: 0.9rem; }
-.lp-toggle-body th { color: var(--ca-muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
+.lp-toggle-body th { color: var(--ca-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
 
 .lp-chip {
-  display: inline-block; font-size: 0.68rem; font-weight: 700;
+  display: inline-block; font-size: 0.75rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.05em;
   padding: 2px 8px; border-radius: 20px; background: #eafaf8; color: var(--ca-teal);
 }
@@ -519,7 +519,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   box-shadow: 0 0 0 3px #eafaf8;
 }
 .lp-phase h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.15rem; }
-.lp-phase h3 .lp-phase-tag { font-size: 0.72rem; color: var(--ca-muted); font-weight: 600; }
+.lp-phase h3 .lp-phase-tag { font-size: 0.75rem; color: var(--ca-muted); font-weight: 600; }
 .lp-phase p { font-size: 0.92rem; color: var(--ca-muted); line-height: 1.5; }
 
 /* Backlog */
@@ -532,10 +532,10 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .lp-backlog-item.is-blocked { border-left-color: #d8b23a; }
 .lp-backlog-item h4 { font-size: 0.98rem; font-weight: 700; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .lp-backlog-item p { font-size: 0.88rem; color: var(--ca-muted); line-height: 1.45; }
-.lp-tag { display: inline-block; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+.lp-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
 .lp-tag-nc { background: #e3f2fd; color: #0d47a1; }
 .lp-tag-spec { background: #f3e5f5; color: #6a1b9a; }
-.lp-pts { display: inline-block; margin-left: auto; font-size: 0.72rem; font-weight: 700; color: var(--ca-teal); background: #eafaf8; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.lp-pts { display: inline-block; margin-left: auto; font-size: 0.75rem; font-weight: 700; color: var(--ca-teal); background: #eafaf8; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
 
 .lp-note { text-align: center; color: var(--ca-muted); font-size: 0.82rem; margin-top: 2rem; }
 
@@ -549,7 +549,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-dash-main { flex: 1; min-width: 0; margin-top: 1.5rem; }
 .ca-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
 .ca-ag-status-group {
-  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--ca-muted); margin: 0.9rem 0 0.4rem;
 }
 .ca-ag-status-group:first-of-type { margin-top: 0; }
@@ -619,7 +619,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   .ca-stack-table td:last-child { padding-bottom: 0.6rem; }
   .ca-stack-table td[data-label]::before {
     content: attr(data-label); display: block; margin-bottom: 0.15rem;
-    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.06em; color: var(--ca-muted);
   }
   .ca-stack-table td.ca-stack-actions { position: absolute; top: 0.35rem; right: 0; width: auto; padding: 0.25rem 0.75rem; }
@@ -635,7 +635,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   .ca-stack-table .ca-filter-row th:empty { display: none; }
   .ca-stack-table .ca-filter-row th[data-label]::before {
     content: attr(data-label); display: block; margin-bottom: 0.15rem;
-    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ca-muted);
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ca-muted);
   }
   .ca-stack-table .ca-filter-row .col-filter, .ca-stack-table .ca-filter-row .select,
   .ca-stack-table .ca-filter-row select { width: 100%; max-width: none; }
@@ -680,7 +680,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-tl-rail { width: 190px; flex-shrink: 0; }
 .ca-tl-main { flex: 1; min-width: 0; }
 .ca-facet { border: 1px solid #ece7dc; border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; background: #fff; }
-.ca-facet h5 { margin: 0 0 0.4rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ca-muted); }
+.ca-facet h5 { margin: 0 0 0.4rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ca-muted); }
 .ca-facet-line { display: block; margin: 0.2rem 0; font-size: 0.85rem; color: #444; }
 .ca-tl-name { color: var(--ca-teal); font-weight: 600; }
 /* Document-list expandable detail: animate an inner div (table rows won't animate height). */
@@ -791,3 +791,16 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 }
 .ag-undo-add, tr.ag-removing .remove-btn { border-color: #ccc; color: var(--ca-muted); }
 .ag-member-note { color: var(--ca-muted); font-size: 0.8rem; margin: -0.5rem 0 1rem; }
+
+/* Touch screens: controls at least ~40px tall (WCAG 2.5.8 asks 24px, Apple/Google 44/48),
+   checkboxes 20px. min-height also covers buttons whose padding is set inline. Inline text
+   links in running text and lists are exempt (WCAG 2.5.8 inline exception). */
+@media (pointer: coarse) {
+  .ca-button, .ca-button-outline, .ca-notes-toggle, .ca-logout { min-height: 40px; }
+  a.ca-button, a.ca-button-outline, label.ca-button-outline { display: inline-flex; align-items: center; }
+  .ca-card select, .ca-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) { min-height: 40px; }
+  .ca-card input[type="file"] { line-height: 2.2; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--ca-teal); }
+  summary { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+  .ca-room-edit-btn { padding: 0.6rem; }
+}
