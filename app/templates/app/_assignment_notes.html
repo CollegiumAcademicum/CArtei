@@ -11,7 +11,7 @@ show_assignment_notes.{% endcomment %}
   <ul style="font-size:.9rem;margin:.2rem 0 .5rem;list-style:none;padding:0;">
     {% for n in assignment.notes %}
     <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"d.m.Y" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
       <span>{{ n.body }}</span>
       <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
         {% csrf_token %}

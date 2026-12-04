@@ -12,7 +12,7 @@
   <hr class="ca-hr">
   {% include "app/_damages.html" with title=_("Schäden an Gemeinschaftsflächen") open_damages=wg_open fixed_damages=wg_fixed kind="wg" can_fix=False next=request.path %}
   {% if u.completed_at %}
-    <p class="ca-muted mt-4">{% blocktranslate trimmed with at=u.completed_at|date:"d.m.Y H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
+    <p class="ca-muted mt-4">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
   {% else %}
     <form method="post" action="{% url 'uebergabe_complete' u.pk %}" class="mt-4">
       {% csrf_token %}

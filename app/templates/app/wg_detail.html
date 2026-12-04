@@ -190,7 +190,7 @@
     <hr class="ca-hr">
     <a href="{% url 'uebergabe_start' %}?room={{ r.room.id }}" class="ca-button ca-button-sm">{% translate "Übergabe starten" %}</a>
     {% if r.room.last_uebergabe %}
-      <a href="{% url 'uebergabe_recap' r.room.last_uebergabe.pk %}" class="ca-small ml-2">{% blocktranslate with d=r.room.last_uebergabe.completed_at|date:"d.m.Y" %}letzte Übergabe ({{ d }}){% endblocktranslate %}</a>
+      <a href="{% url 'uebergabe_recap' r.room.last_uebergabe.pk %}" class="ca-small ml-2">{% blocktranslate with d=r.room.last_uebergabe.completed_at|date:"Y-m-d" %}letzte Übergabe ({{ d }}){% endblocktranslate %}</a>
     {% endif %}
     {% endif %}
   </details>

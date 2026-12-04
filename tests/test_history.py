@@ -81,7 +81,7 @@ def test_belegium_sees_assignment_edit_but_not_iban_or_phone(client, settings, s
     _, _, t, _, _ = setup
     _login(client, settings, "beleg", "belegium")
     body = _td(client, t)
-    assert "30.09.2026" in body
+    assert "2026-09-30" in body
     assert "DE11 old" not in body and "+49 old" not in body
 
 

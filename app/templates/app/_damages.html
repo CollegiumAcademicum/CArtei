@@ -8,7 +8,7 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
   {% if not hide_title %}<p style="font-weight:500;margin:.4rem 0 .25rem;">{% translate "Schäden" as t_default %}{{ title|default:t_default }}</p>{% endif %}
   {% for d in open_damages %}
     <div class="ca-damage">
-      <span class="ca-damage-date">{{ d.created_at|date:"d.m.Y" }}</span>
+      <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>
       <span class="ca-damage-text">
         {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
         <span class="ca-danger">{% translate "· offen" %}</span>
@@ -34,11 +34,11 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
     <div style="margin-top:.3rem;">
     {% for d in fixed_damages %}
       <div class="ca-damage ca-damage--fixed">
-        <span class="ca-damage-date">{{ d.created_at|date:"d.m.Y" }}</span>
+        <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>
         <span class="ca-damage-text">
           {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
           <span>· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
-          {% if d.fixed_by %}<span>· {% blocktranslate trimmed with first=d.fixed_by.first_name last=d.fixed_by.last_name at=d.fixed_at|date:"d.m.Y" %}behoben von {{ first }} {{ last }} am {{ at }}{% endblocktranslate %}</span>{% endif %}
+          {% if d.fixed_by %}<span>· {% blocktranslate trimmed with first=d.fixed_by.first_name last=d.fixed_by.last_name at=d.fixed_at|date:"Y-m-d" %}behoben von {{ first }} {{ last }} am {{ at }}{% endblocktranslate %}</span>{% endif %}
         </span>
         <span class="ca-damage-actions">
         {% include "app/_damage_photo.html" with add_url="" %}

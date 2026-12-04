@@ -24,7 +24,7 @@
       <tbody>
         {% for s in u.sessions %}
         <tr>
-          <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+          <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
           <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
           <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">
             {{ s.user_agent|default:"—" }}
@@ -57,8 +57,8 @@
       {% for s in history %}
       <tr>
         <td>{{ s.username }}</td>
-        <td data-label="Angemeldet">{{ s.created_at|date:"d.m.Y H:i" }}</td>
-        <td data-label="Beendet">{{ s.ended_at|date:"d.m.Y H:i" }}</td>
+        <td data-label="Angemeldet">{{ s.created_at|date:"Y-m-d H:i" }}</td>
+        <td data-label="Beendet">{{ s.ended_at|date:"Y-m-d H:i" }}</td>
         <td data-label="Wie">{{ s.get_end_reason_display }}</td>
         <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
         <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">{{ s.user_agent|default:"—" }}</td>

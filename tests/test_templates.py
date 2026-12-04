@@ -116,16 +116,16 @@ def test_confirmations_use_the_shared_dialog():
 
 
 def test_one_date_format():
-    # #210: dates show as d.m.Y (timestamps d.m.Y H:i), also where a template prints a bare date.
+    # #210: dates show as ISO 8601 (Y-m-d, timestamps Y-m-d H:i), also where a template prints a bare date.
     import datetime
     from django.utils import formats, translation
 
     shown = [
-        m for p in Path("app/templates").rglob("*.html")
-        for m in re.findall(r'\|date:["\']Y-m-d[^"\']*["\']', re.sub(r'(value|data-\w+|href)="[^"]*"', "", p.read_text()))
+        (str(p), m) for p in Path("app/templates").rglob("*.html")
+        for m in re.findall(r'\|date:["\']d\.m\.Y[^"\']*["\']', p.read_text())
     ]
     assert shown == []
     for lang in ["de", "en"]:
         with translation.override(lang):
-            assert formats.date_format(datetime.date(2026, 12, 2)) == "02.12.2026"
-            assert formats.date_format(datetime.datetime(2026, 12, 2, 14, 30), "DATETIME_FORMAT") == "02.12.2026 14:30"
+            assert formats.date_format(datetime.date(2026, 12, 2)) == "2026-12-02"
+            assert formats.date_format(datetime.datetime(2026, 12, 2, 14, 30), "DATETIME_FORMAT") == "2026-12-02 14:30"
