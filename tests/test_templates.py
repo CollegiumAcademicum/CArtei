@@ -113,3 +113,16 @@ def test_confirmations_use_the_shared_dialog():
         if re.search(r"(?<![\w.])confirm\(", p.read_text())
     ]
     assert offenders == []
+
+
+def test_one_collapsible_pattern():
+    # #212: every app <details> is a .ca-collapse (CSS draws the ▸/▾ chevron); the landing
+    # page keeps its own toggles. No hand-typed ▾ in summaries.
+    for p in Path("app/templates").rglob("*.html"):
+        if p.name == "landing.html":
+            continue
+        s = "\n".join(line for line in p.read_text().splitlines() if "//" not in line)  # skip JS comments
+        for tag in re.findall(r"<details\b[^>]*>", s):
+            assert "ca-collapse" in tag, (p, tag)
+        assert not re.search(r"▾\s*</summary>|▾\n\s*</summary>", s), p
+    assert ".ca-collapse > summary:not(.ca-no-chevron)::before" in Path("app/static/app/ca.css").read_text()

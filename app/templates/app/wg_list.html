@@ -44,7 +44,7 @@
       {% for b in buildings %}
       <h2 class="ca-h2">{{ b.building.name }}</h2>
       {% for w in b.wgs %}
-      <details class="ca-wg" open data-collapse-mobile>
+      <details class="ca-wg ca-collapse" open data-collapse-mobile>
         <summary class="ca-wg-head">
           <a href="{% url 'wg_detail' w.wg.pk %}?as_of={{ as_of|date:'Y-m-d' }}">{{ w.wg.name }}</a>
           <span class="ca-grp-tally">

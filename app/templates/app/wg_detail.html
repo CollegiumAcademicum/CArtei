@@ -90,7 +90,7 @@
       {% if r.past_cards %}
       <details class="ca-collapse mt-3">
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
-          {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %} ▾
+          {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %}
         </summary>
         <div style="margin-top:.4rem;">
         {% for c in r.past_cards %}
@@ -104,7 +104,7 @@
       {% endif %}
       {% if r.cform %}
       <details class="ca-collapse mt-3" {% if r.cform.errors %}open{% endif %}>
-        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+        <summary class="is-clickable ca-no-marker ca-no-chevron ca-inline-flex ca-items-center ca-gap-2">
           <span class="ca-button-outline ca-plus-icon">+</span>
           <span class="ca-small ca-muted">{% translate "Bewohner*in zuordnen" %}</span>
         </summary>
