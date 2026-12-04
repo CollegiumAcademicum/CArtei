@@ -481,7 +481,7 @@
     {% endfor %}
 
     {% if clearance.can_grant %}
-    <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.open_state %} data-resume-open="{{ clearance_resume.open_state }}"{% endif %}{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:460px;width:100%;">
+    <dialog id="clearance-dialog" data-name="{{ clearance.full_name }}"{% if clearance_resume %} data-resume-scroll="{{ clearance_resume.scroll_y }}"{% if clearance_resume.open_state %} data-resume-open="{{ clearance_resume.open_state }}"{% endif %}{% if clearance_resume.grant_url %} data-resume-grant="{{ clearance_resume.grant_url }}"{% endif %}{% endif %} class="ca-dialog">
       <h2 class="ca-h2">{% translate "Vertraulichkeitsfreigabe gewähren" %}</h2>
       <p class="ca-small ca-muted mb-2">
         {% blocktranslate trimmed with name=clearance.full_name group=clearance.group %}
@@ -502,8 +502,8 @@
         <input type="hidden" name="scroll_y">
         <input type="hidden" name="open_state">
         <input type="text" name="confirm_name" id="clearance-confirm" class="input mb-4" autocomplete="off">
-        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
-          <button type="button" class="ca-button-outline" data-clearance-cancel>{% translate "Abbrechen" %}</button>
+        <div class="ca-dialog-actions">
+          <button type="button" class="ca-button-text" data-clearance-cancel>{% translate "Abbrechen" %}</button>
           <button type="submit" id="clearance-submit" class="ca-button" disabled>{% translate "Gewähren" %}</button>
         </div>
       </form>

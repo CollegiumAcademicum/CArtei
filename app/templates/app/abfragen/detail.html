@@ -18,7 +18,7 @@
     {% if is_privileged %}
     <button type="button" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);" data-show-modal="delete-dialog">{% translate "Löschen" %}</button>
 
-    <dialog id="delete-dialog" style="border:none;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,0.18);padding:2rem;max-width:420px;width:100%;">
+    <dialog id="delete-dialog" class="ca-dialog">
       <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
       <p class="ca-small ca-muted mb-4">
         {% translate "Diese Aktion löscht die Abfrage und alle zugehörigen Ergebnisse unwiderruflich." %}<br>
@@ -27,9 +27,9 @@
       <form method="post" action="{% url 'abfrage_delete' abfrage.pk %}">
         {% csrf_token %}
         <input type="text" id="delete-confirm" class="input mb-4" placeholder="{{ abfrage }}" autocomplete="off">
-        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
-          <button type="button" class="ca-button-outline" data-close-dialog>{% translate "Abbrechen" %}</button>
-          <button type="submit" id="delete-btn" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);opacity:0.4;cursor:not-allowed;" disabled>{% translate "Endgültig löschen" %}</button>
+        <div class="ca-dialog-actions">
+          <button type="button" class="ca-button-text" data-close-dialog>{% translate "Abbrechen" %}</button>
+          <button type="submit" id="delete-btn" class="ca-button-danger" disabled>{% translate "Endgültig löschen" %}</button>
         </div>
       </form>
     </dialog>
@@ -39,15 +39,11 @@
         document.getElementById('delete-confirm').value = '';
         var btn = document.getElementById('delete-btn');
         btn.disabled = true;
-        btn.style.opacity = '0.4';
-        btn.style.cursor = 'not-allowed';
       });
       document.getElementById('delete-confirm').addEventListener('input', function() {
         var ok = this.value === '{{ abfrage|escapejs }}';
         var btn = document.getElementById('delete-btn');
         btn.disabled = !ok;
-        btn.style.opacity = ok ? '1' : '0.4';
-        btn.style.cursor = ok ? 'pointer' : 'not-allowed';
       });
     </script>
     {% endif %}

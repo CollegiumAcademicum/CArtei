@@ -87,6 +87,15 @@
   </div>
 </footer>
 
+{% comment %} Shared confirmation for every form with data-confirm (#205). The confirm button
+takes data-confirm-label, else the clicked button's text; Abbrechen has focus. {% endcomment %}
+<dialog id="ca-confirm" class="ca-dialog" aria-labelledby="ca-confirm-msg">
+  <p id="ca-confirm-msg" class="ca-confirm-msg"></p>
+  <div class="ca-dialog-actions">
+    <button type="button" class="ca-button-text" data-close-dialog autofocus>{% translate "Abbrechen" %}</button>
+    <button type="button" class="ca-button-danger" id="ca-confirm-ok" data-default="{% translate 'Bestätigen' %}"></button>
+  </div>
+</dialog>
 <script src="{% static 'app/dragdrop.js' %}"></script>
 <script src="{% static 'app/ui.js' %}"></script>
 {% translate "Aktion fehlgeschlagen (HTTP %(status)s) – die Seite wird neu geladen." as msg_http %}{% translate "Aktion fehlgeschlagen – bitte erneut versuchen." as msg_retry %}
@@ -112,6 +121,18 @@ document.addEventListener('click', function(e) {
   if (close) close.closest('.ca-message').remove();
 });
 fadeToasts(document);
+// data-confirm: ask in the shared #ca-confirm dialog, then re-submit the form.
+function askConfirm(f, submitter) {
+  var dlg = document.getElementById('ca-confirm'), ok = document.getElementById('ca-confirm-ok');
+  document.getElementById('ca-confirm-msg').textContent = f.dataset.confirm;
+  ok.textContent = f.dataset.confirmLabel || (submitter && submitter.textContent.trim()) || ok.dataset.default;
+  ok.onclick = function() {
+    dlg.close();
+    f.caConfirmed = true;
+    if (submitter) f.requestSubmit(submitter); else f.requestSubmit();
+  };
+  dlg.showModal();
+}
 document.addEventListener('submit', function(e) {
   var f = e.target;
   if (!f.closest('.ca-main') || f.method.toLowerCase() !== 'post') return;
@@ -120,7 +141,8 @@ document.addEventListener('submit', function(e) {
   // then navigate again. A native submit carries them.
   if (f.dataset.noSwap !== undefined) return;
   e.preventDefault();
-  if (f.dataset.confirm && !confirm(f.dataset.confirm)) return;
+  if (f.dataset.confirm && !f.caConfirmed) { askConfirm(f, e.submitter); return; }
+  delete f.caConfirmed;
   // Busy state: disable the submit button (blocks the double-submit that would
   // otherwise create duplicate LDAP accounts) and show an optional working
   // label. The .ca-main swap below discards the button, so no restore on success.

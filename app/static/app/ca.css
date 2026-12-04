@@ -277,6 +277,28 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .ca-button-outline:hover { background: #f0faf9; }
+/* Destructive action: red outline, filled on hover. Text button: small inline actions. */
+.ca-button-danger {
+  background: white; color: var(--ca-danger); border: 1px solid var(--ca-danger);
+  border-radius: 4px; padding: 0.65rem 1.5rem; font-family: inherit;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.ca-button-danger:hover:not(:disabled) { background: var(--ca-danger); color: white; }
+.ca-button:disabled, .ca-button-outline:disabled, .ca-button-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+.ca-button-text {
+  border: none; background: none; padding: 0.4rem 0.5rem; font-family: inherit;
+  font-size: 0.95rem; font-weight: 600; color: var(--ca-muted); cursor: pointer;
+}
+.ca-button-text:hover { color: var(--ca-text); text-decoration: underline; }
+
+/* Dialogs: the shared data-confirm dialog (base.html) and the type-to-confirm ones. */
+.ca-dialog {
+  border: none; border-radius: 6px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  padding: 1.5rem; max-width: 440px; width: calc(100% - 2rem);
+}
+.ca-dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+.ca-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; }
+.ca-confirm-msg { font-size: 1rem; line-height: 1.5; }
 .ca-button-sm { padding: 0.3rem 0.75rem; font-size: 0.85rem; }
 .ca-input-sm { width: auto; padding: 0.3rem 0.6rem; font-size: 0.85rem; }
 .ca-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
