@@ -55,6 +55,17 @@ a:hover { color: var(--ca-text); }
 /* ── Main ── */
 .ca-main { flex: 1; padding: 0 1.5rem 3rem; }
 
+/* ── Headings, page header, back link ── */
+.ca-h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.25; margin-bottom: 0.75rem; }
+.ca-h2 { font-size: 1.1rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.6rem; }
+* + .ca-h2 { margin-top: 1.5rem; }
+.ca-page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1rem;
+}
+.ca-page-head .ca-h1, .ca-td-header .ca-h1 { margin: 0; }
+.ca-back { display: inline-block; margin-bottom: 0.5rem; font-weight: 600; }
+
 /* ── Card ── */
 .ca-card {
   background: white;
@@ -717,6 +728,8 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-diff-changed td:first-child { box-shadow: inset 3px 0 0 var(--ca-teal); }
 .ca-sublet-sub { font-size: 0.78rem; color: #9a5a10; margin-top: 2px; }
 .cluster-group-header td { background: #efeae0; font-weight: 700; padding: 0.35rem 0.6rem; }
+.ca-results-table { font-size: 0.9rem; }
+.ca-results-table .cluster-group-header a { margin-right: 0.4rem; }
 .ca-grp-tally { font-weight: 400; color: var(--ca-muted); font-size: 0.85rem; }
 
 /* WG list: one <details> per WG, header bar as its summary (collapsed on phones by ui.js). */

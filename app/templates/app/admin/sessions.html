@@ -2,7 +2,7 @@
 {% block title %}Aktive Sitzungen — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
-  <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:0.5rem;">Aktive Sitzungen</h1>
+  <h1 class="ca-h1">Aktive Sitzungen</h1>
   <p style="color:var(--ca-muted);margin-bottom:1.5rem;">
     Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
@@ -53,7 +53,7 @@
   <p style="color:var(--ca-muted);">Keine aktiven Sitzungen.</p>
   {% endfor %}
 
-  <h2 id="session-history" style="font-size:1.15rem;font-weight:700;margin:2rem 0 0.5rem;">Verlauf ({{ history_days }} Tage)</h2>
+  <h2 id="session-history" class="ca-h2">Verlauf ({{ history_days }} Tage)</h2>
   <p style="color:var(--ca-muted);margin-bottom:1rem;">Beendete Sitzungen; ältere Einträge werden automatisch gelöscht.</p>
   {% if history %}
   <div class="ca-scroll-x">
