@@ -1,6 +1,7 @@
 import logging
 from datetime import date, datetime, timezone
 
+import ldap
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -168,7 +169,13 @@ def ag_edit(request: HttpRequest, pk: int, ag_name: str):
             "is_privileged": False,
         })
 
-    members = ldap_utils.get_ag_members(ag_name)
+    # LDAP down: show what is saved and keep statuses editable; member
+    # add/remove needs LDAP, so it is off until it answers again (#187).
+    try:
+        members, ldap_down = ldap_utils.get_ag_members(ag_name), False
+    except ldap.LDAPError:
+        logger.exception("ag_edit: reading members of %s from LDAP failed", ag_name)
+        members, ldap_down, can_manage = [], True, False
     usernames = [m["username"] for m in members]
     tenants_by_username = {
         t.intranet_username: t
@@ -248,6 +255,7 @@ def ag_edit(request: HttpRequest, pk: int, ag_name: str):
         "health_label": dict(_HEALTH_CHOICES).get(health.health) if health else None,
         "readonly": readonly,
         "can_manage": can_manage,
+        "ldap_down": ldap_down,
         "closed": False,
         "is_privileged": is_privileged,
     })
