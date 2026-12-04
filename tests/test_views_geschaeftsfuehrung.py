@@ -171,7 +171,18 @@ def test_table_rows_attach_inputs_to_their_row_form():
     html = _client("admins").get("/admin/geschaeftsfuehrung/").content.decode()
     for row in (f"term-gf-{m.pk}", "term-gf-new", "term-zb-new"):
         assert f'<form id="{row}"' in html
-        assert html.count(f'form="{row}"') == 3  # person, Beginn, Ende
+        assert html.count(f'form="{row}"') == 4  # person, Beginn, Ende + "Abbrechen" (reset)
+        assert html.count(f'type="reset" form="{row}"') == 1
+
+
+@pytest.mark.django_db
+def test_rows_show_as_text_until_edit_and_add_row_is_hidden():
+    m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
+    html = _client("admins").get("/admin/geschaeftsfuehrung/").content.decode()
+    assert '<tr class="ca-term-row" data-edit-scope>' in html  # view mode, not .is-editing
+    assert "01.01.2024" in html and "im Amt" in html
+    assert 'id="term-new-gf" class="ca-term-new is-editing" hidden' in html
+    assert 'data-toggle-hidden="term-new-gf"' in html
 
 
 @pytest.mark.django_db
@@ -179,3 +190,4 @@ def test_row_error_is_shown_inline():
     r = _client("admins").post("/admin/geschaeftsfuehrung/", {"kind": "zb", "tenant": _person().pk,
                                                               "starts_on": "2026-06-01", "ends_on": "2026-05-01"})
     assert "Ende: Das Ende darf nicht vor dem Beginn liegen." in r.content.decode()
+    assert 'id="term-new-zb" class="ca-term-new is-editing">' in r.content.decode()  # stays open

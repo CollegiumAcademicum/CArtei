@@ -1,23 +1,42 @@
 {% load i18n %}
 {% translate "Person" as t_person %}{% translate "Beginn" as t_start %}{% translate "Ende" as t_end %}
-<tr{% if new %} class="ca-term-new"{% endif %}>
-  <td data-label="{% if new %}{% translate "Neu" %}: {% endif %}{{ t_person }}">{{ form.tenant }}</td>
-  <td data-label="{{ t_start }}">{{ form.starts_on }}</td>
-  <td data-label="{{ t_end }}">{{ form.ends_on }}</td>
+{% if new %}
+<tr id="term-new-{{ kind }}" class="ca-term-new is-editing"{% if not form.errors %} hidden{% endif %}>
+{% else %}
+<tr class="ca-term-row{% if form.errors %} is-editing{% endif %}" data-edit-scope>
+{% endif %}
+  <td data-label="{% if new %}{% translate "Neu" %}: {% endif %}{{ t_person }}">
+    {% if not new %}<span class="ca-term-view">{{ obj.tenant.first_name }} {{ obj.tenant.last_name }}</span>{% endif %}
+    <span class="ca-term-edit">{{ form.tenant }}</span>
+  </td>
+  <td data-label="{{ t_start }}">
+    {% if not new %}<span class="ca-term-view">{{ obj.starts_on|date:"d.m.Y" }}</span>{% endif %}
+    <span class="ca-term-edit">{{ form.starts_on }}</span>
+  </td>
+  <td data-label="{{ t_end }}">
+    {% if not new %}<span class="ca-term-view">{% if obj.ends_on %}{{ obj.ends_on|date:"d.m.Y" }}{% else %}<span class="ca-tl-muted">{% translate "im Amt" %}</span>{% endif %}</span>{% endif %}
+    <span class="ca-term-edit">{{ form.ends_on }}</span>
+  </td>
   <td class="ca-term-actions">
-    <form id="{{ form.form_id }}" method="post">
-      {% csrf_token %}
-      <input type="hidden" name="kind" value="{{ kind }}">
-      {% if not new %}<input type="hidden" name="pk" value="{{ obj.pk }}">{% endif %}
-      <button type="submit" class="ca-button ca-button-sm">{% if new %}{% translate "Hinzufügen" %}{% else %}{% translate "Speichern" %}{% endif %}</button>
-    </form>
-    {% if not new %}
-    <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}"
-          data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
-      {% csrf_token %}
-      <button type="submit" class="ca-button-outline ca-button-sm">{% translate "Löschen" %}</button>
-    </form>
-    {% endif %}
+    {% if not new %}<button type="button" class="ca-term-edit-btn ca-term-view" data-edit-toggle>{% translate "✎ Bearbeiten" %}</button>{% endif %}
+    <span class="ca-term-edit">
+      <form id="{{ form.form_id }}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{{ kind }}">
+        {% if not new %}<input type="hidden" name="pk" value="{{ obj.pk }}">{% endif %}
+        <button type="submit" class="ca-button ca-button-sm">{% if new %}{% translate "Hinzufügen" %}{% else %}{% translate "Speichern" %}{% endif %}</button>
+      </form>
+      {% if not new %}
+      <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}"
+            data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
+        {% csrf_token %}
+        <button type="submit" class="ca-button-outline ca-button-sm">{% translate "Löschen" %}</button>
+      </form>
+      <button type="reset" form="{{ form.form_id }}" class="ca-term-edit-btn" data-edit-toggle>{% translate "Abbrechen" %}</button>
+      {% else %}
+      <button type="reset" form="{{ form.form_id }}" class="ca-term-edit-btn" data-toggle-hidden="term-new-{{ kind }}">{% translate "Abbrechen" %}</button>
+      {% endif %}
+    </span>
   </td>
 </tr>
 {% if form.errors %}

@@ -743,18 +743,31 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-history-what { font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; }
 .ca-history-note { font-size: 0.85rem; color: var(--ca-muted); }
 .ca-history-change { font-size: 0.88rem; overflow-wrap: anywhere; }
-/* Geschäftsführung editor (admin/_term_table.html): a card per entry on phones. */
+/* Geschäftsführung editor (admin/_term_table.html): entries show as text until
+   "Bearbeiten" (.is-editing); a card per entry on phones. */
 .ca-term-table { font-size: 0.9rem; }
 .ca-term-table td { vertical-align: middle; }
+.ca-term-table tr:not(.is-editing) .ca-term-edit, .ca-term-table tr.is-editing .ca-term-view { display: none; }
 .ca-term-new { background: #fafafa; }
 .ca-term-actions { white-space: nowrap; text-align: right; }
 .ca-term-actions form { display: inline; }
+.ca-term-edit-btn {
+  border: none; background: none; padding: 0.25rem 0.4rem; font-family: inherit;
+  font-size: 0.85rem; color: var(--ca-muted); cursor: pointer;
+}
+.ca-term-edit-btn:hover { color: var(--ca-teal-dark); text-decoration: underline; }
+.ca-term-add { margin-top: 0.5rem; }
 .ca-term-errors td { color: var(--ca-danger); font-size: 0.85rem; border-top: none; }
 @media (max-width: 768px) {
   .ca-term-table select, .ca-term-table input { width: 100%; }
   .ca-term-table .ca-term-new { border-style: dashed; }
   .ca-term-table .ca-term-errors { border: none; margin-top: -0.5rem; background: none; }
   .ca-term-actions { text-align: left; }
+  /* View mode: the edit button sits top-right of the card. */
+  .ca-term-table tr.ca-term-row:not(.is-editing) .ca-term-actions {
+    position: absolute; top: 0.35rem; right: 0; width: auto; padding: 0.25rem 0.5rem;
+  }
+  .ca-term-table tr.ca-term-row:not(.is-editing) td:first-child { padding-right: 7rem; }
   .ca-term-table td[colspan] { font-weight: 400; }
 }
 
@@ -889,14 +902,9 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ag-undo-add, tr.ag-removing .remove-btn { border-color: #ccc; color: var(--ca-muted); }
 .ag-member-note { color: var(--ca-muted); font-size: 0.8rem; margin: -0.5rem 0 1rem; }
 
-/* Touch screens: controls at least ~40px tall (WCAG 2.5.8 asks 24px, Apple/Google 44/48),
-   checkboxes 20px. min-height also covers buttons whose padding is set inline. Inline text
-   links in running text and lists are exempt (WCAG 2.5.8 inline exception). */
+/* Touch screens: checkboxes/radios 20px and summaries a little taller. Buttons and
+   inputs keep their desktop size (enlarging them read as clunky). */
 @media (pointer: coarse) {
-  .ca-button, .ca-button-outline, .ca-notes-toggle, .ca-logout { min-height: 40px; }
-  a.ca-button, a.ca-button-outline, label.ca-button-outline { display: inline-flex; align-items: center; }
-  .ca-card select, .ca-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) { min-height: 40px; }
-  .ca-card input[type="file"] { line-height: 2.2; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--ca-teal); }
   summary { padding-top: 0.35rem; padding-bottom: 0.35rem; }
   .ca-room-edit-btn { padding: 0.6rem; }

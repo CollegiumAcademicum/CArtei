@@ -2,6 +2,8 @@
 {% comment %}
 One term table on the Geschäftsführung page: a row per entry (inputs attach to
 the row's <form> via form="…", since a form can't wrap a <tr>) plus an add row.
+Entries show as text until "Bearbeiten"; the add row is hidden behind "+ Hinzufügen".
+A form with errors renders already open.
 Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form.
 {% endcomment %}
 <div class="ca-scroll-x">
@@ -19,3 +21,4 @@ Needs: kind ("gf" | "zb"), rows [(obj, form)], new_form.
   </tbody>
 </table>
 </div>
+<button type="button" class="ca-button-outline ca-button-sm ca-term-add" data-toggle-hidden="term-new-{{ kind }}">+ {% translate "Hinzufügen" %}</button>
