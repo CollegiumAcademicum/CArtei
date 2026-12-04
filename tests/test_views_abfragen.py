@@ -406,3 +406,44 @@ def test_new_abfrage_rejects_bad_dates(dates, error):
     assert error in response.content.decode()  # shown as a toast on the re-rendered page
     assert not AGAbfrage.objects.filter(label="Bad").exists()
     assert f'value="{dates["ends_at"]}"'.encode() in response.content  # entered values are kept
+
+
+@pytest.mark.django_db
+def test_ag_edit_ldap_down_shows_message_and_saved_results():
+    # #187: an unreachable LDAP must not 500 the page; saved results stay editable.
+    import ldap
+    from app.models import AGAbfrageResult, Tenant
+    abfrage = _open_abfrage()
+    tenant = Tenant.objects.create(
+        first_name="Lena", last_name="Down", email="ld@ca.de",
+        intranet_username="ld_user", intranet_uuid=uuid.uuid4(),
+    )
+    AGAbfrageResult.objects.create(abfrage=abfrage, ag_name="ag.kueche", tenant=tenant, status="AKTIV")
+    client = Client()
+    client.force_login(_user_in_group("ld_user", "ag.kueche"))
+
+    with patch("app.views.abfragen.ldap_utils.get_ag_members", side_effect=ldap.SERVER_DOWN({})):
+        response = client.get(f"/abfragen/{abfrage.pk}/ag/ag.kueche/")
+    assert response.status_code == 200
+    body = response.content.decode()
+    assert "Mitgliederliste ist gerade nicht abrufbar" in body
+    assert "Lena Down" in body
+    assert not response.context["can_manage"]
+
+
+@pytest.mark.django_db
+def test_ag_edit_ldap_down_post_still_saves_status():
+    import ldap
+    from app.models import AGAbfrageResult, Tenant
+    abfrage = _open_abfrage()
+    tenant = Tenant.objects.create(
+        first_name="T", last_name="D", email="td@ca.de",
+        intranet_username="td_user", intranet_uuid=uuid.uuid4(),
+    )
+    client = Client()
+    client.force_login(_user_in_group("td_user", "ag.kueche"))
+
+    with patch("app.views.abfragen.ldap_utils.get_ag_members", side_effect=ldap.SERVER_DOWN({})):
+        response = client.post(f"/abfragen/{abfrage.pk}/ag/ag.kueche/", {f"status_{tenant.pk}": "AKTIV"})
+    assert response.status_code == 302
+    assert AGAbfrageResult.objects.get(abfrage=abfrage, tenant=tenant).status == "AKTIV"

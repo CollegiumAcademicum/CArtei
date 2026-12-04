@@ -2632,3 +2632,13 @@ msgstr "Account created: %(uid)s — welcome email sent to %(email)s"
 #, python-format
 msgid "%(n)s belegt"
 msgstr "%(n)s occupied"
+
+#: app/templates/app/abfragen/ag_edit.html:28
+msgid ""
+"Die Mitgliederliste ist gerade nicht abrufbar (LDAP). Bereits gespeicherte "
+"Einträge werden angezeigt und können bearbeitet werden; Mitglieder "
+"hinzufügen oder entfernen geht wieder, sobald die Verbindung steht."
+msgstr ""
+"The member list can't be loaded right now (LDAP). Saved entries are shown "
+"and can be edited; adding or removing members works again once the "
+"connection is back."

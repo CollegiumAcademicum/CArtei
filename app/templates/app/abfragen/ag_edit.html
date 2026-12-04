@@ -24,6 +24,9 @@
     </p>
   </div>
 
+  {% if ldap_down %}
+  <div class="ca-message warning">{% blocktranslate trimmed %}Die Mitgliederliste ist gerade nicht abrufbar (LDAP). Bereits gespeicherte Einträge werden angezeigt und können bearbeitet werden; Mitglieder hinzufügen oder entfernen geht wieder, sobald die Verbindung steht.{% endblocktranslate %}</div>
+  {% endif %}
   {% if closed %}
   <div class="ca-message warning">{% translate "Diese Abfrage ist geschlossen. Bearbeitungen sind nicht mehr möglich." %}</div>
   {% elif readonly %}
