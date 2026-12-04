@@ -2,11 +2,11 @@
 {% load i18n tenant_extras %}
 {% block title %}{{ wg.name }} — CArtei{% endblock %}
 {% block content %}
-<div class="ca-card" style="max-width:1100px;margin:1.5rem auto;">
+<div class="ca-card ca-maxw-1100 mb-5">
   <h1 class="ca-h1">{{ wg.name }}</h1>
   <p style="color:var(--ca-muted);margin:.2rem 0 1rem;">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
 
-  <form method="get" class="ca-inline-form" style="margin:0 0 1rem;">
+  <form method="get" class="ca-inline-form mt-0 mb-4 mx-0">
     <label for="as_of" class="ca-field-label m-0">{% translate "Stichtag" %}</label>
     <input type="date" id="as_of" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="ca-input ca-input-sm">
     <button type="submit" class="ca-button ca-button-sm">{% translate "Anzeigen" %}</button>
@@ -17,7 +17,7 @@
     {% if rollup %}
     <div>{% blocktranslate trimmed with met=rollup.met total=rollup.total %}<strong>{{ met }} von {{ total }}</strong> erfüllen ihr Engagement{% endblocktranslate %}
       <span class="ca-muted">({% translate "Abfrage" %} {{ rollup.abfrage.label|default:rollup.abfrage.date }})</span></div>
-    <div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;">
+    <div class="mt-2 ca-flex ca-wrap ca-gap-2">
       {% for row in rollup.rows %}
       <span class="badge badge-{{ row.status }}">{{ row.label }}: {{ row.count }}</span>
       {% endfor %}
@@ -30,9 +30,9 @@
   {% endif %}
 
   {# WG-level shared spaces #}
-  <details id="section-gemeinschaft" class="ca-collapse" style="margin-bottom:1.5rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;">
-    <summary style="font-weight:600;cursor:pointer;">{% translate "Gemeinschaftsflächen" %}</summary>
-    <p style="font-weight:500;margin:.75rem 0 .4rem;">{% translate "Ausstattung" %}</p>
+  <details id="section-gemeinschaft" class="ca-collapse ca-panel mb-5">
+    <summary class="has-text-weight-semibold is-clickable">{% translate "Gemeinschaftsflächen" %}</summary>
+    <p class="ca-subhead mt-3">{% translate "Ausstattung" %}</p>
     <p class="ca-muted">{% translate "Ausstattung der Gemeinschaftsflächen folgt in einem späteren Schritt." %}</p>
     <hr class="ca-hr">
     {% translate "Schäden an Gemeinschaftsflächen (WG)" as t_wg_damages %}
@@ -43,16 +43,16 @@
       {% url 'wg_damage_add' wg.id as wg_add_url %}
       {% include "app/_damages.html" with open_damages=wg_damages_open fixed_damages=wg_damages_fixed add_url=wg_add_url lines=wg_damage_lines sizes=damage_sizes can_fix=False kind="wg" next=request.path title=t_wg_damages %}
     {% else %}
-      <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Schäden" %}</p>
+      <p class="ca-subhead">{% translate "Schäden" %}</p>
       <p class="ca-muted">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}
   </details>
 
   {% for r in rooms %}
-  <details id="room-{{ r.room.pk }}" class="ca-collapse" style="margin-bottom:1rem;border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem;" {% if r.cform.errors %}open{% endif %}>
-    <summary style="font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.75rem;">
+  <details id="room-{{ r.room.pk }}" class="ca-collapse ca-panel mb-4" {% if r.cform.errors %}open{% endif %}>
+    <summary class="has-text-weight-semibold is-clickable ca-flex ca-items-center ca-gap-3">
       <span>{{ r.room.name }}</span>
-      <span style="color:var(--ca-muted);font-weight:400;font-size:.9rem;">{{ r.room.size_sqm }} m²</span>
+      <span class="ca-muted has-text-weight-normal ca-small">{{ r.room.size_sqm }} m²</span>
       <span class="ml-auto">
         {% if r.active_count %}<span class="ca-pill ca-pill-green">{% blocktranslate with n=r.active_count %}belegt ({{ n }}){% endblocktranslate %}</span>
         {% else %}<span class="ca-pill ca-pill-no">{% translate "frei" %}</span>{% endif %}
@@ -60,7 +60,7 @@
     </summary>
 
     {# Ausstattung #}
-    <p style="font-weight:500;margin:.75rem 0 .4rem;">{% translate "Ausstattung" %}</p>
+    <p class="ca-subhead mt-3">{% translate "Ausstattung" %}</p>
     {% if r.fform %}
     <form method="post" class="ca-inline-form ca-furniture-form">
       {% csrf_token %}
@@ -77,7 +77,7 @@
 
     {# Bewohner*innen #}
     <hr class="ca-hr">
-    <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Bewohner*innen" %}</p>
+    <p class="ca-subhead">{% translate "Bewohner*innen" %}</p>
     {% if can_edit_rooms %}
       {% for c in r.active_cards %}
       <div class="wg-current">
@@ -89,7 +89,7 @@
       {% endfor %}
       {% if r.past_cards %}
       <details class="ca-collapse mt-3">
-        <summary style="cursor:pointer;list-style:none;font-weight:500;">
+        <summary class="is-clickable ca-no-marker has-text-weight-medium">
           {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %} ▾
         </summary>
         <div style="margin-top:.4rem;">
@@ -104,8 +104,8 @@
       {% endif %}
       {% if r.cform %}
       <details class="ca-collapse mt-3" {% if r.cform.errors %}open{% endif %}>
-        <summary style="cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;">
-          <span class="ca-button-outline" style="padding:.1rem .55rem;font-size:1.1rem;border-radius:4px;line-height:1.4;">+</span>
+        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+          <span class="ca-button-outline ca-plus-icon">+</span>
           <span class="ca-small ca-muted">{% translate "Bewohner*in zuordnen" %}</span>
         </summary>
         {% if r.cform.errors %}<div class="ca-danger ca-small mt-2">{{ r.cform.errors }}</div>{% endif %}
@@ -183,7 +183,7 @@
       {% url 'room_damage_add' r.room.id as room_add_url %}
       {% include "app/_damages.html" with open_damages=r.room.damages_open fixed_damages=r.room.damages_fixed add_url=room_add_url lines=room_damage_lines sizes=damage_sizes can_fix=False kind="room" next=request.path title=t_room_damages %}
     {% else %}
-      <p style="font-weight:500;margin:.25rem 0 .4rem;">{% translate "Schäden" %}</p>
+      <p class="ca-subhead">{% translate "Schäden" %}</p>
       <p class="ca-muted">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}
     {% if can_conduct_handover %}

@@ -84,6 +84,52 @@ a:hover { color: var(--ca-text); }
 .ca-xsmall { font-size: 0.8rem !important; }
 .ca-w-full { width: 100% !important; }
 .ca-hr { margin: 0.75rem 0; border: none; border-top: 1px solid #eee; }
+.ca-success { color: #1c6b3a !important; }
+.ca-warn { color: #b26a00 !important; }
+.ca-inherit-color { color: inherit !important; }
+
+/* Layout helpers: deliberately not !important, so JS can still set style.display. */
+.ca-flex { display: flex; }
+.ca-inline-flex { display: inline-flex; }
+.ca-block { display: block; }
+.ca-inline { display: inline; }
+.ca-items-center { align-items: center; }
+.ca-items-baseline { align-items: baseline; }
+.ca-justify-end { justify-content: flex-end; }
+.ca-justify-between { justify-content: space-between; }
+.ca-wrap { flex-wrap: wrap; }
+.ca-grow { flex: 1; }
+.ca-shrink-0 { flex-shrink: 0; }
+.ca-gap-1 { gap: 0.25rem; }
+.ca-gap-2 { gap: 0.4rem; }
+.ca-gap-3 { gap: 0.75rem; }
+.ca-minw { min-width: 9rem; }
+.ca-no-marker { list-style: none; }
+.ca-no-marker::-webkit-details-marker { display: none; }
+/* !important: they narrow .ca-card, which sets max-width later in this file. */
+.ca-maxw-560 { max-width: 560px !important; }
+.ca-maxw-640 { max-width: 640px !important; }
+.ca-maxw-720 { max-width: 720px !important; }
+.ca-maxw-1100 { max-width: 1100px !important; }
+
+/* Small shared components (formerly inline). The button modifiers use !important
+   because .ca-button / .ca-button-outline are defined later with the same specificity. */
+.ca-panel { border: 1px solid #ddd; border-radius: 8px; padding: 0.5rem 1rem; }
+.ca-subsection { margin-top: 0.5rem; border-top: 1px dashed #e0e0e0; padding-top: 0.4rem; }
+.ca-subhead { font-weight: 500; margin: 0.25rem 0 0.4rem; }
+.ca-mini-table { width: 100%; border-collapse: collapse; margin: 0.25rem 0 0.75rem; font-size: 0.9rem; }
+.ca-mini-th { text-align: left; padding: 0.25rem 0.5rem; }
+.ca-note-input { flex: 1; font-size: 0.9rem; border: 1px solid #ddd; border-radius: 4px; padding: 0.3rem 0.5rem; }
+.ca-send-btn { padding: 0.45rem 0.65rem !important; font-size: 1.1rem !important; line-height: 1; flex-shrink: 0; }
+.ca-plus-icon { padding: 0.1rem 0.55rem !important; font-size: 1.1rem !important; border-radius: 4px; line-height: 1.4; }
+.ca-button-xs { font-size: 0.8rem !important; padding: 0.1rem 0.4rem !important; }
+.ca-button-danger { color: var(--ca-danger) !important; border-color: var(--ca-danger) !important; }
+.ca-button-xs.ca-button-danger { padding: 0.05rem 0.35rem !important; }
+.ca-disabled { opacity: 0.4; cursor: not-allowed; }
+.ca-dialog {
+  border: none; border-radius: 6px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  padding: 2rem; max-width: 420px; width: 100%;
+}
 
 /* ── Card ── */
 .ca-card {
