@@ -62,14 +62,17 @@
     {# Ausstattung #}
     <p class="ca-subhead mt-3">{% translate "Ausstattung" %}</p>
     {% if r.fform %}
-    <form method="post" class="ca-inline-form ca-furniture-form">
+    <form method="post" class="ca-inline-form ca-furniture-form" data-dirty-form>
       {% csrf_token %}
       <input type="hidden" name="furniture_room_id" value="{{ r.room.pk }}">
       {% for f in r.fform %}
       {% if f.widget_type == "checkbox" %}<label class="ca-check">{{ f }} {{ f.label }}</label>
       {% else %}<label class="ca-furniture-size">{{ f.label }} {{ f }}</label>{% endif %}
       {% endfor %}
-      <button type="submit" class="ca-button ca-button-sm">{% translate "Ausstattung speichern" %}</button>
+      <span class="ca-dirty-actions">
+        <button type="submit" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
+        <button type="reset" class="ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
+      </span>
     </form>
     {% else %}
     <p style="color:var(--ca-muted);margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-muted">{% translate "keine" %}</span>{% endif %}</p>

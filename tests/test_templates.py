@@ -129,3 +129,15 @@ def test_destructive_buttons_are_confirmed():
             if "data-confirm=" not in form.split(">", 1)[0] and not in_dialog:
                 unconfirmed.append(f"{p}:{s.count(chr(10), 0, m.start()) + 1}")
     assert unconfirmed == []
+
+
+def test_editing_patterns():
+    # #207: records show an always-visible "✎ Bearbeiten"; new records sit behind "+ …";
+    # forms show Speichern/Zurücksetzen only once dirty.
+    css = Path("app/static/app/ca.css").read_text()
+    assert ".ca-room-assignment:hover .ca-room-edit-btn" not in css
+    damages = Path("app/templates/app/_damages.html").read_text()
+    assert '<details class="ca-damage-add-toggle">' in damages and "data-close-details" in damages
+    wg = Path("app/templates/app/wg_detail.html").read_text()
+    assert "data-dirty-form" in wg and 'class="ca-dirty-actions"' in wg
+    assert "data-dirty-form" in Path("app/static/app/ui.js").read_text()
