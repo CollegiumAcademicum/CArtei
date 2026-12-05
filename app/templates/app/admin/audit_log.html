@@ -46,7 +46,7 @@
         <td data-label="Von">{{ e.h.changed_by }} <span class="ca-tl-muted">({{ e.h.change_source }})</span></td>
         <td class="ca-audit-change ca-stack-block" data-label="Änderung">
           {% if e.deleted %}
-            <details><summary class="ca-audit-deleted">gelöscht</summary>
+            <details class="ca-collapse"><summary class="ca-audit-deleted">gelöscht</summary>
               {% for c in e.changes %}<div><code>{{ c.field }}</code>: {{ c.before|default_if_none:"—" }}</div>{% endfor %}
             </details>
           {% else %}

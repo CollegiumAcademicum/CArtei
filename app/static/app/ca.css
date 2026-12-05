@@ -401,6 +401,13 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
 .ca-collapse[open]::details-content { block-size: auto; }
 .ca-collapse > summary { list-style: none; }
 .ca-collapse > summary::-webkit-details-marker { display: none; }
+/* One chevron for every collapsible (#212): ▸ closed, turned to ▾ when open. "+ …" add
+   toggles opt out with .ca-no-chevron. */
+.ca-collapse > summary:not(.ca-no-chevron)::before {
+  content: "▸"; display: inline-block; width: 0.8em; margin-right: 0.3rem;
+  color: var(--ca-teal-dark); transition: transform 0.2s ease;
+}
+.ca-collapse[open] > summary:not(.ca-no-chevron)::before { transform: rotate(90deg); }
 
 /* ── Messages (Django flash messages) ── */
 /* Page messages as toasts: fixed bottom right, above everything but modals. */
@@ -940,8 +947,6 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
   list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem;
 }
 .ca-wg-head::-webkit-details-marker { display: none; }
-.ca-wg-head::before { content: "▸"; color: var(--ca-teal-dark); }
-.ca-wg[open] > .ca-wg-head::before { content: "▾"; }
 .ca-wg-table { font-size: 0.9rem; }
 .ca-wg-table th { text-align: left; }
 @media (max-width: 768px) {

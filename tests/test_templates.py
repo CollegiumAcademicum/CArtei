@@ -137,7 +137,7 @@ def test_editing_patterns():
     css = Path("app/static/app/ca.css").read_text()
     assert ".ca-room-assignment:hover .ca-room-edit-btn" not in css
     damages = Path("app/templates/app/_damages.html").read_text()
-    assert '<details class="ca-damage-add-toggle">' in damages and "data-close-details" in damages
+    assert '<details class="ca-collapse ca-damage-add-toggle">' in damages and "data-close-details" in damages
     wg = Path("app/templates/app/wg_detail.html").read_text()
     assert "data-dirty-form" in wg and 'class="ca-dirty-actions"' in wg
     assert "data-dirty-form" in Path("app/static/app/ui.js").read_text()
@@ -188,3 +188,16 @@ def test_one_notes_component():
     for name, n in [("tenant_detail.html", 2), ("_room_assignment_edit.html", 1)]:
         s = Path("app/templates/app", name).read_text()
         assert s.count('{% include "app/_notes.html"') == n and s.count('{% include "app/_notes_toggle.html"') == n, name
+
+
+def test_one_collapsible_pattern():
+    # #212: every app <details> is a .ca-collapse (CSS draws the ▸/▾ chevron); the landing
+    # page keeps its own toggles. No hand-typed ▾ in summaries.
+    for p in Path("app/templates").rglob("*.html"):
+        if p.name == "landing.html":
+            continue
+        s = "\n".join(line for line in p.read_text().splitlines() if "//" not in line)  # skip JS comments
+        for tag in re.findall(r"<details\b[^>]*>", s):
+            assert "ca-collapse" in tag, (p, tag)
+        assert not re.search(r"▾\s*</summary>|▾\n\s*</summary>", s), p
+    assert ".ca-collapse > summary:not(.ca-no-chevron)::before" in Path("app/static/app/ca.css").read_text()

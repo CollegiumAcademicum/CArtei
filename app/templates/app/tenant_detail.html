@@ -102,7 +102,7 @@
       {% if past_assignment_cards %}
       <details class="ca-collapse mt-3">
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
-          {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }}) ▾
+          {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }})
         </summary>
         <div style="margin-top:.4rem;">
         {% for assignment, aform in past_assignment_cards %}
@@ -113,7 +113,7 @@
       {% endif %}
       {% if can_create_room %}
       <details class="ca-collapse mt-3" {% if new_room_form.errors %}open{% endif %}>
-        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+        <summary class="is-clickable ca-no-marker ca-no-chevron ca-inline-flex ca-items-center ca-gap-2">
           <span class="ca-button-outline ca-plus-icon">+</span>
           <span class="ca-small ca-muted">{% translate "Zimmer zuordnen" %}</span>
         </summary>
@@ -350,7 +350,7 @@
 
   {% if can_see_documents %}
   <details id="section-documents" class="ca-collapse ca-panel mt-4">
-    <summary class="is-clickable has-text-weight-semibold ca-flex ca-wrap ca-items-center ca-gap-2">
+    <summary class="is-clickable has-text-weight-semibold ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Rechtsdokumente" %}</span>
       {% for g in document_groups %}{% if g.type == "vertraulichkeitserklaerung" %}<span class="ca-pill ca-pill-{{ clearance.color }}" title="{{ clearance.tooltip }}">{{ g.short }}</span>{% else %}<span class="ca-pill {% if g.has_active %}ca-pill-green{% else %}ca-pill-red{% endif %}" title="{{ g.label }}{% if not g.has_active %} – {% translate "noch nicht unterschrieben" %}{% endif %}">{{ g.short }}</span>{% endif %}{% endfor %}
     </summary>

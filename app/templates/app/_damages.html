@@ -56,8 +56,8 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
   {% endif %}
 
   {% if add_url %}
-  <details class="ca-damage-add-toggle">
-    <summary class="ca-button-outline ca-button-sm ca-no-marker">+ {% translate "Schaden erfassen" %}</summary>
+  <details class="ca-collapse ca-damage-add-toggle">
+    <summary class="ca-button-outline ca-button-sm ca-no-chevron">+ {% translate "Schaden erfassen" %}</summary>
     <form method="post" action="{{ add_url }}" enctype="multipart/form-data" class="ca-inline-form ca-damage-add">
       {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
       <select name="line" required class="ca-input ca-input-sm ca-damage-line" aria-label="{% translate 'Schaden' %}">
