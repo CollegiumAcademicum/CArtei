@@ -65,6 +65,7 @@
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
         <span class="section-actions" style="display:none;gap:.4rem;align-items:center;">
+          <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
           <button type="submit" form="form-{{ section.key }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
           <button type="button" class="revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
         </span>

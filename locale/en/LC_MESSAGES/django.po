@@ -2660,3 +2660,7 @@ msgstr "Delete note?"
 
 msgid "Notiz löschen"
 msgstr "Delete note"
+
+
+msgid "Ungespeicherte Änderungen"
+msgstr "Unsaved changes"
