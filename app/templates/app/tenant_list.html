@@ -1,24 +1,24 @@
 {% extends "app/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Bewohner*innen" %} — CArtei{% endblock %}
+{% block title %}{% translate "Bewohnende" %} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card">
   <div class="ca-page-head">
-    <h1 class="ca-h1">{% translate "Bewohner*innen" %}</h1>
+    <h1 class="ca-h1">{% translate "Bewohnende" %}</h1>
     <span style="color:var(--ca-muted);font-size:0.9rem;display:flex;align-items:center;gap:1rem;">
-      {% if can_create_tenant %}<a href="{% url 'tenant_create' %}" class="ca-button ca-button-sm">+ {% translate "Neue*r Bewohner*in" %}</a>{% endif %}
+      {% if can_create_tenant %}<a href="{% url 'tenant_create' %}" class="ca-button ca-button-sm">+ {% translate "Neue Person" %}</a>{% endif %}
       <span><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span>
     </span>
   </div>
 
   <div class="ca-tl-layout">
-    {# ---------------- LEFT RAIL: view controls (server round-trip) ---------------- #}
+    {# ---------------- LEFT RAIL: view controls, applied on change (#209) ---------------- #}
     <aside class="ca-tl-rail">
       <button type="button" class="ca-button-outline ca-button-sm ca-rail-toggle" data-rail-toggle aria-expanded="false">{% translate "Ansicht & Spalten" %} <span aria-hidden="true">▾</span></button>
       <div class="ca-rail-body">
       <form method="get" id="scope-form">
         <div class="ca-facet">
-          <h5>{% translate "Bewohner*innen" %}</h5>
+          <h5>{% translate "Bewohnende" %}</h5>
           <div class="select is-small ca-w-full">
             <select name="residents" data-autosubmit class="ca-w-full">
               <option value="active" {% if residents == "active" %}selected{% endif %}>{% translate "Aktuelle" %}</option>
@@ -46,10 +46,9 @@
         <div class="ca-facet">
           <h5>{% translate "Vergleich" %}</h5>
           <label class="ca-facet-line">{% translate "von" %}
-            <input type="date" name="diff_from" value="{{ diff_from|date:'Y-m-d' }}" class="input is-small"></label>
+            <input type="date" name="diff_from" value="{{ diff_from|date:'Y-m-d' }}" class="input is-small" data-autosubmit></label>
           <label class="ca-facet-line">{% translate "bis (leer: heute)" %}
-            <input type="date" name="diff_to" value="{% if diff_active %}{{ diff_to|date:'Y-m-d' }}{% endif %}" class="input is-small"></label>
-          <button type="submit" class="ca-button ca-button-sm mt-2">{% translate "Vergleichen" %}</button>
+            <input type="date" name="diff_to" value="{% if diff_active %}{{ diff_to|date:'Y-m-d' }}{% endif %}" class="input is-small" data-autosubmit></label>
           {% if diff_active %}<a href="?residents={{ residents }}" class="ca-facet-line">{% translate "Vergleich beenden" %}</a>{% endif %}
         </div>
         {% endif %}
@@ -69,11 +68,10 @@
           <h5>{% translate "Abfragen (Engagement)" %}</h5>
           {% for a in abfragen %}
           <label class="ca-facet-line"><input type="checkbox" name="surveys" value="{{ a.pk }}"
-            {% if a.pk in selected_ids %}checked{% endif %}> {{ a }}</label>
+            {% if a.pk in selected_ids %}checked{% endif %} data-autosubmit> {{ a }}</label>
           {% empty %}
           <span class="ca-muted">{% translate "Keine Abfragen vorhanden." %}</span>
           {% endfor %}
-          <button type="submit" class="ca-button ca-button-sm mt-2">{% translate "Anwenden" %}</button>
         </div>
         {% endif %}
       </form>
@@ -101,7 +99,7 @@
     {# ---------------- MAIN: overview table ---------------- #}
     <div class="ca-tl-main">
       {% if diff_active %}
-      <p class="ca-diff-note">{% blocktranslate trimmed with a=diff_from|date:"d.m.Y" b=diff_to|date:"d.m.Y" %}
+      <p class="ca-diff-note">{% blocktranslate trimmed with a=diff_from|date:"Y-m-d" b=diff_to|date:"Y-m-d" %}
         Änderungen zwischen {{ a }} und {{ b }}: Belegung, Rechtsdokumente und Nachweise, soweit du sie sehen darfst.
       {% endblocktranslate %}</p>
       {% endif %}
@@ -110,7 +108,7 @@
         {% for g in summary %}
         <div style="padding:0.4rem 0;border-bottom:1px solid #ece7dc;">
           <span class="has-text-weight-bold">{% if g.cluster %}Cluster {{ g.cluster }}{% else %}{% translate "kein Cluster" %}{% endif %}</span>
-          <span class="ca-muted">— {% blocktranslate count n=g.count %}{{ n }} Bewohner*in{% plural %}{{ n }} Bewohner*innen{% endblocktranslate %}</span>
+          <span class="ca-muted">— {% blocktranslate count n=g.count %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span>
           {% for s in g.surveys %}
           <div style="font-size:0.85rem;margin-top:0.15rem;">
             <span class="ca-muted">{{ s.abfrage }}:</span>
@@ -172,7 +170,7 @@
             {% endfor %}
           {% else %}
             {% for row in rows %}{% include "app/_tenant_row.html" %}{% empty %}
-            <tr><td>{% translate "Keine Bewohner*innen gefunden." %}</td></tr>
+            <tr><td>{% translate "Keine Bewohnenden gefunden." %}</td></tr>
             {% endfor %}
           {% endif %}
           </tbody>

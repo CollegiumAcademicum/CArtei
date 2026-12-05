@@ -31,7 +31,7 @@
   <div class="ca-message info">{% if abfrage.can_ag_edit %}{% translate "Nur Ansicht: Bewertungen trägt die AG selbst ein." %}{% else %}{% translate "Diese Abfrage ist geschlossen – nur Ansicht." %}{% endif %}</div>
   <p class="mb-4">{% translate "nicht angegeben" as t_unset %}<strong>{% translate "Gesamtzustand" %}:</strong> {{ health_label|default:t_unset }}{% if health.note %} – {{ health.note }}{% endif %}</p>
   <table class="table is-fullwidth is-striped ca-stack-table ca-small">
-    <thead><tr><th>{% translate "Bewohner:in" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Person" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz" %}</th></tr></thead>
     <tbody>
     {% for row in rows %}
     <tr>
@@ -61,7 +61,7 @@
     <div class="ca-scroll-x">
       <table class="table is-fullwidth is-striped ca-stack-table ca-small">
         <thead>
-          <tr><th>{% translate "Bewohner:in" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz (optional)" %}</th>{% if can_manage %}<th></th>{% endif %}</tr>
+          <tr><th>{% translate "Person" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz (optional)" %}</th>{% if can_manage %}<th></th>{% endif %}</tr>
         </thead>
         <tbody id="ag-rows">
         {% for row in rows %}
@@ -98,12 +98,12 @@
 
     <div style="margin-top:0.5rem;margin-bottom:1.5rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
       <select id="add-tenant-select" class="input is-small ca-mobile-full" style="max-width:340px;">
-        <option value="">{% translate "Weitere:n Bewohner:in hinzufügen …" %}</option>
+        <option value="">{% translate "Weitere Person hinzufügen …" %}</option>
         {% for t in all_tenants %}
         <option value="{{ t.pk }}" data-name="{{ t.first_name }} {{ t.last_name }}" data-uid="{{ t.intranet_username|default:'' }}">{{ t.last_name }}, {{ t.first_name }} ({{ t.intranet_username }})</option>
         {% endfor %}
       </select>
-      <button type="button" class="ca-button-sm" id="add-tenant-btn">{% translate "Hinzufügen" %}</button>
+      <button type="button" class="ca-button-outline ca-button-sm" id="add-tenant-btn">{% translate "Hinzufügen" %}</button>
     </div>
 
     <template id="ag-row-tpl">
@@ -127,6 +127,7 @@
     {% endif %}
 
     <div class="ca-form-actions" style="display:none;gap:.5rem;align-items:center;">
+      <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
       <button type="submit" class="ca-button">{% translate "Speichern" %}</button>
       <button type="button" id="ag-revert" class="ca-button-outline">{% translate "Zurücksetzen" %}</button>
     </div>

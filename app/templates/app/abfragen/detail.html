@@ -12,11 +12,11 @@
         &nbsp;·&nbsp; {% translate "Nachfrist" %}: {{ abfrage.grace_ends_at }}
       </p>
       <p class="mt-3">
-        <a href="{% url 'abfrage_tenants' abfrage.pk %}" class="has-text-weight-semibold">{% translate "Alle Bewohner:innen" %} →</a>
+        <a href="{% url 'abfrage_tenants' abfrage.pk %}" class="has-text-weight-semibold">{% translate "Alle Bewohnenden" %} →</a>
       </p>
     </div>
     {% if is_privileged %}
-    <button type="button" class="ca-logout" style="color:var(--ca-danger);border-color:var(--ca-danger);" data-show-modal="delete-dialog">{% translate "Löschen" %}</button>
+    <button type="button" class="ca-button-danger ca-button-sm" data-show-modal="delete-dialog">{% translate "Löschen" %}</button>
 
     <dialog id="delete-dialog" class="ca-dialog">
       <h2 class="ca-h2">{% translate "Abfrage löschen" %}</h2>
@@ -54,7 +54,7 @@
   <h2 class="ca-h2">{% translate "Ergebnisse nach AG" %}</h2>
   {% if ags %}
   <table class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline ca-results-table">
-    <thead><tr><th>{% translate "Bewohner:in" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Person" %}</th><th>{% translate "Status" %}</th><th>{% translate "Notiz" %}</th></tr></thead>
     {% for ag in ags %}
     <tbody>
       <tr class="cluster-group-header"><td colspan="3">

@@ -41,7 +41,7 @@ class NoteSourceGroup(models.TextChoices):
 
 
 class NoteSubjectType(models.TextChoices):
-    TENANT = "tenant", _("Bewohner:in")
+    TENANT = "tenant", _("Person")
     CLUSTER = "cluster", _("Cluster")
     WG = "wg", _("WG")
     ROOM_ASSIGNMENT = "room_assignment", _("Zimmerbelegung")
@@ -247,7 +247,7 @@ class TenantRoomAssignment(models.Model):
 class EnrollmentType(models.TextChoices):
     STUDY = "STUDY", _("Studium")
     APPRENTICESHIP = "APPRENTICESHIP", _("Ausbildung")
-    SCHUELER = "SCHUELER", _("Schüler*in")
+    SCHUELER = "SCHUELER", _("Schülerin")
     FSJ = "FSJ", _("Freiwilliges Soziales Jahr")
 
 

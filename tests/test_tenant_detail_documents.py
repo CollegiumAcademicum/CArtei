@@ -47,7 +47,7 @@ def test_detail_lists_mietvertrag_in_rechtsdokumente(client, owner):
     assert "mietbedingungen" in groups
     html = resp.content.decode()
     assert "v.pdf" in html
-    assert "Mieter*in 01.08.2026" in html
+    assert "Mietende Person 2026-08-01" in html
 
 
 def test_detail_shows_missing_type_when_no_active_doc(client, owner):

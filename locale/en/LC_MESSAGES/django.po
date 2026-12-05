@@ -298,9 +298,6 @@ msgstr "Cluster speakers"
 msgid "Belegung"
 msgstr "Room allocation"
 
-msgid "Bewohner:in"
-msgstr "Resident"
-
 msgid "Cluster"
 msgstr "Cluster"
 
@@ -324,7 +321,7 @@ msgstr "Studies"
 msgid "Ausbildung"
 msgstr "Apprenticeship"
 
-msgid "Schüler*in"
+msgid "Schülerin"
 msgstr "School student"
 
 msgid "Freiwilliges Soziales Jahr"
@@ -586,8 +583,8 @@ msgid "Briefkastenliste Neubau"
 msgstr "Mailbox list new building"
 
 msgid ""
-"Aktuelle Bewohner*innen mit Zustimmung, alphabetisch sortiert, als "
-"druckfertige PDF."
+"Aktuelle Bewohnende mit Zustimmung, alphabetisch sortiert, als druckfertige "
+"PDF."
 msgstr ""
 "Current tenants with agreement, sorted alphabetically, as print-ready PDF."
 
@@ -725,7 +722,7 @@ msgstr "Remove"
 msgid "Wieder hinzufügen"
 msgstr "Add back"
 
-msgid "Weitere:n Bewohner:in hinzufügen …"
+msgid "Weitere Person hinzufügen …"
 msgstr "Add another resident …"
 
 msgid "Hinzufügen"
@@ -768,7 +765,7 @@ msgstr "no intranet account – rating only"
 msgid "Endet"
 msgstr "Ends"
 
-msgid "Alle Bewohner:innen"
+msgid "Alle Bewohnenden"
 msgstr "All residents"
 
 msgid "Löschen"
@@ -842,7 +839,7 @@ msgstr "Official deadline"
 msgid "Erstellen"
 msgstr "Create"
 
-msgid "Bewohner:innen"
+msgid "Bewohnende"
 msgstr "Residents"
 
 msgid "Ergebnis(se)"
@@ -851,7 +848,7 @@ msgstr "Result(s)"
 msgid "Ausreichend?"
 msgstr "Sufficient?"
 
-msgid "Keine aktiven Bewohner:innen."
+msgid "Keine aktiven Bewohnenden."
 msgstr "No active residents."
 
 #, python-format
@@ -892,7 +889,7 @@ msgid "Hinweis anzeigen"
 msgstr "Show hint"
 
 msgid ""
-"Anteil FLINTA unter den aktuell im CA wohnenden Mieter:innen (mit laufender "
+"Anteil FLINTA unter den aktuell im CA wohnenden Mietenden (mit laufender "
 "Zimmerbelegung)."
 msgstr ""
 "Share of FLINTA among the tenants currently living at the CA (with an "
@@ -902,25 +899,24 @@ msgid "Azubi-Quote"
 msgstr "Apprentice share"
 
 msgid ""
-"Anteil Azubis unter den aktuell im CA wohnenden Mieter:innen (mit laufender "
+"Anteil Azubis unter den aktuell im CA wohnenden Mietenden (mit laufender "
 "Zimmerbelegung)."
 msgstr ""
 "Share of apprentices among the tenants currently living at the CA (with an "
 "ongoing room assignment)."
 
-msgid "Aktuelle Mieter*innen"
+msgid "Aktuelle Mietende"
 msgstr "Current tenants"
 
 msgid ""
-"Mieter:innen mit heute laufender Zimmerbelegung (eingezogen, nicht "
-"ausgezogen)."
+"Mietende mit heute laufender Zimmerbelegung (eingezogen, nicht ausgezogen)."
 msgstr ""
 "Tenants with a room assignment running today (moved in, not moved out)."
 
 msgid "All-Time Mietende"
 msgstr "All-time tenants"
 
-msgid "Alle je erfassten Mieter:innen, unabhängig von Ein- oder Auszug."
+msgid "Alle je erfassten Mietenden, unabhängig von Ein- oder Auszug."
 msgstr "Every tenant ever recorded, regardless of move-in or move-out."
 
 msgid "Berechtigungen"
@@ -954,7 +950,7 @@ msgstr "Edit management"
 
 msgid ""
 "Importiert neue Mitglieder aus der LDAP-Gruppe "
-"<code>confidentiality_clearance</code> als Mieter*innen. Bestehende Einträge "
+"<code>confidentiality_clearance</code> als Mietende. Bestehende Einträge "
 "werden nicht überschrieben."
 msgstr ""
 "Imports new members of the LDAP group <code>confidentiality_clearance</code> "
@@ -966,20 +962,20 @@ msgstr "Start sync"
 msgid "Sitzungen"
 msgstr "Sessions"
 
-msgid "Einzelne Geräte verwalten oder alle Nutzer*innen abmelden."
+msgid "Einzelne Geräte verwalten oder alle Nutzenden abmelden."
 msgstr "Manage individual devices or log out all users."
 
 msgid "Aktive Sitzungen verwalten"
 msgstr "Manage active sessions"
 
 msgid ""
-"<strong>Alle</strong> Sitzungen ungültig machen meldet jede*n ab — dich "
+"<strong>Alle</strong> Sitzungen ungültig machen meldet alle ab — dich "
 "selbst eingeschlossen."
 msgstr ""
 "Invalidating <strong>all</strong> sessions logs everyone out — including you."
 
 msgid ""
-"Wirklich alle Sitzungen ungültig machen? Alle Nutzer*innen werden abgemeldet."
+"Wirklich alle Sitzungen ungültig machen? Alle Nutzenden werden abgemeldet."
 msgstr "Really invalidate all sessions? All users will be logged out."
 
 msgid "Alle Sitzungen ungültig machen"
@@ -989,11 +985,11 @@ msgid "Benutzerübernahme"
 msgstr "Impersonation"
 
 msgid ""
-"Als eine*n andere*n Nutzer*in arbeiten, um ihre Sicht zu sehen. Jede "
-"Übernahme wird protokolliert."
+"Als andere Person arbeiten, um deren Sicht zu sehen. Jede Übernahme wird "
+"protokolliert."
 msgstr "Act as another user to see their view. Every impersonation is logged."
 
-msgid "Benutzer*in übernehmen"
+msgid "Person übernehmen"
 msgstr "Impersonate user"
 
 msgid "Hauptnavigation"
@@ -1001,9 +997,6 @@ msgstr "Main navigation"
 
 msgid "Menü"
 msgstr "Menu"
-
-msgid "Bewohner*innen"
-msgstr "Residents"
 
 msgid "Dokumente"
 msgstr "Documents"
@@ -1072,9 +1065,6 @@ msgstr "▾ Details"
 
 msgid "▸ Details"
 msgstr "▸ Details"
-
-msgid "Bewohner*in"
-msgstr "Resident"
 
 msgid "Typ"
 msgstr "Type"
@@ -1167,13 +1157,13 @@ msgstr "Size"
 msgid "Willkommen"
 msgstr "Welcome"
 
-msgid "Die Mieter:innenverwaltung des Collegium Academicum"
+msgid "Die Mietendenverwaltung des Collegium Academicum"
 msgstr "The tenant management of the Collegium Academicum"
 
 msgid ""
 "CArtei bündelt an einem Ort, wer bei uns wohnt, wer sich wo engagiert und "
 "welche Nachweise vorliegen. Alles rollenbasiert und datenschutzfreundlich: "
-"Jede:r sieht genau das, was die eigene Aufgabe erfordert – nicht mehr."
+"Alle sehen genau das, was die eigene Aufgabe erfordert – nicht mehr."
 msgstr ""
 "CArtei brings together in one place who lives here, who is involved in which "
 "activities, and which proofs are on file. Everything is role-based and "
@@ -1213,8 +1203,8 @@ msgid "Profile mit Datenschutz"
 msgstr "Profiles with privacy controls"
 
 msgid ""
-"Jedes Mieter:innen-Profil zeigt Felder je nach Rolle – vom eigenen Profil "
-"bis zur Miet- und Finanzverwaltung."
+"Jedes Profil einer mietenden Person zeigt Felder je nach Rolle – vom "
+"eigenen Profil bis zur Miet- und Finanzverwaltung."
 msgstr ""
 "Each tenant profile shows fields depending on the viewer’s role – from your "
 "own profile up to rent and finance administration."
@@ -1251,7 +1241,7 @@ msgstr "Fully logged"
 
 msgid ""
 "Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und "
-"Urheber:in im Audit-Trail festgehalten."
+"Urheberin im Audit-Trail festgehalten."
 msgstr ""
 "Every change is automatically recorded in the audit trail at database level, "
 "with timestamp and author."
@@ -1427,7 +1417,7 @@ msgstr ""
 
 msgid ""
 "Die handelnde Person wird pro Request über eine Middleware / Contextvar "
-"gesetzt, sodass jeder Eintrag der angemeldeten Nutzer:in zugeordnet ist. "
+"gesetzt, sodass jeder Eintrag der angemeldeten Person zugeordnet ist. "
 "Datumsangaben laufen durchgängig im ISO-Format (YMD)."
 msgstr ""
 "The acting person is set per request via a middleware / contextvar, so every "
@@ -1471,7 +1461,7 @@ msgid "Datenbank-Fundament"
 msgstr "Database foundation"
 
 msgid ""
-"Ein zentrales Schema für Gebäude, WGs, Zimmer, Mieter:innen, Abfragen, "
+"Ein zentrales Schema für Gebäude, WGs, Zimmer, Mietende, Abfragen, "
 "Nachweise, Dokumente, Schäden und Übergaben – SQLAlchemy 2.0 + Alembic, mit "
 "lückenlosem Auditing über Postgres-Trigger."
 msgstr ""
@@ -1506,9 +1496,9 @@ msgid "Dokumente &amp; Übergabeprotokoll"
 msgstr "Documents &amp; handover record"
 
 msgid ""
-"Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro Mieter:in, "
-"eine Dokumentenliste über alle hinweg sowie ein digitales Übergabeprotokoll "
-"mit PDF und Upload des unterschriebenen Scans."
+"Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro mietender "
+"Person, eine Dokumentenliste über alle hinweg sowie ein digitales "
+"Übergabeprotokoll mit PDF und Upload des unterschriebenen Scans."
 msgstr ""
 "Tenancy agreement, SEPA mandate, notices and self-commitment per tenant, a "
 "document list across everyone, and a digital handover record with PDF and "
@@ -1553,8 +1543,8 @@ msgid "Verlauf &amp; Nachvollziehbarkeit"
 msgstr "History &amp; traceability"
 
 msgid ""
-"Audit-Log für Admins, Änderungsverlauf an Mieter:innen und WGs, Ein-/Auszugs-"
-"Diff zwischen zwei Stichtagen und protokollierte Impersonation."
+"Audit-Log für Admins, Änderungsverlauf an Mietenden und WGs, "
+"Ein-/Auszugs-Diff zwischen zwei Stichtagen und protokollierte Impersonation."
 msgstr ""
 "Audit log for admins, change history on tenants and shared flats, move-in/"
 "move-out diff between two reference dates and logged impersonation."
@@ -1593,10 +1583,11 @@ msgid "Bewerbungs-Pipeline fürs Belegium"
 msgstr "Application pipeline for Belegium"
 
 msgid ""
-"Von der Bewerbung bis zur Zimmerzuordnung: Bewerber:innen-Übersicht, "
-"Auswahltag mit Einladung und Feedback, WG-Findungstag mit Ranking, Übernahme "
-"als Mieter:in und automatisches Löschen der Bewerbungsdaten. Bewerber:innen "
-"bekommen dafür einen eigenen Datensatz, unabhängig von LDAP."
+"Von der Bewerbung bis zur Zimmerzuordnung: Übersicht der Bewerbenden, "
+"Auswahltag mit Einladung und Feedback, WG-Findungstag mit Ranking, "
+"Übernahme als mietende Person und automatisches Löschen der "
+"Bewerbungsdaten. Bewerbende bekommen dafür einen eigenen Datensatz, "
+"unabhängig von LDAP."
 msgstr ""
 "From application to room assignment: applicant overview, selection day with "
 "invitation and feedback, shared-flat matching day with ranking, adoption as "
@@ -1608,7 +1599,7 @@ msgstr "Complete room handover"
 
 msgid ""
 "Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für "
-"Helfer:innen der Mietverwaltung rund um den Übergabetermin, "
+"Helfende der Mietverwaltung rund um den Übergabetermin, "
 "Wohnungsgeberbescheinigung und Kautionsberechnung aus den Schäden."
 msgstr ""
 "Assign and list handovers for every move-in and move-out, permissions for "
@@ -1743,7 +1734,7 @@ msgstr "Your name only appears on the mailbox list if you choose “Yes”."
 msgid "Angaben speichern und fortfahren"
 msgstr "Save and continue"
 
-msgid "Neue*r Bewohner*in"
+msgid "Neue Person"
 msgstr "New resident"
 
 msgid ""
@@ -1761,7 +1752,7 @@ msgstr "What happens on creation?"
 
 msgid ""
 "Legt beim Speichern den Intranet-Account an und sendet die Zugangsdaten "
-"automatisch per E-Mail an die Bewohner:in."
+"automatisch per E-Mail an die Person."
 msgstr ""
 "Creates the intranet account on save and automatically emails the login "
 "details to the resident."
@@ -1793,8 +1784,8 @@ msgid "Intranet-Account anlegen"
 msgstr "Create intranet account"
 
 msgid ""
-"Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-"
-"Mail an die Bewohner:in."
+"Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per "
+"E-Mail an die Person."
 msgstr ""
 "Creates the intranet account and automatically emails the login details to "
 "the resident."
@@ -1849,7 +1840,7 @@ msgstr "Previous rooms"
 msgid "Zimmer zuordnen"
 msgstr "Assign room"
 
-msgid "Es können nur Mieter:innen des gewählten Zimmers ausgewählt werden."
+msgid "Es können nur Mietende des gewählten Zimmers ausgewählt werden."
 msgstr "Only tenants of the selected room can be chosen."
 
 msgid "Untervermietet an"
@@ -1959,7 +1950,7 @@ msgstr "What do the colours mean?"
 msgid "Name:"
 msgstr "Name:"
 
-msgid "Mieter*in"
+msgid "Mietende Person"
 msgstr "Tenant"
 
 msgid "Mandat"
@@ -1989,7 +1980,7 @@ msgstr ""
 "Revoke agreement? This removes %(group)s and ends access to all internal "
 "platforms (and CArtei). This cannot be undone."
 
-msgid "Mieter*in unterschrieben"
+msgid "Mietende Person unterschrieben"
 msgstr "Signed by tenant"
 
 msgid "GmbH unterschrieben"
@@ -2001,7 +1992,7 @@ msgstr "Signed by"
 msgid "Mandatsreferenz"
 msgstr "Mandate reference"
 
-msgid "Kontoinhaber*in"
+msgid "Kontoinhaberin"
 msgstr "Account holder"
 
 msgid "Name der Bank"
@@ -2118,12 +2109,6 @@ msgstr ""
 msgid "kein Cluster"
 msgstr "no cluster"
 
-#, python-format
-msgid "%(n)s Bewohner*in"
-msgid_plural "%(n)s Bewohner*innen"
-msgstr[0] "%(n)s resident"
-msgstr[1] "%(n)s residents"
-
 msgid "vollständig"
 msgstr "complete"
 
@@ -2150,7 +2135,7 @@ msgstr "%(n)s× mailbox yes"
 msgid "%(n)s× Rechtsdok. unvollständig"
 msgstr "%(n)s× legal docs incomplete"
 
-msgid "Keine Bewohner*innen gefunden."
+msgid "Keine Bewohnenden gefunden."
 msgstr "No residents found."
 
 msgid "Stichtag"
@@ -2171,8 +2156,7 @@ msgid "kein Eintrag: %(n)s"
 msgstr "no entry: %(n)s"
 
 msgid ""
-"Kein Engagement auswertbar (keine Abfrage / keine Bewohner*innen am "
-"Stichtag)."
+"Kein Engagement auswertbar (keine Abfrage / keine Bewohnenden am Stichtag)."
 msgstr ""
 "No engagement to evaluate (no survey / no residents on the reference date)."
 
@@ -2205,7 +2189,7 @@ msgstr "No current occupancy."
 msgid "Frühere Belegungen (%(n)s)"
 msgstr "Past occupancies (%(n)s)"
 
-msgid "Bewohner*in zuordnen"
+msgid "Person zuordnen"
 msgstr "Assign resident"
 
 msgid "Zuordnen"
@@ -2380,11 +2364,11 @@ msgid "Abfrage \"%(label)s\" wurde gelöscht."
 msgstr "Survey \"%(label)s\" was deleted."
 
 #, python-format
-msgid "Sync abgeschlossen: %(n)s neue Mieter*innen angelegt."
+msgid "Sync abgeschlossen: %(n)s neue Mietende angelegt."
 msgstr "Sync finished: %(n)s new tenants created."
 
 #, python-format
-msgid "%(n)s Sitzungen ungültig gemacht. Alle Nutzer*innen wurden abgemeldet."
+msgid "%(n)s Sitzungen ungültig gemacht. Alle Nutzenden wurden abgemeldet."
 msgstr "%(n)s sessions invalidated. All users were logged out."
 
 msgid "Sitzung beendet."
@@ -2549,14 +2533,14 @@ msgid "Intranet-Account konnte nicht angelegt werden: %(exc)s"
 msgstr "Could not create the intranet account: %(exc)s"
 
 #, python-format
-msgid "Bewohner:in angelegt: %(uid)s — Willkommens-E-Mail an %(email)s"
+msgid "Person angelegt: %(uid)s — Willkommens-E-Mail an %(email)s"
 msgstr "Resident created: %(uid)s — welcome email sent to %(email)s"
 
 #, python-format
 msgid "Account %(uid)s angelegt, aber Willkommens-E-Mail fehlgeschlagen."
 msgstr "Account %(uid)s created, but the welcome email failed."
 
-msgid "Bewohner:in angelegt."
+msgid "Person angelegt."
 msgstr "Resident created."
 
 msgid "Intranet-Verknüpfung entfernt."
@@ -2651,3 +2635,15 @@ msgstr "Damage"
 #: app/templates/app/admin/_term_row.html:19
 msgid "im Amt"
 msgstr "in office"
+
+msgid "Notiz löschen?"
+msgstr "Delete note?"
+
+msgid "Notiz löschen"
+msgstr "Delete note"
+
+msgid "Notiz speichern"
+msgstr "Save note"
+
+msgid "Ungespeicherte Änderungen"
+msgstr "Unsaved changes"

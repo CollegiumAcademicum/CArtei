@@ -244,7 +244,7 @@ def test_detail_create_form_hidden_for_cluster(client):
     _login(client, "gr.cluster")
     b, wg, room, t = _housing()
     resp = client.get(reverse("wg_detail", args=[wg.pk]))
-    assert "Bewohner*in zuordnen".encode() not in resp.content
+    assert "Person zuordnen".encode() not in resp.content
 
 
 def test_detail_engagement_breakdown_per_state(client):

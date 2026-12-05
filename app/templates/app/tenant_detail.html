@@ -15,7 +15,7 @@
           <form method="post" action="{% url 'tenant_link' tenant.pk %}" class="m-0"
                 data-confirm="{% blocktranslate trimmed with uid=tenant.intranet_username %}Verknüpfung mit {{ uid }} entfernen?{% endblocktranslate %}">
             {% csrf_token %}
-            <button type="submit" class="ca-button ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
+            <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
           </form>
         {% endif %}
       {% else %}
@@ -35,7 +35,7 @@
           {% csrf_token %}
           <button type="submit" class="ca-button ca-button-sm">{% translate "Intranet-Account anlegen" %}</button>
         </form>
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was passiert beim Anlegen?' %}">i<span class="ca-hint-bubble">{% translate "Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Bewohner:in." %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was passiert beim Anlegen?' %}">i<span class="ca-hint-bubble">{% translate "Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Person." %}</span></span>
         {% elif not can_link %}
         <span class="ca-small ca-muted">{% translate "kein Intranet-Account" %}</span>
         {% endif %}
@@ -45,7 +45,7 @@
               data-confirm="{% blocktranslate trimmed with name=display_name %}Profil-Einrichtung für {{ name }} zurücksetzen? Die Daten bleiben erhalten, werden beim nächsten Login aber erneut abgefragt.{% endblocktranslate %}"
               data-busy-label="{% translate 'Wird zurückgesetzt…' %}">
           {% csrf_token %}
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
         </form>
       {% endif %}
       {% if can_link %}
@@ -60,11 +60,12 @@
       <span>{{ section.title }}</span>
       <span class="ml-auto ca-flex ca-gap-2 ca-items-center">
         {% if section.key == "housing" and can_write_mv %}
-        <button type="button" class="ca-notes-toggle" data-notes="mv-notes">{% translate "Notizen" %} {{ mv_notes|length }}</button>
+        {% include "app/_notes_toggle.html" with panel_id="mv-notes" notes=mv_notes %}
         {% endif %}
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
         <span class="section-actions" style="display:none;gap:.4rem;align-items:center;">
+          <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
           <button type="submit" form="form-{{ section.key }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
           <button type="button" class="revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
         </span>
@@ -73,38 +74,8 @@
     </summary>
 
     {% if section.key == "housing" and can_write_mv %}
-    <div class="ca-notes-panel" id="mv-notes"><div class="ca-notes-inner">
-    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Mietverwaltung)" %}
-      <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Mietverwaltung (und Admins) sichtbar." %}</span></span></p>
-    {% if mv_notes %}
-    <ul class="ca-small mt-1 mb-3 mx-0">
-      {% for n in mv_notes %}
-      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
-        <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
-    {% endif %}
-    <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
-      {% csrf_token %}
-      <input type="hidden" name="source_group" value="mietverwaltung">
-      <input type="hidden" name="subject_type" value="tenant">
-      <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <div class="ca-flex ca-items-center ca-gap-2">
-        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button ca-send-btn">→</button>
-      </div>
-    </form>
-    </div></div>
+    {% translate "Interne Notizen (Mietverwaltung)" as t_title %}{% translate "Nur für die Mietverwaltung (und Admins) sichtbar." as t_hint %}
+    {% include "app/_notes.html" with panel_id="mv-notes" notes=mv_notes title=t_title hint=t_hint source_group="mietverwaltung" subject_type="tenant" subject_id=tenant.pk %}
     {% endif %}
 
     {% if section.key == "housing" %}
@@ -131,7 +102,7 @@
       {% if past_assignment_cards %}
       <details class="ca-collapse mt-3">
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
-          {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }}) ▾
+          {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }})
         </summary>
         <div style="margin-top:.4rem;">
         {% for assignment, aform in past_assignment_cards %}
@@ -142,7 +113,7 @@
       {% endif %}
       {% if can_create_room %}
       <details class="ca-collapse mt-3" {% if new_room_form.errors %}open{% endif %}>
-        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+        <summary class="is-clickable ca-no-marker ca-no-chevron ca-inline-flex ca-items-center ca-gap-2">
           <span class="ca-button-outline ca-plus-icon">+</span>
           <span class="ca-small ca-muted">{% translate "Zimmer zuordnen" %}</span>
         </summary>
@@ -186,7 +157,7 @@
           </div>
           <div class="ca-field ca-sublet-dep">
             <span class="ca-field-label">{% translate "Untervermietet von" %}
-              <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Es können nur Mieter:innen des gewählten Zimmers ausgewählt werden." %}</span></span>
+              <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Es können nur Mietende des gewählten Zimmers ausgewählt werden." %}</span></span>
             </span>
             {{ new_room_form.sublet_of_tenant }}
           </div>
@@ -271,14 +242,14 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
           <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠︎ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
-            <button type="button" class="ca-button ca-button-xs" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
+            <button type="button" class="ca-button ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
             <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs">{% translate "Ablehnen" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Ablehnen" %}</button>
             </form>
           </td>
           {% endif %}
@@ -291,14 +262,14 @@
               <select name="enrollment_type" class="p-1">
                 <option value="STUDY" {% if p.enrollment_type == "STUDY" %}selected{% endif %}>{% translate "Studium" %}</option>
                 <option value="APPRENTICESHIP" {% if p.enrollment_type == "APPRENTICESHIP" %}selected{% endif %}>{% translate "Ausbildung" %}</option>
-                <option value="SCHUELER" {% if p.enrollment_type == "SCHUELER" %}selected{% endif %}>{% translate "Schüler*in" %}</option>
+                <option value="SCHUELER" {% if p.enrollment_type == "SCHUELER" %}selected{% endif %}>{% translate "Schülerin" %}</option>
                 <option value="FSJ" {% if p.enrollment_type == "FSJ" %}selected{% endif %}>{% translate "FSJ" %}</option>
               </select>
               <input name="field_of_study" type="text" value="{{ p.field_of_study|default:'' }}" placeholder="{% translate 'Fach / Bereich' %}" class="p-1 ca-grow ca-minw">
               <input name="educational_institution" type="text" value="{{ p.educational_institution|default:'' }}" placeholder="{% translate 'Bildungseinrichtung' %}" class="p-1 ca-grow ca-minw">
               <input name="valid_until" type="date" value="{{ p.valid_until|date:'Y-m-d' }}" required class="p-1">
               <button type="submit" class="ca-button ca-button-sm">{% translate "Bestätigen" %}</button>
-              <button type="button" class="ca-button-outline ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
+              <button type="button" class="ca-button-text" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
             </form>
           </td>
         </tr>
@@ -335,13 +306,13 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
-          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
+          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"Y-m-d" }}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions">
             <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
             </form>
           </td>
           {% endif %}
@@ -363,7 +334,7 @@
           <option value="">{% translate "— Typ wählen —" %}</option>
           <option value="STUDY">{% translate "Studium" %}</option>
           <option value="APPRENTICESHIP">{% translate "Ausbildung" %}</option>
-          <option value="SCHUELER">{% translate "Schüler*in" %}</option>
+          <option value="SCHUELER">{% translate "Schülerin" %}</option>
           <option value="FSJ">{% translate "Freiwilliges Soziales Jahr" %}</option>
         </select>
         <input name="field_of_study" type="text" placeholder="{% translate 'Fach / Bereich (optional)' %}" class="p-1 ca-grow ca-minw">
@@ -379,7 +350,7 @@
 
   {% if can_see_documents %}
   <details id="section-documents" class="ca-collapse ca-panel mt-4">
-    <summary class="is-clickable has-text-weight-semibold ca-flex ca-wrap ca-items-center ca-gap-2">
+    <summary class="is-clickable has-text-weight-semibold ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Rechtsdokumente" %}</span>
       {% for g in document_groups %}{% if g.type == "vertraulichkeitserklaerung" %}<span class="ca-pill ca-pill-{{ clearance.color }}" title="{{ clearance.tooltip }}">{{ g.short }}</span>{% else %}<span class="ca-pill {% if g.has_active %}ca-pill-green{% else %}ca-pill-red{% endif %}" title="{{ g.label }}{% if not g.has_active %} – {% translate "noch nicht unterschrieben" %}{% endif %}">{{ g.short }}</span>{% endif %}{% endfor %}
     </summary>
@@ -403,17 +374,17 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
         <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
         {% if d.doc_type == "mietvertrag" %}
-        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"d.m.Y" }}</span>
-        <span>· GmbH {{ d.company_signed_at|date:"d.m.Y" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
+        <span>· {% translate "Mietende Person" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
+        <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
         {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
         {% elif d.doc_type == "sepa_lastschriftmandat" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         <span>· {% translate "Mandat" %} {{ d.mandatsreferenz }}</span>
         <span>· {{ d.kontoinhaber }}, {{ d.bank_name }}</span>
         <span>· {{ d.iban }} / {{ d.bic }}</span>
         {% else %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         {% endif %}
         {% if d.doc_type == "vertraulichkeitserklaerung" %}
         <span>· {% translate "hochgeladen von" %} {{ d.uploaded_by|display }}</span>
@@ -427,14 +398,14 @@
         {% endif %}
         {% endif %}
         {% if d.revoked_at %}
-        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
         {% elif d.revoke_blocked %}
         {# approved VE: server refuses revoke while impersonating #}
         {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
         <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
           {% csrf_token %}
           <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
         </form>
         {% endif %}
       </div>
@@ -445,7 +416,7 @@
         {% csrf_token %}
         <input type="hidden" name="document_type" value="{{ g.type }}">
         {% if g.type == "mietvertrag" %}
-        <label class="ca-small">{% translate "Mieter*in unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
+        <label class="ca-small">{% translate "Mietende Person unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
         <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
         <label class="ca-small">{% translate "Für die GmbH" %}
           <select name="company_signed_by" required class="p-1">
@@ -466,7 +437,7 @@
         {% elif g.type == "sepa_lastschriftmandat" %}
         <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
         <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "Kontoinhaber*in" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "Kontoinhaberin" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required class="p-1"></label>
@@ -517,43 +488,13 @@
     <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Engagement" %}</span>
       {% if can_write_cluster %}
-      <button type="button" class="ca-notes-toggle ml-auto" data-notes="cluster-notes">{% translate "Notizen" %} {{ cluster_notes|length }}</button>
+      {% include "app/_notes_toggle.html" with panel_id="cluster-notes" notes=cluster_notes extra_class="ml-auto" %}
       {% endif %}
     </summary>
 
     {% if can_write_cluster %}
-    <div class="ca-notes-panel" id="cluster-notes"><div class="ca-notes-inner">
-    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Clustersprechende)" %}
-      <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Clustersprechenden (und Admins) sichtbar." %}</span></span></p>
-    {% if cluster_notes %}
-    <ul class="ca-small mt-1 mb-3 mx-0">
-      {% for n in cluster_notes %}
-      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
-        <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
-    {% endif %}
-    <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
-      {% csrf_token %}
-      <input type="hidden" name="source_group" value="clustersprechende">
-      <input type="hidden" name="subject_type" value="tenant">
-      <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <div class="ca-flex ca-items-center ca-gap-2">
-        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button ca-send-btn">→</button>
-      </div>
-    </form>
-    </div></div>
+    {% translate "Interne Notizen (Clustersprechende)" as t_title %}{% translate "Nur für die Clustersprechenden (und Admins) sichtbar." as t_hint %}
+    {% include "app/_notes.html" with panel_id="cluster-notes" notes=cluster_notes title=t_title hint=t_hint source_group="clustersprechende" subject_type="tenant" subject_id=tenant.pk %}
     {% endif %}
 
     {% if engagement %}
@@ -712,22 +653,6 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
     checkDirty();
     fieldsBox.style.display = 'none';
     display.style.display = '';
-  });
-});
-
-// Internal-notes toggle in section headers: stopPropagation so it doesn't toggle the parent <details>.
-document.querySelectorAll('.ca-notes-toggle').forEach(function(btn) {
-  btn.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    var panel = document.getElementById(btn.dataset.notes);
-    if (!panel) return;
-    var open = panel.classList.toggle('open');
-    btn.classList.toggle('open', open);
-    if (open) {
-      var section = panel.closest('details');
-      if (section) section.open = true;
-    }
   });
 });
 

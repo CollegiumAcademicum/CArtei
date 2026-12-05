@@ -36,7 +36,7 @@ def _caller(user):
 
 
 def _fmt(d):
-    return d.strftime("%d.%m.%Y") if d else "—"
+    return d.strftime("%Y-%m-%d") if d else "—"
 
 
 def _signed_display(doc, dtype):
@@ -53,14 +53,14 @@ def _detail(doc, dtype):
     truthy); plain strings render as text."""
     if dtype == DocumentType.MIETVERTRAG.value:
         return [
-            ("Mieter*in unterschrieben", _fmt(doc.renter_signed_at)),
+            ("Mietende Person unterschrieben", _fmt(doc.renter_signed_at)),
             ("GmbH unterschrieben", _fmt(doc.company_signed_at)),
-            ("GmbH-Unterzeichner*in", doc.company_signed_by),
+            ("GmbH-Unterzeichnende", doc.company_signed_by),
         ]
     if dtype == DocumentType.SEPA_LASTSCHRIFTMANDAT.value:
         return [
             ("Mandatsreferenz", doc.mandatsreferenz),
-            ("Kontoinhaber*in", doc.kontoinhaber),
+            ("Kontoinhaberin", doc.kontoinhaber),
             ("Bank", doc.bank_name),
             ("IBAN", doc.iban),
             ("BIC", doc.bic),
@@ -68,7 +68,7 @@ def _detail(doc, dtype):
     if dtype == DocumentType.BESCHEID_AUSBILDUNGSSTELLE.value:
         return [("Unterzeichnet von", doc.signed_by)]
     if dtype == AssignmentDocumentType.WOHNUNGSGEBERBESCHEINIGUNG.value:
-        return [("GmbH-Unterzeichner*in", doc.company_signed_by)]
+        return [("GmbH-Unterzeichnende", doc.company_signed_by)]
     return []
 
 
@@ -172,7 +172,7 @@ def _not_a_signer(signer, day):
     return gettext(
         "%(name)s durfte am %(date)s nicht für die GmbH unterschreiben "
         "(Admin → Geschäftsführung)."
-    ) % {"name": f"{signer.first_name} {signer.last_name}".strip(), "date": day.strftime("%d.%m.%Y")}
+    ) % {"name": f"{signer.first_name} {signer.last_name}".strip(), "date": day.isoformat()}
 
 
 # Extra POST fields per per-tenant document type. Most carry a single signed_at.
@@ -492,7 +492,7 @@ def download_mailbox_list(request):
     try:
         pdf = generate_mailbox_list(today)
     except NoMailboxResidents:
-        messages.info(request, "Aktuell gibt es keine Neubau-Bewohner*innen mit Briefkastenlisten-Zustimmung.")
+        messages.info(request, "Aktuell gibt es keine Neubau-Bewohnenden mit Briefkastenlisten-Zustimmung.")
         return redirect("document_list")
     except MailboxListGenerationError as exc:
         logger.exception("Briefkastenliste generation failed")

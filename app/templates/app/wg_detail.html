@@ -8,8 +8,7 @@
 
   <form method="get" class="ca-inline-form mt-0 mb-4 mx-0">
     <label for="as_of" class="ca-field-label m-0">{% translate "Stichtag" %}</label>
-    <input type="date" id="as_of" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="ca-input ca-input-sm">
-    <button type="submit" class="ca-button ca-button-sm">{% translate "Anzeigen" %}</button>
+    <input type="date" id="as_of" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="ca-input ca-input-sm" data-autosubmit>
   </form>
 
   {% if show_engagement %}
@@ -24,7 +23,7 @@
       {% if rollup.no_entry %}<span class="badge" style="background:#eee;color:var(--ca-muted);">{% blocktranslate with n=rollup.no_entry %}kein Eintrag: {{ n }}{% endblocktranslate %}</span>{% endif %}
     </div>
     {% else %}
-    <span class="ca-muted">{% translate "Kein Engagement auswertbar (keine Abfrage / keine Bewohner*innen am Stichtag)." %}</span>
+    <span class="ca-muted">{% translate "Kein Engagement auswertbar (keine Abfrage / keine Bewohnenden am Stichtag)." %}</span>
     {% endif %}
   </div>
   {% endif %}
@@ -62,22 +61,25 @@
     {# Ausstattung #}
     <p class="ca-subhead mt-3">{% translate "Ausstattung" %}</p>
     {% if r.fform %}
-    <form method="post" class="ca-inline-form ca-furniture-form">
+    <form method="post" class="ca-inline-form ca-furniture-form" data-dirty-form>
       {% csrf_token %}
       <input type="hidden" name="furniture_room_id" value="{{ r.room.pk }}">
       {% for f in r.fform %}
       {% if f.widget_type == "checkbox" %}<label class="ca-check">{{ f }} {{ f.label }}</label>
       {% else %}<label class="ca-furniture-size">{{ f.label }} {{ f }}</label>{% endif %}
       {% endfor %}
-      <button type="submit" class="ca-button ca-button-sm">{% translate "Ausstattung speichern" %}</button>
+      <span class="ca-dirty-actions">
+        <button type="submit" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
+        <button type="reset" class="ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
+      </span>
     </form>
     {% else %}
     <p style="color:var(--ca-muted);margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-muted">{% translate "keine" %}</span>{% endif %}</p>
     {% endif %}
 
-    {# Bewohner*innen #}
+    {# Bewohnende #}
     <hr class="ca-hr">
-    <p class="ca-subhead">{% translate "Bewohner*innen" %}</p>
+    <p class="ca-subhead">{% translate "Bewohnende" %}</p>
     {% if can_edit_rooms %}
       {% for c in r.active_cards %}
       <div class="wg-current">
@@ -90,7 +92,7 @@
       {% if r.past_cards %}
       <details class="ca-collapse mt-3">
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
-          {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %} ▾
+          {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %}
         </summary>
         <div style="margin-top:.4rem;">
         {% for c in r.past_cards %}
@@ -104,9 +106,9 @@
       {% endif %}
       {% if r.cform %}
       <details class="ca-collapse mt-3" {% if r.cform.errors %}open{% endif %}>
-        <summary class="is-clickable ca-no-marker ca-inline-flex ca-items-center ca-gap-2">
+        <summary class="is-clickable ca-no-marker ca-no-chevron ca-inline-flex ca-items-center ca-gap-2">
           <span class="ca-button-outline ca-plus-icon">+</span>
-          <span class="ca-small ca-muted">{% translate "Bewohner*in zuordnen" %}</span>
+          <span class="ca-small ca-muted">{% translate "Person zuordnen" %}</span>
         </summary>
         {% if r.cform.errors %}<div class="ca-danger ca-small mt-2">{{ r.cform.errors }}</div>{% endif %}
         {# novalidate: server-side validation surfaces errors; HTML5 required would block the empty POST from a collapsed section. #}
@@ -115,7 +117,7 @@
           <input type="hidden" name="new_assignment_room_id" value="{{ r.room.pk }}">
           <div class="ca-field-grid mt-2">
             <div class="ca-field{% if r.cform.tenant.errors %} ca-field-error{% endif %}">
-              <span class="ca-field-label">{% translate "Bewohner*in" %}</span>
+              <span class="ca-field-label">{% translate "Person" %}</span>
               {{ r.cform.tenant }}
               {% if r.cform.tenant.errors %}<div class="ca-danger ca-small">{{ r.cform.tenant.errors }}</div>{% endif %}
             </div>

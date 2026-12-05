@@ -148,7 +148,7 @@ def tenant_list(request: HttpRequest):
             if a.is_sublet and a.sublet_of_tenant_id:
                 reverse_by_tenant.setdefault(a.sublet_of_tenant_id, []).append(display(a.tenant))
 
-    # Untermiete filter (#121): Untermieter*innen = an active assignment with
+    # Untermiete filter (#121): Untermietende = an active assignment with
     # is_sublet; "lessors" = people currently subletting their room to someone.
     # Gated with the room column, which is where sublets show.
     sublet = request.GET.get("sublet", "") if show_room else ""
@@ -328,14 +328,14 @@ def tenant_create(request: HttpRequest):
 
                 try:
                     send_welcome_email(tenant, result.uid, result.temp_password)
-                    messages.success(request, gettext("Bewohner:in angelegt: %(uid)s — Willkommens-E-Mail an %(email)s") % {"uid": result.uid, "email": tenant.email})
+                    messages.success(request, gettext("Person angelegt: %(uid)s — Willkommens-E-Mail an %(email)s") % {"uid": result.uid, "email": tenant.email})
                 except Exception as exc:
                     logger.error("Welcome email failed for tenant %s: %s", tenant.pk, exc)
                     messages.warning(request, gettext("Account %(uid)s angelegt, aber Willkommens-E-Mail fehlgeschlagen.") % {"uid": result.uid})
                 return redirect("tenant_detail", pk=tenant.pk)
             else:
                 tenant = form.save()
-                messages.success(request, gettext("Bewohner:in angelegt."))
+                messages.success(request, gettext("Person angelegt."))
                 return redirect("tenant_detail", pk=tenant.pk)
     else:
         form = TenantCreateForm()

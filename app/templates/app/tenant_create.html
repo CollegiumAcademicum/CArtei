@@ -1,9 +1,9 @@
 {% extends "app/base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Neue*r Bewohner*in" %} — CArtei{% endblock %}
+{% block title %}{% translate "Neue Person" %} — CArtei{% endblock %}
 {% block content %}
 <div class="ca-card ca-maxw-640 mb-5">
-  <h1 class="ca-h1">{% translate "Neue*r Bewohner*in" %}</h1>
+  <h1 class="ca-h1">{% translate "Neue Person" %}</h1>
   <p class="ca-muted ca-small mb-4">
     {% translate "Manuell angelegt, ohne Intranet-Account. Der Account kann später verknüpft werden." %}
   </p>
@@ -14,7 +14,7 @@
       {% for field in form %}
         <div class="ca-field{% if field.errors %} ca-field-error{% endif %}">
           <span class="ca-field-label">{{ field.label }}{% if field.name == "create_ldap_account" %}
-            <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate "Was passiert beim Anlegen?" %}">i<span class="ca-hint-bubble">{% translate "Legt beim Speichern den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Bewohner:in." %}</span></span>{% endif %}</span>
+            <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate "Was passiert beim Anlegen?" %}">i<span class="ca-hint-bubble">{% translate "Legt beim Speichern den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Person." %}</span></span>{% endif %}</span>
           {{ field }}
           {% if field.errors %}<div class="ca-danger ca-small">{{ field.errors }}</div>{% endif %}
         </div>
@@ -23,7 +23,7 @@
 
     <div style="margin-top:1.25rem;display:flex;gap:.75rem;">
       <button type="submit" class="ca-button">{% translate "Anlegen" %}</button>
-      <a href="{% url 'tenant_list' %}" class="ca-button-outline">{% translate "Abbrechen" %}</a>
+      <a href="{% url 'tenant_list' %}" class="ca-button-text">{% translate "Abbrechen" %}</a>
     </div>
   </form>
 </div>

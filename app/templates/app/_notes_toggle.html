@@ -1,0 +1,4 @@
+{% load i18n %}
+{% comment %} Pill that opens one internal-notes panel (_notes.html with the same panel_id, #211).
+Needs: panel_id, notes. Optional: extra_class. ui.js handles the click. {% endcomment %}
+<button type="button" class="ca-notes-toggle{% if extra_class %} {{ extra_class }}{% endif %}" data-notes="{{ panel_id }}" aria-controls="{{ panel_id }}" aria-expanded="false">{% translate "Notizen" %} {{ notes|length }}</button>

@@ -4,7 +4,7 @@
 <div class="ca-card">
   <h1 class="ca-h1">Aktive Sitzungen</h1>
   <p class="ca-muted mb-5">
-    Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
+    Angemeldete Geräte pro Person. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
 
   {% for u in users %}
@@ -14,7 +14,7 @@
       <form method="post" action="{% url 'invalidate_user_sessions' u.username %}"
             data-confirm="Alle Sitzungen von {{ u.username }} beenden?">
         {% csrf_token %}
-        <button type="submit" class="ca-button-outline">Überall abmelden</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">Überall abmelden</button>
       </form>
     </div>
     <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
@@ -24,7 +24,7 @@
       <tbody>
         {% for s in u.sessions %}
         <tr>
-          <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+          <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
           <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
           <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">
             {{ s.user_agent|default:"—" }}
@@ -34,7 +34,7 @@
             <form method="post" action="{% url 'revoke_session' s.session_key %}"
                   data-confirm="Diese Sitzung beenden?">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-sm">Beenden</button>
+              <button type="submit" class="ca-button-danger ca-button-sm">Beenden</button>
             </form>
           </td>
         </tr>
@@ -51,14 +51,14 @@
   {% if history %}
   <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
     <thead>
-      <tr><th>Nutzer*in</th><th>Angemeldet</th><th>Beendet</th><th>Wie</th><th>IP</th><th>Gerät</th></tr>
+      <tr><th>Person</th><th>Angemeldet</th><th>Beendet</th><th>Wie</th><th>IP</th><th>Gerät</th></tr>
     </thead>
     <tbody>
       {% for s in history %}
       <tr>
         <td>{{ s.username }}</td>
-        <td data-label="Angemeldet">{{ s.created_at|date:"d.m.Y H:i" }}</td>
-        <td data-label="Beendet">{{ s.ended_at|date:"d.m.Y H:i" }}</td>
+        <td data-label="Angemeldet">{{ s.created_at|date:"Y-m-d H:i" }}</td>
+        <td data-label="Beendet">{{ s.ended_at|date:"Y-m-d H:i" }}</td>
         <td data-label="Wie">{{ s.get_end_reason_display }}</td>
         <td data-label="IP">{{ s.ip_address|default:"—" }}</td>
         <td class="ca-stack-block ca-session-ua" data-label="Gerät" title="{{ s.user_agent }}">{{ s.user_agent|default:"—" }}</td>
