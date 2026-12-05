@@ -13,10 +13,10 @@ show_assignment_notes.{% endcomment %}
     <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
       <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
       <span>{{ n.body }}</span>
-      <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
+      <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.path }}">
-        <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
+        <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
       </form>
     </li>
     {% endfor %}
@@ -32,7 +32,7 @@ show_assignment_notes.{% endcomment %}
     <input type="hidden" name="next" value="{{ request.path }}">
     <div class="ca-flex ca-items-center ca-gap-2">
       <textarea name="body" rows="1" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-      <button type="submit" class="ca-button" style="padding:.4rem .6rem;font-size:1.05rem;line-height:1;flex-shrink:0;">→</button>
+      <button type="submit" class="ca-button ca-send-btn">→</button>
     </div>
   </form>
 </div>

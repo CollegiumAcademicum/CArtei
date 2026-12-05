@@ -64,14 +64,14 @@
   <p class="ca-muted mb-4">
     {% translate "Einzelne Geräte verwalten oder alle Nutzer*innen abmelden." %}
   </p>
-  <a href="{% url 'session_management' %}" class="ca-button-outline" style="margin-bottom:1rem;display:inline-block;">{% translate "Aktive Sitzungen verwalten" %}</a>
+  <a href="{% url 'session_management' %}" class="ca-button-outline is-inline-block mb-4">{% translate "Aktive Sitzungen verwalten" %}</a>
   <p class="ca-muted mb-4">
     {% blocktranslate trimmed %}<strong>Alle</strong> Sitzungen ungültig machen meldet jede*n ab — dich selbst eingeschlossen.{% endblocktranslate %}
   </p>
   <form method="post" action="{% url 'invalidate_all_sessions' %}"
         data-confirm="{% translate "Wirklich alle Sitzungen ungültig machen? Alle Nutzer*innen werden abgemeldet." %}">
     {% csrf_token %}
-    <button type="submit" class="ca-button">{% translate "Alle Sitzungen ungültig machen" %}</button>
+    <button type="submit" class="ca-button-danger">{% translate "Alle Sitzungen ungültig machen" %}</button>
   </form>
 
   {# Link placement only: impersonation needs can_impersonate, not admin — the views aren't admin-gated. #}

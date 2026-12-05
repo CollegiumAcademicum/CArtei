@@ -30,7 +30,7 @@
       <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}"
             data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
         {% csrf_token %}
-        <button type="submit" class="ca-button-outline ca-button-sm">{% translate "Löschen" %}</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Löschen" %}</button>
       </form>
       <button type="reset" form="{{ form.form_id }}" class="ca-term-edit-btn" data-edit-toggle>{% translate "Abbrechen" %}</button>
       {% else %}

@@ -15,7 +15,7 @@
           <form method="post" action="{% url 'tenant_link' tenant.pk %}" class="m-0"
                 data-confirm="{% blocktranslate trimmed with uid=tenant.intranet_username %}Verknüpfung mit {{ uid }} entfernen?{% endblocktranslate %}">
             {% csrf_token %}
-            <button type="submit" class="ca-button ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
+            <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
           </form>
         {% endif %}
       {% else %}
@@ -45,7 +45,7 @@
               data-confirm="{% blocktranslate trimmed with name=display_name %}Profil-Einrichtung für {{ name }} zurücksetzen? Die Daten bleiben erhalten, werden beim nächsten Login aber erneut abgefragt.{% endblocktranslate %}"
               data-busy-label="{% translate 'Wird zurückgesetzt…' %}">
           {% csrf_token %}
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
         </form>
       {% endif %}
       {% if can_link %}
@@ -65,6 +65,7 @@
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
         <span class="section-actions" style="display:none;gap:.4rem;align-items:center;">
+          <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
           <button type="submit" form="form-{{ section.key }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
           <button type="button" class="revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
         </span>
@@ -82,10 +83,10 @@
       <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
         <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
+        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
+          <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
         </form>
       </li>
       {% endfor %}
@@ -275,10 +276,10 @@
           <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
-            <button type="button" class="ca-button ca-button-xs" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
+            <button type="button" class="ca-button ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
             <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs">{% translate "Ablehnen" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Ablehnen" %}</button>
             </form>
           </td>
           {% endif %}
@@ -298,7 +299,7 @@
               <input name="educational_institution" type="text" value="{{ p.educational_institution|default:'' }}" placeholder="{% translate 'Bildungseinrichtung' %}" class="p-1 ca-grow ca-minw">
               <input name="valid_until" type="date" value="{{ p.valid_until|date:'Y-m-d' }}" required class="p-1">
               <button type="submit" class="ca-button ca-button-sm">{% translate "Bestätigen" %}</button>
-              <button type="button" class="ca-button-outline ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
+              <button type="button" class="ca-button-text" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
             </form>
           </td>
         </tr>
@@ -341,7 +342,7 @@
           <td class="ca-stack-actions">
             <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
             </form>
           </td>
           {% endif %}
@@ -434,7 +435,7 @@
         <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
           {% csrf_token %}
           <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
         </form>
         {% endif %}
       </div>
@@ -531,10 +532,10 @@
       <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
         <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
         <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto">
+        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-outline ca-button-xs ca-button-danger">✕</button>
+          <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
         </form>
       </li>
       {% endfor %}
