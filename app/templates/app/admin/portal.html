@@ -9,25 +9,25 @@
     <div class="ca-stat-card">
       <div class="ca-stat-value">{{ flinta_quote }}%</div>
       <div class="ca-stat-label">{% translate "FLINTA-Quote" %}
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Anteil FLINTA unter den aktuell im CA wohnenden Mieter:innen (mit laufender Zimmerbelegung)." %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Anteil FLINTA unter den aktuell im CA wohnenden Mietenden (mit laufender Zimmerbelegung)." %}</span></span>
       </div>
     </div>
     <div class="ca-stat-card">
       <div class="ca-stat-value">{{ azubi_quote }}%</div>
       <div class="ca-stat-label">{% translate "Azubi-Quote" %}
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Anteil Azubis unter den aktuell im CA wohnenden Mieter:innen (mit laufender Zimmerbelegung)." %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Anteil Azubis unter den aktuell im CA wohnenden Mietenden (mit laufender Zimmerbelegung)." %}</span></span>
       </div>
     </div>
     <div class="ca-stat-card">
       <div class="ca-stat-value">{{ current_tenants }}</div>
-      <div class="ca-stat-label">{% translate "Aktuelle Mieter*innen" %}
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Mieter:innen mit heute laufender Zimmerbelegung (eingezogen, nicht ausgezogen)." %}</span></span>
+      <div class="ca-stat-label">{% translate "Aktuelle Mietende" %}
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Mietende mit heute laufender Zimmerbelegung (eingezogen, nicht ausgezogen)." %}</span></span>
       </div>
     </div>
     <div class="ca-stat-card">
       <div class="ca-stat-value">{{ total_tenants }}</div>
       <div class="ca-stat-label">{% translate "All-Time Mietende" %}
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Alle je erfassten Mieter:innen, unabhängig von Ein- oder Auszug." %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Alle je erfassten Mietenden, unabhängig von Ein- oder Auszug." %}</span></span>
       </div>
     </div>
   </div>
@@ -50,7 +50,7 @@
   <h2 class="ca-h2">LDAP-Sync</h2>
   <p class="ca-muted mb-4">
     {% blocktranslate trimmed %}
-    Importiert neue Mitglieder aus der LDAP-Gruppe <code>confidentiality_clearance</code> als Mieter*innen.
+    Importiert neue Mitglieder aus der LDAP-Gruppe <code>confidentiality_clearance</code> als Mietende.
     Bestehende Einträge werden nicht überschrieben.
     {% endblocktranslate %}
   </p>
@@ -62,14 +62,14 @@
   <hr class="ca-divider">
   <h2 class="ca-h2">{% translate "Sitzungen" %}</h2>
   <p class="ca-muted mb-4">
-    {% translate "Einzelne Geräte verwalten oder alle Nutzer*innen abmelden." %}
+    {% translate "Einzelne Geräte verwalten oder alle Nutzenden abmelden." %}
   </p>
   <a href="{% url 'session_management' %}" class="ca-button-outline" style="margin-bottom:1rem;display:inline-block;">{% translate "Aktive Sitzungen verwalten" %}</a>
   <p class="ca-muted mb-4">
-    {% blocktranslate trimmed %}<strong>Alle</strong> Sitzungen ungültig machen meldet jede*n ab — dich selbst eingeschlossen.{% endblocktranslate %}
+    {% blocktranslate trimmed %}<strong>Alle</strong> Sitzungen ungültig machen meldet alle ab — dich selbst eingeschlossen.{% endblocktranslate %}
   </p>
   <form method="post" action="{% url 'invalidate_all_sessions' %}"
-        data-confirm="{% translate "Wirklich alle Sitzungen ungültig machen? Alle Nutzer*innen werden abgemeldet." %}">
+        data-confirm="{% translate "Wirklich alle Sitzungen ungültig machen? Alle Nutzenden werden abgemeldet." %}">
     {% csrf_token %}
     <button type="submit" class="ca-button">{% translate "Alle Sitzungen ungültig machen" %}</button>
   </form>
@@ -79,9 +79,9 @@
   <hr class="ca-divider">
   <h2 class="ca-h2">{% translate "Benutzerübernahme" %}</h2>
   <p class="ca-muted mb-4">
-    {% translate "Als eine*n andere*n Nutzer*in arbeiten, um ihre Sicht zu sehen. Jede Übernahme wird protokolliert." %}
+    {% translate "Als andere Person arbeiten, um deren Sicht zu sehen. Jede Übernahme wird protokolliert." %}
   </p>
-  <a href="{% url 'impersonation_choose' %}" class="ca-button-outline">{% translate "Benutzer*in übernehmen" %}</a>
+  <a href="{% url 'impersonation_choose' %}" class="ca-button-outline">{% translate "Person übernehmen" %}</a>
   {% endif %}
 </div>
 {% endblock %}

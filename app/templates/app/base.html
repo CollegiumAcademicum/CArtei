@@ -31,7 +31,7 @@
     <div class="navbar-end">
       {% if not request.profile_setup_required %}
       <a href="{% url 'dashboard' %}" class="navbar-item ca-navbar-admin">Dashboard</a>
-      <a href="{% url 'tenant_list' %}" class="navbar-item ca-navbar-admin">{% translate "Bewohner*innen" %}</a>
+      <a href="{% url 'tenant_list' %}" class="navbar-item ca-navbar-admin">{% translate "Bewohnende" %}</a>
       <a href="{% url 'wg_list' %}" class="navbar-item ca-navbar-admin">WGs</a>
       <a href="{% url 'document_list' %}" class="navbar-item ca-navbar-admin">{% translate "Dokumente" %}</a>
       <a href="{% url 'abfragen_list' %}" class="navbar-item ca-navbar-admin">{% translate "Abfragen" %}</a>

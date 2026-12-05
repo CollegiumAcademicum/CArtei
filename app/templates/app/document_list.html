@@ -14,7 +14,7 @@
     <table id="doc-table" data-msg-details-open="{% translate '▾ Details' %}" data-msg-details-closed="{% translate '▸ Details' %}" class="table is-fullwidth is-hoverable ca-stack-table ca-stack-inline ca-small">
       <thead>
         <tr>
-          <th data-col="name" data-sort-type="text" class="ca-sortable">{% translate "Bewohner*in" %} <span class="sort-ind"></span></th>
+          <th data-col="name" data-sort-type="text" class="ca-sortable">{% translate "Person" %} <span class="sort-ind"></span></th>
           <th data-col="type" data-sort-type="text" class="ca-sortable">{% translate "Typ" %} <span class="sort-ind"></span></th>
           <th data-col="file" data-sort-type="text" class="ca-sortable">{% translate "Datei" %} <span class="sort-ind"></span></th>
           <th data-col="signed" data-sort-type="text" class="ca-sortable">{% translate "Unterschrieben" %} <span class="sort-ind"></span></th>
@@ -24,7 +24,7 @@
           <th>{% translate "Details" %}</th>
         </tr>
         <tr class="ca-filter-row">
-          <th data-col="name" data-label="{% translate "Bewohner*in" %}"><input type="text" class="col-filter input is-small" data-col="name" data-ftype="text" placeholder="{% translate "Filter…" %}"></th>
+          <th data-col="name" data-label="{% translate "Person" %}"><input type="text" class="col-filter input is-small" data-col="name" data-ftype="text" placeholder="{% translate "Filter…" %}"></th>
           <th data-col="type" data-label="{% translate "Typ" %}"><div class="select is-small"><select class="col-filter" data-col="type" data-ftype="select"><option value="">{% translate "Alle" %}</option>{% for key, label in doc_types %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div></th>
           <th data-col="file" data-label="{% translate "Datei" %}"><input type="text" class="col-filter input is-small" data-col="file" data-ftype="text" placeholder="{% translate "Filter…" %}"></th>
           <th></th>

@@ -113,3 +113,17 @@ def test_confirmations_use_the_shared_dialog():
         if re.search(r"(?<![\w.])confirm\(", p.read_text())
     ]
     assert offenders == []
+
+
+def test_gender_neutral_wording():
+    # #213: no gender star/colon in the UI; gender-neutral words (Bewohnende, Mietende, Person), else generic feminine.
+    # Documents and emails are reviewed separately.
+    sources = [
+        p for p in [*Path("app/templates").rglob("*.html"), *Path("app").rglob("*.py")]
+        if not {"emails", "documents"} & set(p.parts)
+    ]
+    offenders = [
+        (str(p), m) for p in sources
+        for m in re.findall(r"\b\w+[a-zäöü][*:](?:in|innen|r|n)\b", p.read_text())
+    ]
+    assert offenders == []

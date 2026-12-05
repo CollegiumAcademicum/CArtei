@@ -103,7 +103,7 @@ def test_sepa_detail_lists_structured_fields(client, data):
 
 def test_assignment_detail_has_signer(client, data):
     row = {r["type_key"]: r for r in _rows(client, "mv_dl")}["wohnungsgeberbescheinigung"]
-    assert ("GmbH-Unterzeichner*in", data["subject"]) in row["detail"]
+    assert ("GmbH-Unterzeichnende", data["subject"]) in row["detail"]
 
 
 def test_revoked_row_carries_revocation_fields(client, data):

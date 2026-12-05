@@ -4,7 +4,7 @@
 <div class="ca-card">
   <h1 class="ca-h1">Aktive Sitzungen</h1>
   <p class="ca-muted mb-5">
-    Angemeldete Geräte pro Nutzer*in. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
+    Angemeldete Geräte pro Person. Einzelne Sitzung beenden oder alle Sitzungen einer Person abmelden.
   </p>
 
   {% for u in users %}
@@ -51,7 +51,7 @@
   {% if history %}
   <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
     <thead>
-      <tr><th>Nutzer*in</th><th>Angemeldet</th><th>Beendet</th><th>Wie</th><th>IP</th><th>Gerät</th></tr>
+      <tr><th>Person</th><th>Angemeldet</th><th>Beendet</th><th>Wie</th><th>IP</th><th>Gerät</th></tr>
     </thead>
     <tbody>
       {% for s in history %}
