@@ -5,7 +5,7 @@ When there is no photo yet, add_url gates a one-click upload (same gate as addin
 a damage). The download/set views enforce the real permission. {% endcomment %}
 {% if d.has_photo %}
   {% if d.photo_name|lower|slice:"-4:" == ".pdf" %}
-    <a href="{% url 'damage_photo' kind d.pk %}" target="_blank" class="ca-nowrap">{% translate "📄 Foto" %}</a>
+    <a href="{% url 'damage_photo' kind d.pk %}" target="_blank" class="ca-nowrap">{% translate "Foto" %}</a>
   {% else %}
     <a href="{% url 'damage_photo' kind d.pk %}" target="_blank"><img src="{% url 'damage_photo' kind d.pk %}" alt="{% translate 'Schaden-Foto' %}" class="ca-damage-thumb"></a>
   {% endif %}

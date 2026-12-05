@@ -518,8 +518,8 @@ msgstr ""
 msgid "Hochladen"
 msgstr "Upload"
 
-msgid "🗒 Interne Notizen (Belegung)"
-msgstr "🗒 Internal notes (Belegung)"
+msgid "Interne Notizen (Belegung)"
+msgstr "Internal notes (Belegung)"
 
 msgid "Wer kann diese Notizen sehen?"
 msgstr "Who can see these notes?"
@@ -533,14 +533,11 @@ msgstr "No notes."
 msgid "Notiz hinzufügen…"
 msgstr "Add note…"
 
-msgid "📄 Foto"
-msgstr "📄 Photo"
+msgid "Foto"
+msgstr "Photo"
 
 msgid "Schaden-Foto"
 msgstr "Damage photo"
-
-msgid "Foto"
-msgstr "Photo"
 
 msgid "Schäden"
 msgstr "Damages"
@@ -1457,8 +1454,8 @@ msgstr "Roadmap &amp; Status"
 msgid "Wo wir stehen – und was als Nächstes kommt."
 msgstr "Where we stand – and what comes next."
 
-msgid "✅ Bereits gebaut &amp; im Einsatz"
-msgstr "✅ Already built &amp; in use"
+msgid "✓ Bereits gebaut &amp; im Einsatz"
+msgstr "✓ Already built &amp; in use"
 
 msgid "Datenbank-Fundament"
 msgstr "Database foundation"
@@ -1576,8 +1573,8 @@ msgstr ""
 "and expiry, CI with tests before every image build, encrypted offsite "
 "backups."
 
-msgid "⬜ Backlog – geplant"
-msgstr "⬜ Backlog – planned"
+msgid "○ Backlog – geplant"
+msgstr "○ Backlog – planned"
 
 msgid "P1 · Als Nächstes"
 msgstr "P1 · Next up"
@@ -2638,9 +2635,6 @@ msgstr "Damage"
 #: app/templates/app/admin/_term_row.html:19
 msgid "im Amt"
 msgstr "in office"
-
-msgid "Interne Notizen (Belegung)"
-msgstr "Internal notes (Belegung)"
 
 msgid "Notiz löschen?"
 msgstr "Delete note?"

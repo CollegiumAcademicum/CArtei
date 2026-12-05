@@ -46,7 +46,7 @@
   {% for a, results, verdict in row.survey_results %}
   <td data-col="survey_{{ a.pk }}" data-label="{{ a }}" data-value="{{ verdict|yesno:'flag,ok' }}" data-sort="{{ verdict|yesno:'1,0' }}"
       title="{% for r in results %}{{ r.ag_name }}: {{ r.get_status_display }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "kein Ergebnis" %}{% endfor %}">
-    {% if verdict %}<span class="ca-pill ca-pill-red verdict-flag">⚠ Flag</span>{% else %}<span class="ca-pill ca-pill-green verdict-ok">✓ {% translate "aktiv" %}</span>{% endif %}
+    {% if verdict %}<span class="ca-pill ca-pill-red verdict-flag">⚠︎ Flag</span>{% else %}<span class="ca-pill ca-pill-green verdict-ok">✓ {% translate "aktiv" %}</span>{% endif %}
   </td>
   {% endfor %}
 </tr>

@@ -83,7 +83,7 @@
               </td>
               {% if show_engagement %}<td data-label="Engagement"{% if not r.engagement %} class="ca-stack-skip"{% endif %}>
                 {% if r.engagement == "ok" %}<span class="ca-pill ca-pill-green">OK</span>
-                {% elif r.engagement == "flag" %}<span class="ca-pill ca-pill-amber">⚠</span>
+                {% elif r.engagement == "flag" %}<span class="ca-pill ca-pill-amber">⚠︎</span>
                 {% else %}<span class="ca-tl-muted">—</span>{% endif %}
               </td>{% endif %}
               {% if show_damages %}<td data-label="{% translate "Schäden (offen/behoben)" %}">

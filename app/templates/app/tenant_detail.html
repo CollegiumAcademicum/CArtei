@@ -243,7 +243,7 @@
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
           <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
-          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
+          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠︎ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
             <button type="button" class="ca-button ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>

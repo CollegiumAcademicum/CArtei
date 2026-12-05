@@ -153,7 +153,7 @@
               <th data-col="email" data-label="{% translate "E-Mail" %}"><input type="text" class="col-filter input is-small" data-col="email" data-ftype="text" placeholder="{% translate "Filter…" %}"></th>
               <th data-col="ersteinzug" data-label="{% translate "Einzug" %}"><input type="date" class="col-filter input is-small" data-col="ersteinzug" data-ftype="date" data-bound="from"><input type="date" class="col-filter input is-small" data-col="ersteinzug" data-ftype="date" data-bound="to"></th>
               {% endif %}
-              {% for a in selected_abfragen %}<th data-col="survey_{{ a.pk }}" data-label="{{ a }}"><div class="select is-small"><select class="col-filter" data-col="survey_{{ a.pk }}" data-ftype="select"><option value="">{% translate "Alle" %}</option><option value="flag">⚠ Flag</option><option value="ok">OK</option></select></div></th>{% endfor %}
+              {% for a in selected_abfragen %}<th data-col="survey_{{ a.pk }}" data-label="{{ a }}"><div class="select is-small"><select class="col-filter" data-col="survey_{{ a.pk }}" data-ftype="select"><option value="">{% translate "Alle" %}</option><option value="flag">⚠︎ Flag</option><option value="ok">OK</option></select></div></th>{% endfor %}
             </tr>
           </thead>
           <tbody>
