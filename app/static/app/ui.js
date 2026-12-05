@@ -4,9 +4,24 @@
 (function () {
   "use strict";
 
-  // data-autosubmit on an input/select: submit its form on change (native submit).
+  // data-autosubmit on an input/select: submit its form on change (native submit),
+  // so filters apply without a button (#209). Dates wait a moment and skip
+  // half-typed years (typing "2026" passes 0002, 0020, 0202); text fields submit
+  // on change (leaving the field) or Enter.
+  var dateTimer;
   document.addEventListener("change", function (e) {
-    if (e.target.matches("[data-autosubmit]")) e.target.form.submit();
+    var f = e.target;
+    if (!f.matches("[data-autosubmit]")) return;
+    if (f.type !== "date") { f.form.submit(); return; }
+    clearTimeout(dateTimer);
+    if (f.value && f.value.slice(0, 4) < "1900") return;
+    dateTimer = setTimeout(function () { f.form.submit(); }, 800);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.matches("input[data-autosubmit]")) {
+      e.preventDefault();
+      e.target.form.submit();
+    }
   });
 
   // data-dirty-form: .is-dirty while any field differs from the value it loaded with

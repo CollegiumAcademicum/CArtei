@@ -8,8 +8,7 @@
 
   <form method="get" class="ca-inline-form mt-0 mb-4 mx-0">
     <label for="as_of" class="ca-field-label m-0">{% translate "Stichtag" %}</label>
-    <input type="date" id="as_of" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="ca-input ca-input-sm">
-    <button type="submit" class="ca-button ca-button-sm">{% translate "Anzeigen" %}</button>
+    <input type="date" id="as_of" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="ca-input ca-input-sm" data-autosubmit>
   </form>
 
   {% if show_engagement %}

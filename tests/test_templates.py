@@ -150,3 +150,12 @@ def test_one_unsaved_changes_indicator():
     assert "#f5c518" not in css and ".is-dirty .ca-dirty-note" in css
     for name in ["tenant_detail.html", "abfragen/ag_edit.html", "_room_assignment_edit.html"]:
         assert 'class="ca-dirty-note"' in Path("app/templates/app", name).read_text(), name
+
+
+def test_filters_apply_without_a_button():
+    # #209: filter forms submit on change (data-autosubmit, ui.js); no Anzeigen/Filtern/Anwenden buttons.
+    for name in ["wg_list.html", "wg_detail.html", "tenant_list.html", "admin/audit_log.html"]:
+        s = Path("app/templates/app", name).read_text()
+        for form in re.findall(r'<form method="get".*?</form>', s, flags=re.S):
+            assert 'type="submit"' not in form, name
+            assert "data-autosubmit" in form, name
