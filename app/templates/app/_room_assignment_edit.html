@@ -37,7 +37,7 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
     <div class="ca-room-actions">
       <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
       <button type="submit" form="form-room-{{ assignment.pk }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
-      <button type="button" class="ca-room-revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
+      <button type="button" class="ca-room-revert-btn ca-room-edit-btn">{% translate "Abbrechen" %}</button>
     </div>
     <div class="ca-field-grid">
       <div class="ca-field{% if aform.room.errors %} ca-field-error{% endif %}">

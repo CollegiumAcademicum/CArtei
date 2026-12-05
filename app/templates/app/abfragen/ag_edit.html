@@ -103,7 +103,7 @@
         <option value="{{ t.pk }}" data-name="{{ t.first_name }} {{ t.last_name }}" data-uid="{{ t.intranet_username|default:'' }}">{{ t.last_name }}, {{ t.first_name }} ({{ t.intranet_username }})</option>
         {% endfor %}
       </select>
-      <button type="button" class="ca-button-sm" id="add-tenant-btn">{% translate "Hinzufügen" %}</button>
+      <button type="button" class="ca-button-outline ca-button-sm" id="add-tenant-btn">{% translate "Hinzufügen" %}</button>
     </div>
 
     <template id="ag-row-tpl">

@@ -115,6 +115,34 @@ def test_confirmations_use_the_shared_dialog():
     assert offenders == []
 
 
+def test_destructive_buttons_are_confirmed():
+    # #206: a red .ca-button-danger submit sits in a data-confirm form or inside a
+    # type-to-confirm <dialog>; and there are only two sizes (no ca-button-xs).
+    unconfirmed = []
+    for p in Path("app/templates").rglob("*.html"):
+        s = p.read_text()
+        assert "ca-button-xs" not in s, p
+        for m in re.finditer(r'<button type="submit" class="[^"]*ca-button-danger', s):
+            before = s[: m.start()]
+            form = before[before.rfind("<form") :]
+            in_dialog = before.rfind("<dialog") > before.rfind("</dialog>")
+            if "data-confirm=" not in form.split(">", 1)[0] and not in_dialog:
+                unconfirmed.append(f"{p}:{s.count(chr(10), 0, m.start()) + 1}")
+    assert unconfirmed == []
+
+
+def test_editing_patterns():
+    # #207: records show an always-visible "✎ Bearbeiten"; new records sit behind "+ …";
+    # forms show Speichern/Zurücksetzen only once dirty.
+    css = Path("app/static/app/ca.css").read_text()
+    assert ".ca-room-assignment:hover .ca-room-edit-btn" not in css
+    damages = Path("app/templates/app/_damages.html").read_text()
+    assert '<details class="ca-damage-add-toggle">' in damages and "data-close-details" in damages
+    wg = Path("app/templates/app/wg_detail.html").read_text()
+    assert "data-dirty-form" in wg and 'class="ca-dirty-actions"' in wg
+    assert "data-dirty-form" in Path("app/static/app/ui.js").read_text()
+
+
 def test_one_unsaved_changes_indicator():
     # #208: every .is-dirty uses the same teal bar; the old yellow variants are gone, and
     # each page with Speichern/Zurücksetzen-on-change says "Ungespeicherte Änderungen".

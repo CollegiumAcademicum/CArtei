@@ -9,6 +9,30 @@
     if (e.target.matches("[data-autosubmit]")) e.target.form.submit();
   });
 
+  // data-dirty-form: .is-dirty while any field differs from the value it loaded with
+  // (the browser's own defaultValue/defaultChecked/defaultSelected); a type="reset"
+  // button reverts. CSS shows the form's .ca-dirty-actions only while dirty.
+  function fieldDirty(f) {
+    if (f.type === "checkbox" || f.type === "radio") return f.checked !== f.defaultChecked;
+    if (f.tagName === "SELECT") {
+      return Array.prototype.some.call(f.options, function (o, i) {
+        return o.selected !== (o.defaultSelected || (!f.multiple && i === 0 && !f.querySelector("option[selected]")));
+      });
+    }
+    return f.type !== "hidden" && f.type !== "file" && "defaultValue" in f && f.value !== f.defaultValue;
+  }
+  function markDirty(form) {
+    if (form && form.matches("[data-dirty-form]")) {
+      form.classList.toggle("is-dirty", Array.prototype.some.call(form.elements, fieldDirty));
+    }
+  }
+  ["input", "change"].forEach(function (type) {
+    document.addEventListener(type, function (e) { markDirty(e.target.form); });
+  });
+  document.addEventListener("reset", function (e) {
+    setTimeout(function () { markDirty(e.target); });  // fields reset after the event
+  });
+
   // data-collapse-mobile on a <details open>: start collapsed on phones (long lists).
   if (window.matchMedia("(max-width: 768px)").matches) {
     document.querySelectorAll("details[data-collapse-mobile]").forEach(function (d) { d.open = false; });
@@ -24,6 +48,10 @@
     // data-edit-toggle: switch the enclosing [data-edit-scope] between view and edit (.is-editing).
     if ((el = e.target.closest("[data-edit-toggle]"))) {
       el.closest("[data-edit-scope]").classList.toggle("is-editing");
+    }
+    // data-close-details: close the enclosing <details> (e.g. "+ …" add forms).
+    if ((el = e.target.closest("[data-close-details]"))) {
+      el.closest("details").open = false;
     }
     // data-show-modal="id": open that <dialog>.
     if ((el = e.target.closest("[data-show-modal]"))) {
