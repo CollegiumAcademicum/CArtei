@@ -5,7 +5,7 @@
   <h1 class="title is-4">Benutzerübernahme</h1>
   <p class="mb-4">Wähle einen aktiven Account aus. Während der Übernahme gelten dessen Rollen und Berechtigungen.</p>
   <form method="get" class="mb-4">
-    <label for="impersonation-search" class="label">Benutzer*in suchen</label>
+    <label for="impersonation-search" class="label">Person suchen</label>
     <div class="field has-addons">
       <div class="control is-expanded"><input class="input" id="impersonation-search" name="q" value="{{ query }}" placeholder="Name oder Benutzername"></div>
       <div class="control"><button class="button" type="submit">Suchen</button></div>
@@ -22,7 +22,7 @@
       </div>
     </div>
   {% empty %}
-    <p>Keine aktiven Benutzer*innen gefunden.</p>
+    <p>Keine aktiven Nutzenden gefunden.</p>
   {% endfor %}
 </div>
 {% endblock %}

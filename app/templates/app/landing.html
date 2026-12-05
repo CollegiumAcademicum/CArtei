@@ -11,11 +11,11 @@
       <img src="https://collegiumacademicum.de/img/logo.png" alt="Collegium Academicum">
     </div>
     <h1>CArtei</h1>
-    <p class="lp-tagline">{% blocktranslate trimmed %}Die Mieter:innenverwaltung des Collegium Academicum{% endblocktranslate %}</p>
+    <p class="lp-tagline">{% blocktranslate trimmed %}Die Mietendenverwaltung des Collegium Academicum{% endblocktranslate %}</p>
     <p>{% blocktranslate trimmed %}
       CArtei bündelt an einem Ort, wer bei uns wohnt, wer sich wo engagiert und
       welche Nachweise vorliegen. Alles rollenbasiert und datenschutzfreundlich:
-      Jede:r sieht genau das, was die eigene Aufgabe erfordert – nicht mehr.
+      Alle sehen genau das, was die eigene Aufgabe erfordert – nicht mehr.
     {% endblocktranslate %}</p>
     {% if request.GET.login == "failed" %}
       <div class="ca-message error">{% translate "Anmeldung fehlgeschlagen. CArtei steht nur Intranet-Accounts mit unterschriebener Verschwiegenheitserklärung offen." %}</div>
@@ -46,7 +46,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
         <h3>{% translate "Profile mit Datenschutz" %}</h3>
-        <p>{% blocktranslate trimmed %}Jedes Mieter:innen-Profil zeigt Felder je nach Rolle – vom eigenen
+        <p>{% blocktranslate trimmed %}Jedes Profil einer mietenden Person zeigt Felder je nach Rolle – vom eigenen
            Profil bis zur Miet- und Finanzverwaltung.{% endblocktranslate %}</p>
       </div>
 
@@ -81,7 +81,7 @@
         </div>
         <h3>{% translate "Lückenlos protokolliert" %}</h3>
         <p>{% blocktranslate trimmed %}Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und
-           Urheber:in im Audit-Trail festgehalten.{% endblocktranslate %}</p>
+           Urheberin im Audit-Trail festgehalten.{% endblocktranslate %}</p>
       </div>
 
     </div>
@@ -153,7 +153,7 @@
            unabhängig davon, <em>wie</em> die Zeile geändert wurde (Django-ORM, rohes SQL,
            Migration). Die Datenbank selbst hält es fest.{% endblocktranslate %}</p>
         <p>{% blocktranslate trimmed %}Die handelnde Person wird pro Request über eine Middleware / Contextvar gesetzt, sodass
-           jeder Eintrag der angemeldeten Nutzer:in zugeordnet ist. Datumsangaben laufen durchgängig
+           jeder Eintrag der angemeldeten Person zugeordnet ist. Datumsangaben laufen durchgängig
            im ISO-Format (YMD).{% endblocktranslate %}</p>
       </div>
     </details>
@@ -180,7 +180,7 @@
     <div class="lp-timeline">
       <div class="lp-phase">
         <h3>{% translate "Datenbank-Fundament" %} <span class="lp-phase-tag">cartei_db</span></h3>
-        <p>{% blocktranslate trimmed %}Ein zentrales Schema für Gebäude, WGs, Zimmer, Mieter:innen, Abfragen, Nachweise, Dokumente,
+        <p>{% blocktranslate trimmed %}Ein zentrales Schema für Gebäude, WGs, Zimmer, Mietende, Abfragen, Nachweise, Dokumente,
            Schäden und Übergaben – SQLAlchemy 2.0 + Alembic, mit lückenlosem Auditing über Postgres-Trigger.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
@@ -196,7 +196,7 @@
       </div>
       <div class="lp-phase">
         <h3>{% translate "Dokumente &amp; Übergabeprotokoll" %}</h3>
-        <p>{% blocktranslate trimmed %}Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro Mieter:in, eine Dokumentenliste
+        <p>{% blocktranslate trimmed %}Mietvertrag, SEPA-Mandat, Bescheide und Selbstverpflichtung pro mietender Person, eine Dokumentenliste
            über alle hinweg sowie ein digitales Übergabeprotokoll mit PDF und Upload des unterschriebenen Scans.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
@@ -216,7 +216,7 @@
       </div>
       <div class="lp-phase">
         <h3>{% translate "Verlauf &amp; Nachvollziehbarkeit" %}</h3>
-        <p>{% blocktranslate trimmed %}Audit-Log für Admins, Änderungsverlauf an Mieter:innen und WGs, Ein-/Auszugs-Diff zwischen zwei
+        <p>{% blocktranslate trimmed %}Audit-Log für Admins, Änderungsverlauf an Mietenden und WGs, Ein-/Auszugs-Diff zwischen zwei
            Stichtagen und protokollierte Impersonation.{% endblocktranslate %}</p>
       </div>
       <div class="lp-phase">
@@ -237,13 +237,13 @@
       <div class="lp-tier-head">{% translate "P1 · Als Nächstes" %}</div>
       <div class="lp-backlog-item">
         <h4>{% translate "Bewerbungs-Pipeline fürs Belegium" %} <span class="lp-tag lp-tag-nc">#38</span> <span class="lp-pts">21 · XXL</span></h4>
-        <p>{% blocktranslate trimmed %}Von der Bewerbung bis zur Zimmerzuordnung: Bewerber:innen-Übersicht, Auswahltag mit Einladung
-           und Feedback, WG-Findungstag mit Ranking, Übernahme als Mieter:in und automatisches Löschen der
-           Bewerbungsdaten. Bewerber:innen bekommen dafür einen eigenen Datensatz, unabhängig von LDAP.{% endblocktranslate %}</p>
+        <p>{% blocktranslate trimmed %}Von der Bewerbung bis zur Zimmerzuordnung: Übersicht der Bewerbenden, Auswahltag mit Einladung
+           und Feedback, WG-Findungstag mit Ranking, Übernahme als mietende Person und automatisches Löschen der
+           Bewerbungsdaten. Bewerbende bekommen dafür einen eigenen Datensatz, unabhängig von LDAP.{% endblocktranslate %}</p>
       </div>
       <div class="lp-backlog-item">
         <h4>{% translate "Raumübergabe komplett" %} <span class="lp-tag lp-tag-nc">#113</span> <span class="lp-pts">13 · XL</span></h4>
-        <p>{% blocktranslate trimmed %}Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für Helfer:innen der
+        <p>{% blocktranslate trimmed %}Übergaben bei jedem Ein- und Auszug zuweisen und auflisten, Rechte für Helfende der
            Mietverwaltung rund um den Übergabetermin, Wohnungsgeberbescheinigung und Kautionsberechnung
            aus den Schäden.{% endblocktranslate %}</p>
       </div>

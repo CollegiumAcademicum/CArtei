@@ -35,7 +35,7 @@
           {% csrf_token %}
           <button type="submit" class="ca-button ca-button-sm">{% translate "Intranet-Account anlegen" %}</button>
         </form>
-        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was passiert beim Anlegen?' %}">i<span class="ca-hint-bubble">{% translate "Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Bewohner:in." %}</span></span>
+        <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Was passiert beim Anlegen?' %}">i<span class="ca-hint-bubble">{% translate "Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-Mail an die Person." %}</span></span>
         {% elif not can_link %}
         <span class="ca-small ca-muted">{% translate "kein Intranet-Account" %}</span>
         {% endif %}
@@ -157,7 +157,7 @@
           </div>
           <div class="ca-field ca-sublet-dep">
             <span class="ca-field-label">{% translate "Untervermietet von" %}
-              <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Es können nur Mieter:innen des gewählten Zimmers ausgewählt werden." %}</span></span>
+              <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Es können nur Mietende des gewählten Zimmers ausgewählt werden." %}</span></span>
             </span>
             {{ new_room_form.sublet_of_tenant }}
           </div>
@@ -262,7 +262,7 @@
               <select name="enrollment_type" class="p-1">
                 <option value="STUDY" {% if p.enrollment_type == "STUDY" %}selected{% endif %}>{% translate "Studium" %}</option>
                 <option value="APPRENTICESHIP" {% if p.enrollment_type == "APPRENTICESHIP" %}selected{% endif %}>{% translate "Ausbildung" %}</option>
-                <option value="SCHUELER" {% if p.enrollment_type == "SCHUELER" %}selected{% endif %}>{% translate "Schüler*in" %}</option>
+                <option value="SCHUELER" {% if p.enrollment_type == "SCHUELER" %}selected{% endif %}>{% translate "Schülerin" %}</option>
                 <option value="FSJ" {% if p.enrollment_type == "FSJ" %}selected{% endif %}>{% translate "FSJ" %}</option>
               </select>
               <input name="field_of_study" type="text" value="{{ p.field_of_study|default:'' }}" placeholder="{% translate 'Fach / Bereich' %}" class="p-1 ca-grow ca-minw">
@@ -334,7 +334,7 @@
           <option value="">{% translate "— Typ wählen —" %}</option>
           <option value="STUDY">{% translate "Studium" %}</option>
           <option value="APPRENTICESHIP">{% translate "Ausbildung" %}</option>
-          <option value="SCHUELER">{% translate "Schüler*in" %}</option>
+          <option value="SCHUELER">{% translate "Schülerin" %}</option>
           <option value="FSJ">{% translate "Freiwilliges Soziales Jahr" %}</option>
         </select>
         <input name="field_of_study" type="text" placeholder="{% translate 'Fach / Bereich (optional)' %}" class="p-1 ca-grow ca-minw">
@@ -374,7 +374,7 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
         <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
         {% if d.doc_type == "mietvertrag" %}
-        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
+        <span>· {% translate "Mietende Person" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
         <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
         {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
         <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
@@ -416,7 +416,7 @@
         {% csrf_token %}
         <input type="hidden" name="document_type" value="{{ g.type }}">
         {% if g.type == "mietvertrag" %}
-        <label class="ca-small">{% translate "Mieter*in unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
+        <label class="ca-small">{% translate "Mietende Person unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
         <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
         <label class="ca-small">{% translate "Für die GmbH" %}
           <select name="company_signed_by" required class="p-1">
@@ -437,7 +437,7 @@
         {% elif g.type == "sepa_lastschriftmandat" %}
         <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
         <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "Kontoinhaber*in" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
+        <label class="ca-small">{% translate "Kontoinhaberin" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required class="p-1"></label>
         <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required class="p-1"></label>

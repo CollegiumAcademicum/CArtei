@@ -201,3 +201,17 @@ def test_one_collapsible_pattern():
             assert "ca-collapse" in tag, (p, tag)
         assert not re.search(r"▾\s*</summary>|▾\n\s*</summary>", s), p
     assert ".ca-collapse > summary:not(.ca-no-chevron)::before" in Path("app/static/app/ca.css").read_text()
+
+
+def test_gender_neutral_wording():
+    # #213: no gender star/colon in the UI; gender-neutral words (Bewohnende, Mietende, Person), else generic feminine.
+    # Documents and emails are reviewed separately.
+    sources = [
+        p for p in [*Path("app/templates").rglob("*.html"), *Path("app").rglob("*.py")]
+        if not {"emails", "documents"} & set(p.parts)
+    ]
+    offenders = [
+        (str(p), m) for p in sources
+        for m in re.findall(r"\b\w+[a-zäöü][*:](?:in|innen|r|n)\b", p.read_text())
+    ]
+    assert offenders == []

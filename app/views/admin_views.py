@@ -26,7 +26,7 @@ from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
 
 _ROLE_LABELS = {
     "public": "Öffentlich",
-    "owner": "Bewohner*in selbst",
+    "owner": "Person selbst",
     "mietverwaltung": "Mietverwaltung",
     "cluster": "Cluster",
     "belegium": "Belegium",
@@ -105,7 +105,7 @@ def sync_from_ldap(request):
         )
         if was_created:
             created += 1
-    messages.success(request, gettext("Sync abgeschlossen: %(n)s neue Mieter*innen angelegt.") % {"n": created})
+    messages.success(request, gettext("Sync abgeschlossen: %(n)s neue Mietende angelegt.") % {"n": created})
     return redirect("admin_portal")
 
 
@@ -121,7 +121,7 @@ def invalidate_all_sessions(request):
     count = Session.objects.count()
     Session.objects.all().delete()
     _end_revoked(UserSession.objects.all())
-    messages.success(request, gettext("%(n)s Sitzungen ungültig gemacht. Alle Nutzer*innen wurden abgemeldet.") % {"n": count})
+    messages.success(request, gettext("%(n)s Sitzungen ungültig gemacht. Alle Nutzenden wurden abgemeldet.") % {"n": count})
     return redirect("admin_portal")
 
 
