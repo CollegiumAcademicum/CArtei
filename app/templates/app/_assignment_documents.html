@@ -26,7 +26,7 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-        <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
       </form>
       {% endif %}
     </div>
