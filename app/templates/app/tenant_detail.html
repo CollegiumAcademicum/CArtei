@@ -60,7 +60,7 @@
       <span>{{ section.title }}</span>
       <span class="ml-auto ca-flex ca-gap-2 ca-items-center">
         {% if section.key == "housing" and can_write_mv %}
-        <button type="button" class="ca-notes-toggle" data-notes="mv-notes">🗒 {% translate "Notizen" %} {{ mv_notes|length }}</button>
+        <button type="button" class="ca-notes-toggle" data-notes="mv-notes">{% translate "Notizen" %} {{ mv_notes|length }}</button>
         {% endif %}
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
@@ -272,7 +272,7 @@
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
           <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
-          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
+          <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠︎ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
             <button type="button" class="ca-button ca-button-xs" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
@@ -517,7 +517,7 @@
     <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Engagement" %}</span>
       {% if can_write_cluster %}
-      <button type="button" class="ca-notes-toggle ml-auto" data-notes="cluster-notes">🗒 {% translate "Notizen" %} {{ cluster_notes|length }}</button>
+      <button type="button" class="ca-notes-toggle ml-auto" data-notes="cluster-notes">{% translate "Notizen" %} {{ cluster_notes|length }}</button>
       {% endif %}
     </summary>
 

@@ -113,3 +113,14 @@ def test_confirmations_use_the_shared_dialog():
         if re.search(r"(?<![\w.])confirm\(", p.read_text())
     ]
     assert offenders == []
+
+
+def test_one_icon_set():
+    # #214: text symbols in the text colour, no colour emoji (they render per OS and ignore the CA colours).
+    # ⚠ only with U+FE0E, which forces its text form.
+    offenders = [
+        (str(p), m) for p in [*Path("app/templates").rglob("*.html"), *Path("app/static/app").glob("*.*")]
+        if p.suffix in {".html", ".js", ".css"}
+        for m in re.findall(r"[\U0001F000-\U0001FAFF✅⬜️]|⚠(?!︎)", p.read_text())
+    ]
+    assert offenders == []
