@@ -159,3 +159,19 @@ def test_filters_apply_without_a_button():
         for form in re.findall(r'<form method="get".*?</form>', s, flags=re.S):
             assert 'type="submit"' not in form, name
             assert "data-autosubmit" in form, name
+
+
+def test_one_date_format():
+    # #210: dates show as ISO 8601 (Y-m-d, timestamps Y-m-d H:i), also where a template prints a bare date.
+    import datetime
+    from django.utils import formats, translation
+
+    shown = [
+        (str(p), m) for p in Path("app/templates").rglob("*.html")
+        for m in re.findall(r'\|date:["\']d\.m\.Y[^"\']*["\']', p.read_text())
+    ]
+    assert shown == []
+    for lang in ["de", "en"]:
+        with translation.override(lang):
+            assert formats.date_format(datetime.date(2026, 12, 2)) == "2026-12-02"
+            assert formats.date_format(datetime.datetime(2026, 12, 2, 14, 30), "DATETIME_FORMAT") == "2026-12-02 14:30"

@@ -10,11 +10,11 @@
     <span class="ca-term-edit">{{ form.tenant }}</span>
   </td>
   <td data-label="{{ t_start }}">
-    {% if not new %}<span class="ca-term-view">{{ obj.starts_on|date:"d.m.Y" }}</span>{% endif %}
+    {% if not new %}<span class="ca-term-view">{{ obj.starts_on|date:"Y-m-d" }}</span>{% endif %}
     <span class="ca-term-edit">{{ form.starts_on }}</span>
   </td>
   <td data-label="{{ t_end }}">
-    {% if not new %}<span class="ca-term-view">{% if obj.ends_on %}{{ obj.ends_on|date:"d.m.Y" }}{% else %}<span class="ca-tl-muted">{% translate "im Amt" %}</span>{% endif %}</span>{% endif %}
+    {% if not new %}<span class="ca-term-view">{% if obj.ends_on %}{{ obj.ends_on|date:"Y-m-d" }}{% else %}<span class="ca-tl-muted">{% translate "im Amt" %}</span>{% endif %}</span>{% endif %}
     <span class="ca-term-edit">{{ form.ends_on }}</span>
   </td>
   <td class="ca-term-actions">

@@ -99,7 +99,7 @@
     {# ---------------- MAIN: overview table ---------------- #}
     <div class="ca-tl-main">
       {% if diff_active %}
-      <p class="ca-diff-note">{% blocktranslate trimmed with a=diff_from|date:"d.m.Y" b=diff_to|date:"d.m.Y" %}
+      <p class="ca-diff-note">{% blocktranslate trimmed with a=diff_from|date:"Y-m-d" b=diff_to|date:"Y-m-d" %}
         Änderungen zwischen {{ a }} und {{ b }}: Belegung, Rechtsdokumente und Nachweise, soweit du sie sehen darfst.
       {% endblocktranslate %}</p>
       {% endif %}

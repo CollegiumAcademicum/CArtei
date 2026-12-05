@@ -11,7 +11,7 @@
   <div class="ca-tl-layout">
     {# ---------------- LEFT RAIL: view controls, applied on change (#209) ---------------- #}
     <aside class="ca-tl-rail">
-      <button type="button" class="ca-button-outline ca-button-sm ca-rail-toggle" data-rail-toggle aria-expanded="false">{% translate "Stichtag" %}: {% if compare %}{{ compare|date:"d.m.Y" }} → {% endif %}{{ as_of|date:"d.m.Y" }} <span aria-hidden="true">▾</span></button>
+      <button type="button" class="ca-button-outline ca-button-sm ca-rail-toggle" data-rail-toggle aria-expanded="false">{% translate "Stichtag" %}: {% if compare %}{{ compare|date:"Y-m-d" }} → {% endif %}{{ as_of|date:"Y-m-d" }} <span aria-hidden="true">▾</span></button>
       <form method="get" class="ca-rail-body">
         <div class="ca-facet">
           <h5>{% translate "Stichtag" %}</h5>
@@ -36,7 +36,7 @@
     {# ---------------- MAIN: buildings › WGs › rooms ---------------- #}
     <div class="ca-tl-main">
       {% if compare %}
-      <p class="ca-diff-note">{% blocktranslate trimmed with a=compare|date:"d.m.Y" b=as_of|date:"d.m.Y" %}
+      <p class="ca-diff-note">{% blocktranslate trimmed with a=compare|date:"Y-m-d" b=as_of|date:"Y-m-d" %}
         Stand {{ b }}, markiert ist, was sich seit {{ a }} geändert hat.
       {% endblocktranslate %}</p>
       {% endif %}

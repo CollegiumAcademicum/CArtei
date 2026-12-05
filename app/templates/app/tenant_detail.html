@@ -272,7 +272,7 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
           <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
@@ -336,8 +336,8 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
-          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
+          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"Y-m-d" }}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions">
             <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
@@ -404,17 +404,17 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
         <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
         {% if d.doc_type == "mietvertrag" %}
-        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"d.m.Y" }}</span>
-        <span>· GmbH {{ d.company_signed_at|date:"d.m.Y" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
+        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
+        <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
         {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
         {% elif d.doc_type == "sepa_lastschriftmandat" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         <span>· {% translate "Mandat" %} {{ d.mandatsreferenz }}</span>
         <span>· {{ d.kontoinhaber }}, {{ d.bank_name }}</span>
         <span>· {{ d.iban }} / {{ d.bic }}</span>
         {% else %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         {% endif %}
         {% if d.doc_type == "vertraulichkeitserklaerung" %}
         <span>· {% translate "hochgeladen von" %} {{ d.uploaded_by|display }}</span>
@@ -428,7 +428,7 @@
         {% endif %}
         {% endif %}
         {% if d.revoked_at %}
-        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
         {% elif d.revoke_blocked %}
         {# approved VE: server refuses revoke while impersonating #}
         {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
