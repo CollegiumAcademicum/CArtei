@@ -115,6 +115,68 @@ def test_confirmations_use_the_shared_dialog():
     assert offenders == []
 
 
+def test_destructive_buttons_are_confirmed():
+    # #206: a red .ca-button-danger submit sits in a data-confirm form or inside a
+    # type-to-confirm <dialog>; and there are only two sizes (no ca-button-xs).
+    unconfirmed = []
+    for p in Path("app/templates").rglob("*.html"):
+        s = p.read_text()
+        assert "ca-button-xs" not in s, p
+        for m in re.finditer(r'<button type="submit" class="[^"]*ca-button-danger', s):
+            before = s[: m.start()]
+            form = before[before.rfind("<form") :]
+            in_dialog = before.rfind("<dialog") > before.rfind("</dialog>")
+            if "data-confirm=" not in form.split(">", 1)[0] and not in_dialog:
+                unconfirmed.append(f"{p}:{s.count(chr(10), 0, m.start()) + 1}")
+    assert unconfirmed == []
+
+
+def test_editing_patterns():
+    # #207: records show an always-visible "✎ Bearbeiten"; new records sit behind "+ …";
+    # forms show Speichern/Zurücksetzen only once dirty.
+    css = Path("app/static/app/ca.css").read_text()
+    assert ".ca-room-assignment:hover .ca-room-edit-btn" not in css
+    damages = Path("app/templates/app/_damages.html").read_text()
+    assert '<details class="ca-damage-add-toggle">' in damages and "data-close-details" in damages
+    wg = Path("app/templates/app/wg_detail.html").read_text()
+    assert "data-dirty-form" in wg and 'class="ca-dirty-actions"' in wg
+    assert "data-dirty-form" in Path("app/static/app/ui.js").read_text()
+
+
+def test_one_unsaved_changes_indicator():
+    # #208: every .is-dirty uses the same teal bar; the old yellow variants are gone, and
+    # each page with Speichern/Zurücksetzen-on-change says "Ungespeicherte Änderungen".
+    css = Path("app/static/app/ca.css").read_text()
+    assert "#f5c518" not in css and ".is-dirty .ca-dirty-note" in css
+    for name in ["tenant_detail.html", "abfragen/ag_edit.html", "_room_assignment_edit.html"]:
+        assert 'class="ca-dirty-note"' in Path("app/templates/app", name).read_text(), name
+
+
+def test_filters_apply_without_a_button():
+    # #209: filter forms submit on change (data-autosubmit, ui.js); no Anzeigen/Filtern/Anwenden buttons.
+    for name in ["wg_list.html", "wg_detail.html", "tenant_list.html", "admin/audit_log.html"]:
+        s = Path("app/templates/app", name).read_text()
+        for form in re.findall(r'<form method="get".*?</form>', s, flags=re.S):
+            assert 'type="submit"' not in form, name
+            assert "data-autosubmit" in form, name
+
+
+def test_one_date_format():
+    # #210: dates show as ISO 8601 (Y-m-d, timestamps Y-m-d H:i), also where a template prints a bare date.
+    import datetime
+    from django.utils import formats, translation
+
+    shown = [
+        (str(p), m) for p in Path("app/templates").rglob("*.html")
+        for m in re.findall(r'\|date:["\']d\.m\.Y[^"\']*["\']', p.read_text())
+    ]
+    assert shown == []
+    for lang in ["de", "en"]:
+        with translation.override(lang):
+            assert formats.date_format(datetime.date(2026, 12, 2)) == "2026-12-02"
+            assert formats.date_format(datetime.datetime(2026, 12, 2, 14, 30), "DATETIME_FORMAT") == "2026-12-02 14:30"
+
+
 def test_one_notes_component():
     # #211: every notes panel and toggle comes from _notes.html / _notes_toggle.html.
     for p in Path("app/templates").rglob("*.html"):

@@ -15,7 +15,7 @@
           <form method="post" action="{% url 'tenant_link' tenant.pk %}" class="m-0"
                 data-confirm="{% blocktranslate trimmed with uid=tenant.intranet_username %}Verknüpfung mit {{ uid }} entfernen?{% endblocktranslate %}">
             {% csrf_token %}
-            <button type="submit" class="ca-button ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
+            <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Verknüpfung entfernen" %}</button>
           </form>
         {% endif %}
       {% else %}
@@ -45,7 +45,7 @@
               data-confirm="{% blocktranslate trimmed with name=display_name %}Profil-Einrichtung für {{ name }} zurücksetzen? Die Daten bleiben erhalten, werden beim nächsten Login aber erneut abgefragt.{% endblocktranslate %}"
               data-busy-label="{% translate 'Wird zurückgesetzt…' %}">
           {% csrf_token %}
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Profil-Einrichtung zurücksetzen" %}</button>
         </form>
       {% endif %}
       {% if can_link %}
@@ -65,6 +65,7 @@
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
         <span class="section-actions" style="display:none;gap:.4rem;align-items:center;">
+          <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
           <button type="submit" form="form-{{ section.key }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
           <button type="button" class="revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
         </span>
@@ -241,14 +242,14 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
           <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions ca-nowrap">
-            <button type="button" class="ca-button ca-button-xs" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
+            <button type="button" class="ca-button ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
             <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs">{% translate "Ablehnen" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Ablehnen" %}</button>
             </form>
           </td>
           {% endif %}
@@ -268,7 +269,7 @@
               <input name="educational_institution" type="text" value="{{ p.educational_institution|default:'' }}" placeholder="{% translate 'Bildungseinrichtung' %}" class="p-1 ca-grow ca-minw">
               <input name="valid_until" type="date" value="{{ p.valid_until|date:'Y-m-d' }}" required class="p-1">
               <button type="submit" class="ca-button ca-button-sm">{% translate "Bestätigen" %}</button>
-              <button type="button" class="ca-button-outline ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
+              <button type="button" class="ca-button-text" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Abbrechen" %}</button>
             </form>
           </td>
         </tr>
@@ -305,13 +306,13 @@
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
           <td data-label="{% translate 'Einrichtung' %}">{{ p.educational_institution|default:"—" }}</td>
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
-          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"d.m.Y" }}</td>
-          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"d.m.Y" }}</td>
+          <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
+          <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"Y-m-d" }}</td>
           {% if can_write_mv %}
           <td class="ca-stack-actions">
             <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-xs" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
+              <button type="submit" class="ca-button-danger ca-button-sm" title="{% translate 'Verifizierung aufheben – erneut automatisch prüfen' %}">{% translate "Aufheben" %}</button>
             </form>
           </td>
           {% endif %}
@@ -373,17 +374,17 @@
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
         <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
         {% if d.doc_type == "mietvertrag" %}
-        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"d.m.Y" }}</span>
-        <span>· GmbH {{ d.company_signed_at|date:"d.m.Y" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
+        <span>· {% translate "Mieter*in" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
+        <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
         {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
         {% elif d.doc_type == "sepa_lastschriftmandat" %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         <span>· {% translate "Mandat" %} {{ d.mandatsreferenz }}</span>
         <span>· {{ d.kontoinhaber }}, {{ d.bank_name }}</span>
         <span>· {{ d.iban }} / {{ d.bic }}</span>
         {% else %}
-        <span>· {{ d.signed_at|date:"d.m.Y" }}</span>
+        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
         {% endif %}
         {% if d.doc_type == "vertraulichkeitserklaerung" %}
         <span>· {% translate "hochgeladen von" %} {{ d.uploaded_by|display }}</span>
@@ -397,14 +398,14 @@
         {% endif %}
         {% endif %}
         {% if d.revoked_at %}
-        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
         {% elif d.revoke_blocked %}
         {# approved VE: server refuses revoke while impersonating #}
         {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
         <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
           {% csrf_token %}
           <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-          <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
+          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
         </form>
         {% endif %}
       </div>

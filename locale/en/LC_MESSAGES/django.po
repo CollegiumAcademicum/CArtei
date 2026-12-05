@@ -2666,3 +2666,6 @@ msgstr "Delete note"
 
 msgid "Notiz speichern"
 msgstr "Save note"
+
+msgid "Ungespeicherte Änderungen"
+msgstr "Unsaved changes"

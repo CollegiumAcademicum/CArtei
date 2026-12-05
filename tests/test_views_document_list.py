@@ -92,7 +92,7 @@ def test_common_metadata_present(client, data):
     row = {r["type_key"]: r for r in _rows(client, "mv_dl")}["sepa_lastschriftmandat"]
     assert row["file_name"] == "sepa.pdf"
     assert row["uploaded_by"] == data["subject"]   # tenant object → template links it
-    assert row["signed"] == "01.08.2026"
+    assert row["signed"] == "2026-08-01"
 
 
 def test_sepa_detail_lists_structured_fields(client, data):
@@ -111,7 +111,7 @@ def test_revoked_row_carries_revocation_fields(client, data):
                if r["type_key"] == "datenschutz" and r["revoked"]][0]
     assert revoked["revoked_note"] == "alt"
     assert revoked["revoked_by"] == data["subject"]
-    assert revoked["revoked_at"] == "01.08.2026"
+    assert revoked["revoked_at"] == "2026-08-01"
 
 
 def test_download_url_points_to_download_view(client, data):

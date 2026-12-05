@@ -122,8 +122,6 @@ a:hover { color: var(--ca-text); }
 .ca-note-input { flex: 1; font-size: 0.9rem; border: 1px solid #ddd; border-radius: 4px; padding: 0.3rem 0.5rem; }
 .ca-send-btn { padding: 0.45rem 0.65rem !important; font-size: 1.1rem !important; line-height: 1; flex-shrink: 0; }
 .ca-plus-icon { padding: 0.1rem 0.55rem !important; font-size: 1.1rem !important; border-radius: 4px; line-height: 1.4; }
-.ca-button-xs { font-size: 0.8rem !important; padding: 0.1rem 0.4rem !important; }
-.ca-button-xs.ca-button-danger { padding: 0.05rem 0.35rem !important; }
 
 /* ── Card ── */
 .ca-card {
@@ -251,24 +249,11 @@ a:hover { color: var(--ca-text); }
   font-size: 0.75rem; font-weight: 600; color: var(--ca-teal-dark);
   background: rgba(53,173,164,0.12); border-radius: 999px; padding: 0.05rem 0.5rem;
 }
-.ca-room-edit-btn {
-  flex-shrink: 0; padding: 0.05rem 0.3rem; font-size: 0.8rem;
-  border: none; background: none; color: var(--ca-muted); cursor: pointer;
-  opacity: 0; transition: opacity 0.15s ease, color 0.15s ease;
-}
-.ca-room-edit-btn:hover { color: var(--ca-teal); text-decoration: underline; }
-.ca-room-assignment:hover .ca-room-edit-btn,
-.ca-room-assignment:focus-within .ca-room-edit-btn { opacity: 1; }
-@media (hover: none) { .ca-room-edit-btn { opacity: 1; } }  /* touch: no hover to reveal */
+.ca-room-edit-btn { flex-shrink: 0; align-self: flex-start; }  /* look: .ca-term-edit-btn */
 
-/* Save/Revert sit top-right of the edit area, revealed only once the card is dirty. */
+/* Speichern/Abbrechen sit top-right of the edit area whenever it is open (#207). */
 .ca-room-actions {
-  display: none; justify-content: flex-end; gap: 0.4rem; margin-bottom: 0.5rem;
-}
-.ca-room-assignment.is-dirty .ca-room-actions { display: flex; }
-.ca-room-assignment.is-dirty {
-  border-color: #f5c518;
-  box-shadow: inset 0 0 0 1px #f5c518, 0 0 0 3px rgba(245,197,24,0.35);
+  display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem;
 }
 
 /* ── Untermiete: visually distinct from normal renters ── */
@@ -298,31 +283,31 @@ a:hover { color: var(--ca-text); }
 .ca-doc-row--revoked { opacity: 0.6; }
 .ca-doc-upload { margin-top: 0.6rem; }
 
-/* ── Dirty-section highlight ── */
-details.is-dirty {
-  border: 2px solid #f5c518 !important;
-  box-shadow: inset 0 0 0 1px #000, 0 0 0 3px rgba(245,197,24,0.35);
-}
-details.is-dirty > summary { border-radius: 6px 6px 0 0; }
-.ca-card.is-dirty {
-  border: 2px solid #f5c518;
-  box-shadow: 0 0 0 3px rgba(245,197,24,0.35);
-}
+/* ── Unsaved changes (#208): one quiet indicator everywhere. A teal bar on the left
+   (inset shadow, so nothing shifts) and "Ungespeicherte Änderungen" by the buttons. ── */
+details.is-dirty, .ca-room-assignment.is-dirty { box-shadow: inset 4px 0 0 var(--ca-teal); }
+.ca-card.is-dirty { box-shadow: inset 4px 0 0 var(--ca-teal), 0 2px 8px rgba(0,0,0,0.07); }
+.ca-dirty-note { display: none; font-size: 0.8rem; font-weight: 600; color: var(--ca-teal-dark); white-space: nowrap; }
+.is-dirty .ca-dirty-note { display: inline; }
+.section-actions, .ca-room-actions, .ca-form-actions { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 600px) { .ca-dirty-note { flex-basis: 100%; text-align: right; } }  /* note above, buttons together */
 
 /* ── Buttons ── */
 .ca-button {
-  background: var(--ca-teal); color: white; border: none; border-radius: 4px;
+  background: var(--ca-teal); color: white; border: 1px solid var(--ca-teal); border-radius: 4px;
   padding: 0.65rem 1.5rem; font-family: inherit; font-size: 1rem;
   font-weight: 600; cursor: pointer;
 }
-.ca-button:hover { background: var(--ca-teal-dark); }
+.ca-button:hover { background: var(--ca-teal-dark); border-color: var(--ca-teal-dark); }
 .ca-button-outline {
   background: white; color: var(--ca-teal); border: 1px solid var(--ca-teal);
   border-radius: 4px; padding: 0.65rem 1.5rem; font-family: inherit;
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .ca-button-outline:hover { background: #f0faf9; }
-/* Destructive action: red outline, filled on hover. Text button: small inline actions. */
+/* Button roles (#206): .ca-button = the one main action, .ca-button-outline = secondary,
+   .ca-button-danger = destructive (always behind data-confirm), .ca-button-text = small inline
+   actions such as Abbrechen. Two sizes: default on page level, .ca-button-sm inside cards. */
 .ca-button-danger {
   background: white; color: var(--ca-danger); border: 1px solid var(--ca-danger);
   border-radius: 4px; padding: 0.65rem 1.5rem; font-family: inherit;
@@ -335,6 +320,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   font-size: 0.95rem; font-weight: 600; color: var(--ca-muted); cursor: pointer;
 }
 .ca-button-text:hover { color: var(--ca-text); text-decoration: underline; }
+a.ca-button-text { display: inline-block; text-decoration: none; }
 
 /* Dialogs: the shared data-confirm dialog (base.html) and the type-to-confirm ones. */
 .ca-dialog {
@@ -362,6 +348,12 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-damage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .ca-damage-thumb { height: 44px; border-radius: 4px; border: 1px solid #ddd; display: block; }
 .ca-damage-add { margin-top: 0.4rem; }
+.ca-damage-add-toggle { margin-top: 0.4rem; }
+.ca-damage-add-toggle > summary { display: inline-block; }
+.ca-damage-add-toggle[open] > summary { display: none; }
+/* Forms (#207): Speichern/Zurücksetzen only once something changed (data-dirty-form, ui.js). */
+.ca-dirty-actions { display: none; gap: 0.4rem; }
+.is-dirty > .ca-dirty-actions { display: inline-flex; }
 .ca-damage-add select.ca-input-sm { width: auto; max-width: 100%; }
 .ca-damage-note { flex: 1 1 10rem; min-width: 0; }
 .ca-file { max-width: 100%; font-size: 0.85rem; }
@@ -856,11 +848,12 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 .ca-term-new { background: #fafafa; }
 .ca-term-actions { white-space: nowrap; text-align: right; }
 .ca-term-actions form { display: inline; }
-.ca-term-edit-btn {
+/* Records in a list (#207): "✎ Bearbeiten" / "Abbrechen" text buttons, always visible. */
+.ca-term-edit-btn, .ca-room-edit-btn {
   border: none; background: none; padding: 0.25rem 0.4rem; font-family: inherit;
   font-size: 0.85rem; color: var(--ca-muted); cursor: pointer;
 }
-.ca-term-edit-btn:hover { color: var(--ca-teal-dark); text-decoration: underline; }
+.ca-term-edit-btn:hover, .ca-room-edit-btn:hover { color: var(--ca-teal-dark); text-decoration: underline; }
 .ca-term-add { margin-top: 0.5rem; }
 .ca-term-errors td { color: var(--ca-danger); font-size: 0.85rem; border-top: none; }
 @media (max-width: 768px) {

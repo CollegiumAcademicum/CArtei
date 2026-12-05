@@ -10,11 +10,11 @@
     <span class="ca-term-edit">{{ form.tenant }}</span>
   </td>
   <td data-label="{{ t_start }}">
-    {% if not new %}<span class="ca-term-view">{{ obj.starts_on|date:"d.m.Y" }}</span>{% endif %}
+    {% if not new %}<span class="ca-term-view">{{ obj.starts_on|date:"Y-m-d" }}</span>{% endif %}
     <span class="ca-term-edit">{{ form.starts_on }}</span>
   </td>
   <td data-label="{{ t_end }}">
-    {% if not new %}<span class="ca-term-view">{% if obj.ends_on %}{{ obj.ends_on|date:"d.m.Y" }}{% else %}<span class="ca-tl-muted">{% translate "im Amt" %}</span>{% endif %}</span>{% endif %}
+    {% if not new %}<span class="ca-term-view">{% if obj.ends_on %}{{ obj.ends_on|date:"Y-m-d" }}{% else %}<span class="ca-tl-muted">{% translate "im Amt" %}</span>{% endif %}</span>{% endif %}
     <span class="ca-term-edit">{{ form.ends_on }}</span>
   </td>
   <td class="ca-term-actions">
@@ -30,7 +30,7 @@
       <form method="post" action="{% url 'geschaeftsfuehrung_delete' kind=kind pk=obj.pk %}"
             data-confirm="{% blocktranslate trimmed with name=obj.tenant.first_name|add:" "|add:obj.tenant.last_name %}Eintrag „{{ name }}“ wirklich löschen?{% endblocktranslate %}">
         {% csrf_token %}
-        <button type="submit" class="ca-button-outline ca-button-sm">{% translate "Löschen" %}</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Löschen" %}</button>
       </form>
       <button type="reset" form="{{ form.form_id }}" class="ca-term-edit-btn" data-edit-toggle>{% translate "Abbrechen" %}</button>
       {% else %}
