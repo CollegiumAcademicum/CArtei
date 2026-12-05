@@ -60,7 +60,7 @@
       <span>{{ section.title }}</span>
       <span class="ml-auto ca-flex ca-gap-2 ca-items-center">
         {% if section.key == "housing" and can_write_mv %}
-        <button type="button" class="ca-notes-toggle" data-notes="mv-notes">🗒 {% translate "Notizen" %} {{ mv_notes|length }}</button>
+        {% include "app/_notes_toggle.html" with panel_id="mv-notes" notes=mv_notes %}
         {% endif %}
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
@@ -74,38 +74,8 @@
     </summary>
 
     {% if section.key == "housing" and can_write_mv %}
-    <div class="ca-notes-panel" id="mv-notes"><div class="ca-notes-inner">
-    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Mietverwaltung)" %}
-      <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Mietverwaltung (und Admins) sichtbar." %}</span></span></p>
-    {% if mv_notes %}
-    <ul class="ca-small mt-1 mb-3 mx-0">
-      {% for n in mv_notes %}
-      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
-        <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
-    {% endif %}
-    <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
-      {% csrf_token %}
-      <input type="hidden" name="source_group" value="mietverwaltung">
-      <input type="hidden" name="subject_type" value="tenant">
-      <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <div class="ca-flex ca-items-center ca-gap-2">
-        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button ca-send-btn">→</button>
-      </div>
-    </form>
-    </div></div>
+    {% translate "Interne Notizen (Mietverwaltung)" as t_title %}{% translate "Nur für die Mietverwaltung (und Admins) sichtbar." as t_hint %}
+    {% include "app/_notes.html" with panel_id="mv-notes" notes=mv_notes title=t_title hint=t_hint source_group="mietverwaltung" subject_type="tenant" subject_id=tenant.pk %}
     {% endif %}
 
     {% if section.key == "housing" %}
@@ -518,43 +488,13 @@
     <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Engagement" %}</span>
       {% if can_write_cluster %}
-      <button type="button" class="ca-notes-toggle ml-auto" data-notes="cluster-notes">🗒 {% translate "Notizen" %} {{ cluster_notes|length }}</button>
+      {% include "app/_notes_toggle.html" with panel_id="cluster-notes" notes=cluster_notes extra_class="ml-auto" %}
       {% endif %}
     </summary>
 
     {% if can_write_cluster %}
-    <div class="ca-notes-panel" id="cluster-notes"><div class="ca-notes-inner">
-    <p class="ca-subhead mt-2">{% translate "Interne Notizen (Clustersprechende)" %}
-      <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Nur für die Clustersprechenden (und Admins) sichtbar." %}</span></span></p>
-    {% if cluster_notes %}
-    <ul class="ca-small mt-1 mb-3 mx-0">
-      {% for n in cluster_notes %}
-      <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-        <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
-        <span>{{ n.body }}</span>
-        <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.path }}">
-          <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
-    {% endif %}
-    <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
-      {% csrf_token %}
-      <input type="hidden" name="source_group" value="clustersprechende">
-      <input type="hidden" name="subject_type" value="tenant">
-      <input type="hidden" name="subject_id" value="{{ tenant.pk }}">
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <div class="ca-flex ca-items-center ca-gap-2">
-        <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
-        <button type="submit" class="ca-button ca-send-btn">→</button>
-      </div>
-    </form>
-    </div></div>
+    {% translate "Interne Notizen (Clustersprechende)" as t_title %}{% translate "Nur für die Clustersprechenden (und Admins) sichtbar." as t_hint %}
+    {% include "app/_notes.html" with panel_id="cluster-notes" notes=cluster_notes title=t_title hint=t_hint source_group="clustersprechende" subject_type="tenant" subject_id=tenant.pk %}
     {% endif %}
 
     {% if engagement %}
@@ -713,22 +653,6 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
     checkDirty();
     fieldsBox.style.display = 'none';
     display.style.display = '';
-  });
-});
-
-// Internal-notes toggle in section headers: stopPropagation so it doesn't toggle the parent <details>.
-document.querySelectorAll('.ca-notes-toggle').forEach(function(btn) {
-  btn.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    var panel = document.getElementById(btn.dataset.notes);
-    if (!panel) return;
-    var open = panel.classList.toggle('open');
-    btn.classList.toggle('open', open);
-    if (open) {
-      var section = panel.closest('details');
-      if (section) section.open = true;
-    }
   });
 });
 

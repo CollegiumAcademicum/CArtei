@@ -30,7 +30,12 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
       </span>
       {% if can_see_assignment_docs %}{% include "app/_assignment_documents.html" with mode="status" %}{% endif %}
     </div>
-    {% if aform %}<button type="button" class="ca-room-edit-btn">{% translate "✎ Bearbeiten" %}</button>{% endif %}
+    {% if show_assignment_notes or aform %}
+    <span class="ca-room-tools">
+      {% if show_assignment_notes %}{% with pk=assignment.pk|stringformat:"s" %}{% include "app/_notes_toggle.html" with panel_id="assign-notes-"|add:pk notes=assignment.notes %}{% endwith %}{% endif %}
+      {% if aform %}<button type="button" class="ca-room-edit-btn">{% translate "✎ Bearbeiten" %}</button>{% endif %}
+    </span>
+    {% endif %}
   </div>
   {% if aform %}
   <div class="ca-room-fields"{% if not aform.errors %} style="display:none;"{% endif %}>
@@ -94,11 +99,10 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
   </div>
   {% endif %}
   {% if show_assignment_notes %}
-  <details class="ca-collapse ca-subsection">
-    <summary class="is-clickable has-text-weight-medium ca-small">{% translate "🗒 Interne Notizen (Belegung)" %}
-      <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{% translate "Für Mietverwaltung und Belegium (und Admins) sichtbar." %}</span></span> ▾</summary>
-    {% include "app/_assignment_notes.html" with hide_title=True %}
-  </details>
+  {% translate "Interne Notizen (Belegung)" as t_title %}{% translate "Für Mietverwaltung und Belegium (und Admins) sichtbar." as t_hint %}
+  {% with pk=assignment.pk|stringformat:"s" %}
+  {% include "app/_notes.html" with panel_id="assign-notes-"|add:pk notes=assignment.notes title=t_title hint=t_hint source_group="belegung" subject_type="room_assignment" subject_id=assignment.pk %}
+  {% endwith %}
   {% endif %}
   {% if show_damages_here %}
     {% url 'room_damage_add' assignment.room_id as room_add_url %}

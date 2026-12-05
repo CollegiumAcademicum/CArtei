@@ -2655,12 +2655,17 @@ msgstr "Damage"
 msgid "im Amt"
 msgstr "in office"
 
+msgid "Interne Notizen (Belegung)"
+msgstr "Internal notes (Belegung)"
+
 msgid "Notiz löschen?"
 msgstr "Delete note?"
 
 msgid "Notiz löschen"
 msgstr "Delete note"
 
+msgid "Notiz speichern"
+msgstr "Save note"
 
 msgid "Ungespeicherte Änderungen"
 msgstr "Unsaved changes"

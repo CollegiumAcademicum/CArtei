@@ -1,0 +1,36 @@
+{% load i18n %}
+{% comment %} One internal-notes panel (#211): who-can-see hint, the notes, the composer. Opened by
+_notes_toggle.html with the same panel_id. Needs: panel_id, notes, title, hint (both already
+translated), source_group, subject_type, subject_id. {% endcomment %}
+<div class="ca-notes-panel" id="{{ panel_id }}"><div class="ca-notes-inner">
+  <p class="ca-subhead mt-2">{{ title }}
+    <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Wer kann diese Notizen sehen?' %}">i<span class="ca-hint-bubble">{{ hint }}</span></span></p>
+  {% if notes %}
+  <ul class="ca-small mt-1 mb-3 mx-0">
+    {% for n in notes %}
+    <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
+      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+      <span>{{ n.body }}</span>
+      <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="ca-button-text ca-danger" aria-label="{% translate 'Notiz löschen' %}">✕</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ca-muted ca-small mt-1 mb-2 mx-0">{% translate "Keine Notizen." %}</p>
+  {% endif %}
+  <form class="ca-note-form" method="post" action="{% url 'note_add' %}">
+    {% csrf_token %}
+    <input type="hidden" name="source_group" value="{{ source_group }}">
+    <input type="hidden" name="subject_type" value="{{ subject_type }}">
+    <input type="hidden" name="subject_id" value="{{ subject_id }}">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <div class="ca-flex ca-items-center ca-gap-2">
+      <textarea name="body" rows="2" class="ca-note-input" placeholder="{% translate 'Notiz hinzufügen…' %}"></textarea>
+      <button type="submit" class="ca-button ca-send-btn" aria-label="{% translate 'Notiz speichern' %}">→</button>
+    </div>
+  </form>
+</div></div>

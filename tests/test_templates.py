@@ -175,3 +175,16 @@ def test_one_date_format():
         with translation.override(lang):
             assert formats.date_format(datetime.date(2026, 12, 2)) == "2026-12-02"
             assert formats.date_format(datetime.datetime(2026, 12, 2, 14, 30), "DATETIME_FORMAT") == "2026-12-02 14:30"
+
+
+def test_one_notes_component():
+    # #211: every notes panel and toggle comes from _notes.html / _notes_toggle.html.
+    for p in Path("app/templates").rglob("*.html"):
+        if p.name in ("_notes.html", "_notes_toggle.html"):
+            continue
+        s = p.read_text()
+        assert 'class="ca-notes-panel' not in s and 'class="ca-notes-toggle' not in s, p
+        assert "note_add" not in s, p
+    for name, n in [("tenant_detail.html", 2), ("_room_assignment_edit.html", 1)]:
+        s = Path("app/templates/app", name).read_text()
+        assert s.count('{% include "app/_notes.html"') == n and s.count('{% include "app/_notes_toggle.html"') == n, name
