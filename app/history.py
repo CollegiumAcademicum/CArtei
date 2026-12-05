@@ -135,7 +135,7 @@ class _Names:
             return self._tenants[v]
         if isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-":
             try:
-                return date_format(date.fromisoformat(v), "d.m.Y")
+                return date_format(date.fromisoformat(v), "Y-m-d")
             except ValueError:
                 pass
         return str(v)

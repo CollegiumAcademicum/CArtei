@@ -180,7 +180,7 @@ def test_rows_show_as_text_until_edit_and_add_row_is_hidden():
     m = GmbhGeschaeftsfuehrungMember.objects.create(tenant=_person(), starts_on=date(2024, 1, 1))
     html = _client("admins").get("/admin/geschaeftsfuehrung/").content.decode()
     assert '<tr class="ca-term-row" data-edit-scope>' in html  # view mode, not .is-editing
-    assert "01.01.2024" in html and "im Amt" in html
+    assert "2024-01-01" in html and "im Amt" in html
     assert 'id="term-new-gf" class="ca-term-new is-editing" hidden' in html
     assert 'data-toggle-hidden="term-new-gf"' in html
 

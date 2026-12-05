@@ -36,7 +36,7 @@ def _caller(user):
 
 
 def _fmt(d):
-    return d.strftime("%d.%m.%Y") if d else "—"
+    return d.strftime("%Y-%m-%d") if d else "—"
 
 
 def _signed_display(doc, dtype):
@@ -172,7 +172,7 @@ def _not_a_signer(signer, day):
     return gettext(
         "%(name)s durfte am %(date)s nicht für die GmbH unterschreiben "
         "(Admin → Geschäftsführung)."
-    ) % {"name": f"{signer.first_name} {signer.last_name}".strip(), "date": day.strftime("%d.%m.%Y")}
+    ) % {"name": f"{signer.first_name} {signer.last_name}".strip(), "date": day.isoformat()}
 
 
 # Extra POST fields per per-tenant document type. Most carry a single signed_at.

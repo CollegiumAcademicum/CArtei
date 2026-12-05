@@ -186,10 +186,17 @@ document.addEventListener('submit', function(e) {
       // reset to default. Upgrade path: DOM morph (idiomorph) to keep all state.
       var openIds = [];
       document.querySelectorAll('.ca-main details[id][open]').forEach(function(d) { openIds.push(d.id); });
+      var openNotes = [];  // notes panels (_notes.html) stay open after adding/deleting a note
+      document.querySelectorAll('.ca-main .ca-notes-panel.open[id]').forEach(function(p) { openNotes.push(p.id); });
       var next = new DOMParser().parseFromString(html, 'text/html').querySelector('.ca-main');
       openIds.forEach(function(id) {
         var d = next.querySelector('#' + CSS.escape(id));
         if (d) d.open = true;
+      });
+      openNotes.forEach(function(id) {
+        var p = next.querySelector('#' + CSS.escape(id)), t = next.querySelector('[data-notes="' + id + '"]');
+        if (p) p.classList.add('open');
+        if (t) { t.classList.add('open'); t.setAttribute('aria-expanded', 'true'); }
       });
       document.querySelector('.ca-main').replaceWith(next);
       // innerHTML-inserted scripts won't run — recreate each so the per-card
