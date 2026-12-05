@@ -115,6 +115,22 @@ def test_confirmations_use_the_shared_dialog():
     assert offenders == []
 
 
+def test_destructive_buttons_are_confirmed():
+    # #206: a red .ca-button-danger submit sits in a data-confirm form or inside a
+    # type-to-confirm <dialog>; and there are only two sizes (no ca-button-xs).
+    unconfirmed = []
+    for p in Path("app/templates").rglob("*.html"):
+        s = p.read_text()
+        assert "ca-button-xs" not in s, p
+        for m in re.finditer(r'<button type="submit" class="[^"]*ca-button-danger', s):
+            before = s[: m.start()]
+            form = before[before.rfind("<form") :]
+            in_dialog = before.rfind("<dialog") > before.rfind("</dialog>")
+            if "data-confirm=" not in form.split(">", 1)[0] and not in_dialog:
+                unconfirmed.append(f"{p}:{s.count(chr(10), 0, m.start()) + 1}")
+    assert unconfirmed == []
+
+
 def test_editing_patterns():
     # #207: records show an always-visible "✎ Bearbeiten"; new records sit behind "+ …";
     # forms show Speichern/Zurücksetzen only once dirty.

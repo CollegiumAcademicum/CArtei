@@ -14,7 +14,7 @@
       <form method="post" action="{% url 'invalidate_user_sessions' u.username %}"
             data-confirm="Alle Sitzungen von {{ u.username }} beenden?">
         {% csrf_token %}
-        <button type="submit" class="ca-button-outline">Überall abmelden</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">Überall abmelden</button>
       </form>
     </div>
     <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-session-table">
@@ -34,7 +34,7 @@
             <form method="post" action="{% url 'revoke_session' s.session_key %}"
                   data-confirm="Diese Sitzung beenden?">
               {% csrf_token %}
-              <button type="submit" class="ca-button-outline ca-button-sm">Beenden</button>
+              <button type="submit" class="ca-button-danger ca-button-sm">Beenden</button>
             </form>
           </td>
         </tr>

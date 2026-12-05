@@ -122,8 +122,6 @@ a:hover { color: var(--ca-text); }
 .ca-note-input { flex: 1; font-size: 0.9rem; border: 1px solid #ddd; border-radius: 4px; padding: 0.3rem 0.5rem; }
 .ca-send-btn { padding: 0.45rem 0.65rem !important; font-size: 1.1rem !important; line-height: 1; flex-shrink: 0; }
 .ca-plus-icon { padding: 0.1rem 0.55rem !important; font-size: 1.1rem !important; border-radius: 4px; line-height: 1.4; }
-.ca-button-xs { font-size: 0.8rem !important; padding: 0.1rem 0.4rem !important; }
-.ca-button-xs.ca-button-danger { padding: 0.05rem 0.35rem !important; }
 
 /* ── Card ── */
 .ca-card {
@@ -297,18 +295,20 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
 
 /* ── Buttons ── */
 .ca-button {
-  background: var(--ca-teal); color: white; border: none; border-radius: 4px;
+  background: var(--ca-teal); color: white; border: 1px solid var(--ca-teal); border-radius: 4px;
   padding: 0.65rem 1.5rem; font-family: inherit; font-size: 1rem;
   font-weight: 600; cursor: pointer;
 }
-.ca-button:hover { background: var(--ca-teal-dark); }
+.ca-button:hover { background: var(--ca-teal-dark); border-color: var(--ca-teal-dark); }
 .ca-button-outline {
   background: white; color: var(--ca-teal); border: 1px solid var(--ca-teal);
   border-radius: 4px; padding: 0.65rem 1.5rem; font-family: inherit;
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .ca-button-outline:hover { background: #f0faf9; }
-/* Destructive action: red outline, filled on hover. Text button: small inline actions. */
+/* Button roles (#206): .ca-button = the one main action, .ca-button-outline = secondary,
+   .ca-button-danger = destructive (always behind data-confirm), .ca-button-text = small inline
+   actions such as Abbrechen. Two sizes: default on page level, .ca-button-sm inside cards. */
 .ca-button-danger {
   background: white; color: var(--ca-danger); border: 1px solid var(--ca-danger);
   border-radius: 4px; padding: 0.65rem 1.5rem; font-family: inherit;
@@ -321,6 +321,7 @@ details.is-dirty > summary { border-radius: 6px 6px 0 0; }
   font-size: 0.95rem; font-weight: 600; color: var(--ca-muted); cursor: pointer;
 }
 .ca-button-text:hover { color: var(--ca-text); text-decoration: underline; }
+a.ca-button-text { display: inline-block; text-decoration: none; }
 
 /* Dialogs: the shared data-confirm dialog (base.html) and the type-to-confirm ones. */
 .ca-dialog {
