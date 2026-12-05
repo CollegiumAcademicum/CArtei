@@ -47,6 +47,7 @@ TEMPLATES = [
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 # Mirrors settings i18n (TenantLocaleMiddleware).
 LANGUAGE_CODE = "de-de"
+FORMAT_MODULE_PATH = ["cartei.formats"]
 LANGUAGES = [("de", "Deutsch"), ("en", "English")]
 LOCALE_PATHS = [Path(__file__).resolve().parent.parent / "locale"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

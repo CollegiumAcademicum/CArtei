@@ -7,17 +7,29 @@
     Jede Änderung und Löschung an protokollierten Tabellen, neueste zuerst. Neu angelegte Einträge erscheinen erst mit ihrer ersten Änderung.
   </p>
 
-  <form method="get" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem;">
-    <select name="type" class="ca-input ca-input-sm">
-      <option value="">Alle Tabellen</option>
-      {% for t in entity_types %}<option value="{{ t }}"{% if t == type %} selected{% endif %}>{{ t }}</option>{% endfor %}
-    </select>
-    <input name="id" value="{{ id }}" placeholder="ID" inputmode="numeric" class="ca-input ca-input-sm" style="width:6rem;">
-    <input name="by" value="{{ by }}" placeholder="Geändert von" class="ca-input ca-input-sm">
-    <button type="submit" class="ca-button-outline">Filtern</button>
-    {% if filter_query %}<a href="{% url 'audit_log' %}">zurücksetzen</a>{% endif %}
-  </form>
+  <div class="ca-tl-layout">
+  {# Filters apply on change / Enter (#209). #}
+  <aside class="ca-tl-rail">
+    <button type="button" class="ca-button-outline ca-button-sm ca-rail-toggle" data-rail-toggle aria-expanded="false">Filter{% if filter_query %} (aktiv){% endif %} <span aria-hidden="true">▾</span></button>
+    <form method="get" class="ca-rail-body">
+      <div class="ca-facet">
+        <h5>Tabelle</h5>
+        <div class="select is-small ca-w-full">
+          <select name="type" class="ca-w-full" data-autosubmit>
+            <option value="">Alle Tabellen</option>
+            {% for t in entity_types %}<option value="{{ t }}"{% if t == type %} selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+        <h5 class="mt-3">ID</h5>
+        <input name="id" value="{{ id }}" inputmode="numeric" class="input is-small ca-w-full" data-autosubmit>
+        <h5 class="mt-3">Geändert von</h5>
+        <input name="by" value="{{ by }}" class="input is-small ca-w-full" data-autosubmit>
+        {% if filter_query %}<a href="{% url 'audit_log' %}" class="ca-facet-line mt-2">Filter zurücksetzen</a>{% endif %}
+      </div>
+    </form>
+  </aside>
 
+  <div class="ca-tl-main">
   <div class="ca-scroll-x">
   <table class="table is-fullwidth ca-stack-table ca-stack-inline ca-audit-table">
     <thead>
@@ -26,7 +38,7 @@
     <tbody>
       {% for e in entries %}
       <tr>
-        <td class="ca-audit-nowrap">{{ e.h.changed_at|date:"d.m.Y H:i:s" }}</td>
+        <td class="ca-audit-nowrap" title="{{ e.h.changed_at|date:'Y-m-d H:i:s' }}">{{ e.h.changed_at|date:"Y-m-d H:i" }}</td>
         <td class="ca-audit-nowrap" data-label="Eintrag">
           {% if e.h.entity_type == "tenant" %}<a href="{% url 'tenant_detail' e.h.entity_id %}">tenant #{{ e.h.entity_id }}</a>
           {% else %}<a href="?type={{ e.h.entity_type|urlencode }}&id={{ e.h.entity_id }}">{{ e.h.entity_type }} #{{ e.h.entity_id }}</a>{% endif %}
@@ -58,5 +70,7 @@
     {% if page.has_next %}<a href="?{{ filter_query }}&page={{ page.next_page_number }}">älter →</a>{% endif %}
   </div>
   {% endif %}
+  </div>
+  </div>
 </div>
 {% endblock %}

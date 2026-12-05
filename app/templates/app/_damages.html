@@ -56,6 +56,8 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
   {% endif %}
 
   {% if add_url %}
+  <details class="ca-collapse ca-damage-add-toggle">
+    <summary class="ca-button-outline ca-button-sm ca-no-chevron">+ {% translate "Schaden erfassen" %}</summary>
     <form method="post" action="{{ add_url }}" enctype="multipart/form-data" class="ca-inline-form ca-damage-add">
       {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
       <select name="line" required class="ca-input ca-input-sm ca-damage-line" aria-label="{% translate 'Schaden' %}">
@@ -68,6 +70,8 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
       <input type="text" name="note" placeholder="{% translate 'Notiz (optional)' %}" maxlength="500" class="ca-input ca-input-sm ca-damage-note">
       <input type="file" name="photo" accept="image/jpeg,image/png,application/pdf" title="{% translate 'Foto (optional)' %}" aria-label="{% translate 'Foto (optional)' %}" class="ca-file">
       <button type="submit" class="ca-button ca-button-sm">{% translate "Schaden erfassen" %}</button>
+      <button type="reset" class="ca-term-edit-btn" data-close-details>{% translate "Abbrechen" %}</button>
     </form>
+  </details>
   {% endif %}
 </div>

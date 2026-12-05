@@ -6,7 +6,7 @@
   <ol class="ca-history">
     {% for e in history %}
     <li>
-      <div class="ca-history-meta">{{ e.at|date:"d.m.Y" }}{% if e.at|time:"Hi" != "0000" %} {{ e.at|time:"H:i" }}{% endif %}{% if e.who %} · {{ e.who }}{% endif %}</div>
+      <div class="ca-history-meta">{{ e.at|date:"Y-m-d" }}{% if e.at|time:"Hi" != "0000" %} {{ e.at|time:"H:i" }}{% endif %}{% if e.who %} · {{ e.who }}{% endif %}</div>
       <div class="ca-history-what">{{ e.what }}</div>
       {% for label, before, after in e.changes %}
       <div class="ca-history-change"><span class="ca-history-field">{{ label }}</span> <span class="ca-diff-del">{{ before }}</span> → <span class="ca-diff-add">{{ after }}</span></div>

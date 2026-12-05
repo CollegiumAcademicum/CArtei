@@ -20,13 +20,13 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
     {% if g.active_doc %}
     <div class="ca-doc-row">
       <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}">{{ g.active_doc.file_name }}</a>
-      <span>· {{ g.active_doc.signed_at|date:"d.m.Y" }} ({{ g.active_doc.company_signed_by.first_name }} {{ g.active_doc.company_signed_by.last_name }})</span>
+      <span>· {{ g.active_doc.signed_at|date:"Y-m-d" }} ({{ g.active_doc.company_signed_by.first_name }} {{ g.active_doc.company_signed_by.last_name }})</span>
       {% if mode == "edit" and can_manage_documents %}
       <form method="post" action="{% url 'assignment_document_revoke' assignment_pk=assignment.pk document_type=g.type doc_pk=g.active_doc.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% translate 'Dokument widerrufen? Dies kann nicht rückgängig gemacht werden.' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-        <button type="submit" class="ca-button ca-button-sm">{% translate "Widerrufen" %}</button>
+        <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
       </form>
       {% endif %}
     </div>
@@ -44,7 +44,7 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
     {% for d in g.docs %}{% if d.revoked_at %}
     <div class="ca-doc-row ca-doc-row--revoked">
       <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" class="ca-muted">{{ d.file_name }}</a>
-      <span>· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"d.m.Y" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+      <span>· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
     </div>
     {% endif %}{% endfor %}
 
