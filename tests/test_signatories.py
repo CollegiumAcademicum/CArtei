@@ -106,3 +106,17 @@ def test_empty_signer_list_explains_itself(mv_client, people):
     GmbhZeichnungsberechtigung.objects.all().delete()
     html = mv_client.get(reverse("tenant_detail", args=[people["nobody"].pk])).content.decode()
     assert "Niemand darf für die GmbH unterschreiben" in html
+
+
+def test_signer_choices_carry_terms(people):
+    GmbhZeichnungsberechtigung.objects.create(tenant=people["gf"], starts_on=D(2027, 1, 1))
+    terms = {t.intranet_username: t.signing_terms for t in signatories.signer_choices()}
+    assert terms == {"gf": "2025-01-01..2025-12-31 2027-01-01..", "zb": "2026-03-01.."}
+
+
+def test_dropdown_options_carry_terms_for_client_check(mv_client, people):
+    html = mv_client.get(reverse("tenant_detail", args=[people["nobody"].pk])).content.decode()
+    select = html[html.index('name="company_signed_by"'):]
+    select = select[:select.index("</select>")]
+    assert 'data-signer-date="company_signed_at"' in select
+    assert f'value="{people["gf"].pk}" data-terms="2025-01-01..2025-12-31"' in select
