@@ -370,83 +370,26 @@
         {% endif %}
       </div>
 
-      {% for d in g.docs %}
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
-        <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
-        {% if d.doc_type == "mietvertrag" %}
-        <span>· {% translate "Mietende Person" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
-        <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
-        {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
-        <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
-        {% elif d.doc_type == "sepa_lastschriftmandat" %}
-        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
-        <span>· {% translate "Mandat" %} {{ d.mandatsreferenz }}</span>
-        <span>· {{ d.kontoinhaber }}, {{ d.bank_name }}</span>
-        <span>· {{ d.iban }} / {{ d.bic }}</span>
-        {% else %}
-        <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
-        {% endif %}
-        {% if d.doc_type == "vertraulichkeitserklaerung" %}
-        <span>· {% translate "hochgeladen von" %} {{ d.uploaded_by|display }}</span>
-        {% endif %}
-        {% if d.doc_type == "vertraulichkeitserklaerung" and not d.revoked_at %}
-        <span>· {% if d.clearance_approved %}{% translate "Bestätigt" %}{% else %}{% translate "Ausstehend" %}{% endif %}</span>
-        {% if clearance.can_grant and not d.clearance_approved or clearance.can_grant and clearance.color == "black" %}
-        {% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk as ve_src %}
-        <button type="button" class="ca-button-outline ca-button-sm" data-pip-src="{{ ve_src }}" data-pip-kind="{% if d.file_name|default:''|lower|slice:'-4:' == '.pdf' %}pdf{% else %}image{% endif %}">{% translate "Prüfen" %}</button>
-        <button type="button" class="ca-button ca-button-sm" data-clearance-grant="{% url 'clearance_grant' pk=tenant.pk doc_pk=d.pk %}"{% if not clearance.has_account %} disabled title="{% translate 'Noch kein Intranet-Account – zuerst provisionieren' %}"{% endif %}>{% if d.clearance_approved %}{% translate "Erneut gewähren" %}{% else %}{% translate "Bestätigen" %}{% endif %}</button>
-        {% endif %}
-        {% endif %}
-        {% if d.revoked_at %}
-        <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
-        {% elif d.revoke_blocked %}
-        {# approved VE: server refuses revoke while impersonating #}
-        {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
-        <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
-          {% csrf_token %}
-          <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
-          <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
-        </form>
-        {% endif %}
-      </div>
-      {% endfor %}
+      {# #228: live docs first; revoked ones behind a count toggle, unless nothing is live. #}
+      {% for d in g.live %}{% include "app/_tenant_document_row.html" %}{% endfor %}
+      {% if g.live and g.revoked %}
+      <details id="doc-revoked-{{ g.type }}" class="ca-collapse ca-doc-revoked">
+        <summary class="is-clickable ca-small ca-muted">{% blocktranslate trimmed count n=g.revoked|length %}{{ n }} widerrufen{% plural %}{{ n }} widerrufen{% endblocktranslate %}</summary>
+        {% for d in g.revoked %}{% include "app/_tenant_document_row.html" %}{% endfor %}
+      </details>
+      {% else %}
+      {% for d in g.revoked %}{% include "app/_tenant_document_row.html" %}{% endfor %}
+      {% endif %}
 
       {% if can_manage_documents %}
-      <form method="post" action="{% url 'document_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="ca-doc-upload" style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
-        {% csrf_token %}
-        <input type="hidden" name="document_type" value="{{ g.type }}">
-        {% if g.type == "mietvertrag" %}
-        <label class="ca-small">{% translate "Mietende Person unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
-        <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
-        <label class="ca-small">{% translate "Für die GmbH" %}
-          <select name="company_signed_by" required class="p-1">
-            <option value="">—</option>
-            {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
-          </select>
-        </label>
-          {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
-        {% elif g.type == "bescheid_ausbildungsstelle" %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
-        <label class="ca-small">{% translate "Unterschrieben von" %}
-          <select name="signed_by" required class="p-1">
-            <option value="">—</option>
-            {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
-          </select>
-        </label>
-          {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
-        {% elif g.type == "sepa_lastschriftmandat" %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
-        <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "Kontoinhaberin" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required class="p-1"></label>
-        <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required class="p-1"></label>
-        {% else %}
-        <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
-        {% endif %}
-        <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="ca-grow ca-minw">
-        <button type="submit" class="ca-button ca-button-sm">{% translate "Hochladen" %}</button>
-      </form>
+      {% if g.live %}
+      <details class="ca-collapse ca-doc-add">
+        <summary class="ca-button-outline ca-button-sm ca-no-chevron">+ {% translate "Neues Dokument" %}</summary>
+        {% include "app/_tenant_document_upload.html" with in_toggle=True %}
+      </details>
+      {% else %}
+      {% include "app/_tenant_document_upload.html" %}
+      {% endif %}
       {% endif %}
     </div>
     {% endfor %}

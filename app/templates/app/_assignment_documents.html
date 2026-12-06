@@ -41,12 +41,17 @@ section. Needs: assignment, mode ("status" | "edit"), can_manage_documents, gmbh
     </div>
     {% endif %}
 
-    {% for d in g.docs %}{% if d.revoked_at %}
+    {% if g.revoked %}{% if g.active_doc %}
+    <details id="adoc-revoked-{{ assignment.pk }}-{{ g.type }}" class="ca-collapse ca-doc-revoked">
+      <summary class="is-clickable ca-small ca-muted">{% blocktranslate trimmed count n=g.revoked|length %}{{ n }} widerrufen{% plural %}{{ n }} widerrufen{% endblocktranslate %}</summary>
+    {% endif %}
+    {% for d in g.revoked %}
     <div class="ca-doc-row ca-doc-row--revoked">
       <a href="{% url 'assignment_document_download' assignment_pk=assignment.pk document_type=g.type doc_pk=d.pk %}" class="ca-muted">{{ d.file_name }}</a>
       <span>· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
     </div>
-    {% endif %}{% endfor %}
+    {% endfor %}
+    {% if g.active_doc %}</details>{% endif %}{% endif %}
 
     {% if mode == "edit" and can_manage_documents and not g.active_doc %}
     <form method="post" action="{% url 'assignment_document_upload' assignment_pk=assignment.pk %}" enctype="multipart/form-data" class="ca-doc-upload">

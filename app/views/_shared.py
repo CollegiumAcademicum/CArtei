@@ -84,6 +84,7 @@ def assignment_doc_groups(assignment):
             "label": AssignmentDocumentType(dtype).label,
             "active_doc": next((d for d in docs if d.revoked_at is None), None),
             "docs": docs,
+            "revoked": [d for d in docs if d.revoked_at is not None],
         })
     return groups
 

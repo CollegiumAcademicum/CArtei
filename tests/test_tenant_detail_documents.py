@@ -279,3 +279,52 @@ def test_grant_dialog_name_is_stripped(client, granter_user):
     html = _html(client, granter_user, t)
     assert 'data-name="Max Muster"' in html
     assert "<strong>Max Muster</strong>" in html
+
+
+# --- Card layout: revoked behind a toggle, upload behind "+" (#228) ----------
+
+from app.models import PhotoerlaubnisDocument  # noqa: E402
+
+
+@pytest.fixture
+def manager(db):
+    return _grouped_user("mgr_dd", "ag.mietverwaltung")
+
+
+def _doc(model, tenant, name, revoked=False):
+    return model.objects.create(
+        tenant=tenant, file_name=name, file_data=b"x", signed_at=datetime.date(2026, 8, 1),
+        uploaded_at=now(), uploaded_by=tenant,
+        **({"revoked_at": now(), "revoked_by": tenant, "revoked_note": "alt"} if revoked else {}),
+    )
+
+
+def _card(html, label):
+    cards = html.split('<div class="ca-doc-card"')[1:]
+    return next(c for c in cards if f"<strong>{label}</strong>" in c)
+
+
+def test_card_with_live_doc_hides_revoked_and_upload(client, owner, manager):
+    _doc(DatenschutzDocument, owner, "live.pdf")
+    _doc(DatenschutzDocument, owner, "old1.pdf", revoked=True)
+    _doc(DatenschutzDocument, owner, "old2.pdf", revoked=True)
+    card = _card(_html(client, manager, owner), "Datenschutz")
+    revoked = card[card.index('class="ca-collapse ca-doc-revoked"'):]
+    assert "2 widerrufen" in revoked[:revoked.index("</summary>")]
+    assert "old1.pdf" in revoked and "old2.pdf" in revoked
+    assert "live.pdf" in card[:card.index('class="ca-collapse ca-doc-revoked"')]
+    add = card[card.index('class="ca-collapse ca-doc-add"'):]
+    assert "+ " in add[:add.index("</summary>")] and 'class="ca-doc-upload"' in add
+
+
+def test_card_with_only_revoked_docs_shows_them_and_upload(client, owner, manager):
+    _doc(PhotoerlaubnisDocument, owner, "old.pdf", revoked=True)
+    card = _card(_html(client, manager, owner), "Fotoerlaubnis")
+    assert "old.pdf" in card
+    assert "ca-doc-revoked" not in card and "ca-doc-add" not in card
+    assert 'class="ca-doc-upload"' in card
+
+
+def test_empty_card_shows_upload_directly(client, owner, manager):
+    card = _card(_html(client, manager, owner), "Fotoerlaubnis")
+    assert "ca-doc-add" not in card and 'class="ca-doc-upload"' in card

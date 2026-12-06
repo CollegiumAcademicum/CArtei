@@ -683,6 +683,8 @@ def tenant_detail(request: HttpRequest, pk: int):
                 "label": DocumentType(dtype).label,
                 "short": _DOC_SHORT[dtype],
                 "docs": docs,
+                "live": [d for d in docs if d.revoked_at is None],
+                "revoked": [d for d in docs if d.revoked_at is not None],
                 "has_active": has_active,
             })
         ctx["document_groups"] = groups
