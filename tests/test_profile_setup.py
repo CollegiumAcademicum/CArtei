@@ -78,7 +78,7 @@ def test_staff_with_room_is_gated_and_must_make_explicit_choice(room):
 
 
 @pytest.mark.django_db
-def test_setup_rejects_missing_or_conflicting_answers(room):
+def test_setup_rejects_missing_answers(room):
     tenant = _tenant("resident", room)
     client = Client()
     client.force_login(User.objects.create_user("resident", password="pw"))
@@ -86,8 +86,7 @@ def test_setup_rejects_missing_or_conflicting_answers(room):
     for payload in (
         {"email": "ada@example.invalid", "phone": "123"},
         {"email": "invalid", "phone": "123", "mailbox_list_opt_in": "yes"},
-        {"email": "ada@example.invalid", "mailbox_list_opt_in": "no"},
-        {"email": "ada@example.invalid", "phone": "123", "no_phone_number": "on", "mailbox_list_opt_in": "no"},
+        {"email": "ada@example.invalid", "phone": "123", "mailbox_list_opt_in": "no"},
     ):
         assert client.post(url, payload).status_code == 200
         tenant.refresh_from_db()
@@ -100,7 +99,7 @@ def test_no_phone_and_mailbox_no_complete_setup_then_missing_email_regates(room)
     client = Client()
     client.force_login(User.objects.create_user("resident", password="pw"))
     response = client.post(reverse("profile_setup"), {
-        "email": "corrected@example.invalid", "no_phone_number": "on",
+        "email": "corrected@example.invalid", "phone": "",
         "mailbox_list_opt_in": "no", "is_flinta": "no", "next": reverse("tenant_list"),
     })
     assert response.status_code == 302
@@ -108,7 +107,7 @@ def test_no_phone_and_mailbox_no_complete_setup_then_missing_email_regates(room)
     tenant.refresh_from_db()
     assert tenant.profile_setup_completed_at is not None
     assert tenant.email == "corrected@example.invalid"
-    assert tenant.phone is None and tenant.no_phone_number
+    assert tenant.phone is None  # empty phone = no number (#229)
     assert not tenant.mailbox_list_opt_in
     assert not tenant.is_flinta
     assert client.get(reverse("dashboard")).status_code == 200
@@ -128,7 +127,6 @@ def test_phone_and_mailbox_yes_complete_setup_and_external_next_is_ignored(room)
     assert response["Location"] == reverse("dashboard")
     tenant.refresh_from_db()
     assert tenant.mailbox_list_opt_in and tenant.phone == "12345"
-    assert not tenant.no_phone_number
     assert tenant.is_flinta
 
 
@@ -179,29 +177,15 @@ def test_staff_overview_marks_unconfirmed_mailbox_choice_pending(room):
 
 
 @pytest.mark.django_db
-def test_completed_resident_cannot_clear_both_phone_choices_in_profile(room):
-    tenant = _tenant(
-        "resident", room, profile_setup_completed_at=timezone.now(),
-        no_phone_number=True,
-    )
+def test_completed_resident_can_clear_phone_without_regating(room):
+    tenant = _tenant("resident", room, profile_setup_completed_at=timezone.now(), phone="123")
     client = Client()
     client.force_login(User.objects.create_user("resident", password="pw"))
     url = reverse("tenant_detail", args=[tenant.pk])
-    assert client.get(url).status_code == 200
-    response = client.post(url, {
-        "section": "personal", "email": tenant.email,
-        "phone": "", "no_phone_number": "",
-    })
-    assert response.status_code == 200
+    client.post(url, {"section": "personal", "email": tenant.email, "phone": "", "soli_miete_wunsch": "0"})
     tenant.refresh_from_db()
-    assert tenant.no_phone_number
-    response = client.post(url, {
-        "section": "personal", "email": tenant.email,
-        "phone": "123", "no_phone_number": "on",
-    })
-    assert response.status_code == 200
-    tenant.refresh_from_db()
-    assert tenant.phone is None
+    assert tenant.phone in (None, "")
+    assert client.get(reverse("dashboard")).status_code == 200
 
 
 @pytest.mark.django_db
@@ -260,7 +244,6 @@ def test_profile_setup_rejects_duplicate_email(room):
     resp = client.post("/profile/setup/", {
         "email": "TAKEN@ca.de",
         "phone": "0123456",
-        "no_phone_number": "",
         "mailbox_list_opt_in": "yes",
         "is_flinta": "no",
     })

@@ -68,25 +68,15 @@ class TenantForm(forms.ModelForm):
     def clean_email(self):
         return validate_unique_email(self.cleaned_data["email"], current_tenant=self.instance)
 
-    def clean(self):
-        cleaned = super().clean()
-        if self.instance.profile_setup_completed_at and {"phone", "no_phone_number"} <= self.fields.keys():
-            has_phone = bool((cleaned.get("phone") or "").strip())
-            no_phone = bool(cleaned.get("no_phone_number"))
-            if has_phone == no_phone:
-                self.add_error("phone", _("Bitte Telefonnummer oder „Keine Telefonnummer vorhanden“ wählen."))
-        return cleaned
-
 
 class ProfileSetupForm(forms.Form):
     email = forms.EmailField(label=gettext_lazy("E-Mail-Adresse"), widget=forms.EmailInput(attrs={
         "class": "ca-input", "autocomplete": "email",
     }))
     phone = forms.CharField(
-        label=gettext_lazy("Telefonnummer"), required=False, max_length=50,
+        label=gettext_lazy("Telefonnummer (optional)"), required=False, max_length=50,
         widget=forms.TextInput(attrs={"class": "ca-input", "type": "tel", "autocomplete": "tel"}),
     )
-    no_phone_number = forms.BooleanField(label=gettext_lazy("Ich habe keine Telefonnummer"), required=False)
     mailbox_list_opt_in = forms.ChoiceField(
         label=gettext_lazy("Soll dein Name auf der Briefkastenliste stehen?"),
         choices=(("yes", gettext_lazy("Ja")), ("no", gettext_lazy("Nein"))),
@@ -104,14 +94,6 @@ class ProfileSetupForm(forms.Form):
 
     def clean_email(self):
         return validate_unique_email(self.cleaned_data["email"], current_tenant=self.tenant)
-
-    def clean(self):
-        cleaned = super().clean()
-        has_phone = bool((cleaned.get("phone") or "").strip())
-        no_phone = bool(cleaned.get("no_phone_number"))
-        if has_phone == no_phone:
-            self.add_error("phone", _("Bitte Telefonnummer oder „Ich habe keine Telefonnummer“ wählen."))
-        return cleaned
 
 
 class TenantCreateForm(forms.ModelForm):

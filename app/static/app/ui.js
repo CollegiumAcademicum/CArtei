@@ -48,6 +48,30 @@
     setTimeout(function () { markDirty(e.target); });  // fields reset after the event
   });
 
+  // data-signer-date="field" on a GmbH signer <select> (_gmbh_signer_select.html, #227):
+  // options carry data-terms ("start..end" ISO, open end empty, space-separated).
+  // Grey out who couldn't sign on the form's date field, and make an already-picked
+  // ineligible signer invalid so the browser blocks submit. The server checks again.
+  function eligible(terms, day) {
+    return terms.split(" ").some(function (t) {
+      var p = t.split("..");
+      return p[0] <= day && (!p[1] || day <= p[1]);
+    });
+  }
+  function checkSigner(sel) {
+    var day = sel.form.elements[sel.dataset.signerDate].value;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (o.value) o.disabled = !!day && !eligible(o.dataset.terms || "", day);
+    });
+    var picked = sel.options[sel.selectedIndex];
+    sel.setCustomValidity(picked && picked.disabled ? sel.dataset.msgNotSigner : "");
+  }
+  ["input", "change"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (e.target.form) e.target.form.querySelectorAll("select[data-signer-date]").forEach(checkSigner);
+    });
+  });
+
   // data-collapse-mobile on a <details open>: start collapsed on phones (long lists).
   if (window.matchMedia("(max-width: 768px)").matches) {
     document.querySelectorAll("details[data-collapse-mobile]").forEach(function (d) { d.open = false; });

@@ -24,5 +24,4 @@ def profile_setup_required(tenant):
         validate_email((tenant.email or "").strip())
     except ValidationError:
         return True
-    has_phone = bool((tenant.phone or "").strip())
-    return has_phone == tenant.no_phone_number
+    return False

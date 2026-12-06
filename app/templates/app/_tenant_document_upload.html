@@ -6,19 +6,13 @@
   <label class="ca-small">{% translate "Mietende Person unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
   <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
   <label class="ca-small">{% translate "Für die GmbH" %}
-    <select name="company_signed_by" required class="p-1">
-      <option value="">—</option>
-      {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
-    </select>
+    {% include "app/_gmbh_signer_select.html" with name="company_signed_by" date="company_signed_at" %}
   </label>
     {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
   {% elif g.type == "bescheid_ausbildungsstelle" %}
   <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
   <label class="ca-small">{% translate "Unterschrieben von" %}
-    <select name="signed_by" required class="p-1">
-      <option value="">—</option>
-      {% for t in gmbh_signers %}<option value="{{ t.pk }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
-    </select>
+    {% include "app/_gmbh_signer_select.html" with name="signed_by" date="signed_at" %}
   </label>
     {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
   {% elif g.type == "sepa_lastschriftmandat" %}

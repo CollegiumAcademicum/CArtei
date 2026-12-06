@@ -436,7 +436,7 @@ _MV_GROUPS = {"cluster": ["gr.cluster"], "mietverwaltung": ["ag.mietverwaltung"]
 
 
 def _mv_post(t, **overrides):
-    data = {"section": "personal", "email": "owner@ca.de", "phone": "", "no_phone_number": "",
+    data = {"section": "personal", "email": "owner@ca.de", "phone": "",
             "is_flinta": "", "mailbox_list_opt_in": "", "date_of_birth": "",
             "barrier_free_needed": "", "locale": ""}
     data.update(overrides)

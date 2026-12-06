@@ -21,7 +21,6 @@
       <label class="label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
       {{ form.phone }}
       {% for error in form.phone.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
-      <label class="checkbox mt-2">{{ form.no_phone_number }} {{ form.no_phone_number.label }}</label>
     </div>
 
     <fieldset class="field mt-5">
