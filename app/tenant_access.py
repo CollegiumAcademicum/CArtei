@@ -31,7 +31,6 @@ SECTIONS = [
         _f("last_name", _("Nachname"), _OWN_MV | {_HELPER}, _ADMIN),
         _f("email", _("E-Mail"), _OWN_MV, _OWN_MV),
         _f("phone", _("Telefon"), _OWN_MV, _OWN_MV),
-        _f("no_phone_number", _("Keine Telefonnummer vorhanden"), _OWN_MV, _OWN_MV),
         _f("is_flinta", _("FLINTA"), _OWN_MV, _OWN_MV),
         _f("mailbox_list_opt_in", _("Ich möchte, dass mein Name bei den Briefkästen steht"), _OWN_MV, _OWN_MV),
         _f("date_of_birth", _("Geburtsdatum"), _OWN_MV, _MV),

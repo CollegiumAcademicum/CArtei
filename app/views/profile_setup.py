@@ -28,12 +28,11 @@ def profile_setup(request):
                 tenant.email_refreshed_at = refreshed_at
                 tenant.email = form.cleaned_data["email"]
                 tenant.phone = form.cleaned_data["phone"] or None
-                tenant.no_phone_number = form.cleaned_data["no_phone_number"]
                 tenant.mailbox_list_opt_in = form.cleaned_data["mailbox_list_opt_in"] == "yes"
                 tenant.is_flinta = form.cleaned_data["is_flinta"] == "yes"
                 tenant.profile_setup_completed_at = timezone.now()
                 tenant.save(update_fields=[
-                    "email", "email_refreshed_at", "phone", "no_phone_number", "mailbox_list_opt_in",
+                    "email", "email_refreshed_at", "phone", "mailbox_list_opt_in",
                     "is_flinta", "profile_setup_completed_at",
                 ])
             destination = request.POST.get("next", "")
@@ -47,7 +46,6 @@ def profile_setup(request):
         form = ProfileSetupForm(tenant=tenant, initial={
             "email": tenant.email,
             "phone": tenant.phone,
-            "no_phone_number": tenant.no_phone_number,
         })
         next_path = request.GET.get("next", "")
 
