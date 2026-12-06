@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 
 from django.core.exceptions import PermissionDenied
 
-from app import clearance, signatories, stepup
+from app import clearance, email_rights, signatories, stepup
 from app.diff import DOC_SHORT as _DOC_SHORT, parse_date, tenant_changes
 from app.history import history_page, tenant_timeline
 from app.emails import send_welcome_email
@@ -483,6 +483,13 @@ def tenant_detail(request: HttpRequest, pk: int):
     roles = viewer_roles(request.user, tenant, _current_tenant(request))
     visible = visible_fields(roles)
     editable = editable_fields(roles)
+    # Email (#230): FreeIPA owns it while the account exists, so who may edit it
+    # depends on the account state (one LDAP lookup; also refreshes the cache).
+    email_state = None
+    if "email" in visible and {"owner", "mietverwaltung", "admin"} & roles:
+        email_state = email_rights.account_state(tenant)
+        if not email_rights.may_edit_email(roles, email_state):
+            editable = editable - {"email"}
     today = date.today()
     # May touch the housing room forms at all (per-assignment authorization below).
     can_edit_rooms = bool({"mietverwaltung", "admin", "belegium"} & roles)
@@ -526,8 +533,13 @@ def tenant_detail(request: HttpRequest, pk: int):
             new_rf_ok = False
 
         if (form.is_valid() and all(rf.is_valid() for _, rf in a_forms) and new_rf_ok
-                and ("email" not in form.cleaned_data or write_through_email(form, tenant))):
+                and ("email" not in form.cleaned_data or email_state != email_rights.ACTIVE
+                     or write_through_email(form, tenant))):
             form.save()
+            if "email" in form.changed_data and email_state == email_rights.UNKNOWN and tenant.intranet_uuid:
+                messages.warning(request, gettext(
+                    "Das Intranet (LDAP) ist nicht erreichbar: Die E-Mail-Adresse wurde nur in CArtei "
+                    "gespeichert und wird beim nächsten Abgleich vom Intranet-Account überschrieben."))
             for _, rf in a_forms:
                 rf.save()
             if new_room_selected:
@@ -553,6 +565,8 @@ def tenant_detail(request: HttpRequest, pk: int):
         "sections": _build_sections(tenant, form, visible, editable),
         "can_edit": bool(editable),
         "roles": roles,
+        "email_state": email_state,
+        "account_url": settings.ACCOUNT_SELF_SERVICE_URL,
         "can_provision": (not tenant.intranet_username
                           and bool({"mietverwaltung", "admin"} & roles)),
         "can_link": "admin" in roles,

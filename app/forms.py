@@ -1,6 +1,7 @@
 from datetime import date
 
 from django import forms
+from django.core.validators import validate_email
 from django.db.models import Q
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -70,9 +71,8 @@ class TenantForm(forms.ModelForm):
 
 
 class ProfileSetupForm(forms.Form):
-    email = forms.EmailField(label=gettext_lazy("E-Mail-Adresse"), widget=forms.EmailInput(attrs={
-        "class": "ca-input", "autocomplete": "email",
-    }))
+    # No email field (#230): the tenant changes it on the Keycloak account page;
+    # the view shows it read-only and checks it's usable.
     phone = forms.CharField(
         label=gettext_lazy("Telefonnummer (optional)"), required=False, max_length=50,
         widget=forms.TextInput(attrs={"class": "ca-input", "type": "tel", "autocomplete": "tel"}),
@@ -92,8 +92,14 @@ class ProfileSetupForm(forms.Form):
         self.tenant = tenant
         super().__init__(*args, **kwargs)
 
-    def clean_email(self):
-        return validate_unique_email(self.cleaned_data["email"], current_tenant=self.tenant)
+    def clean(self):
+        cleaned = super().clean()
+        try:
+            validate_email((self.tenant.email or "").strip())
+        except forms.ValidationError:
+            self.add_error(None, _("Für deinen Intranet-Account ist keine gültige E-Mail-Adresse hinterlegt. "
+                                   "Bitte trage sie dort ein und speichere dann hier erneut."))
+        return cleaned
 
 
 class TenantCreateForm(forms.ModelForm):

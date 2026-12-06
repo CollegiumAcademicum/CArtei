@@ -130,9 +130,9 @@ def get_ag_members(ag_name: str) -> list[dict]:
     return [_parse(attrs) for _, attrs in results if attrs]
 
 
-def get_mail_by_uuid(intranet_uuid) -> str | None:
-    """Current FreeIPA `mail` of the account with this ipaUniqueID; None if the
-    account doesn't exist (anymore) or has no mail. Raises on LDAP errors."""
+def get_account_mail(intranet_uuid) -> tuple[bool, str | None]:
+    """(account exists, its FreeIPA `mail` or None) for this ipaUniqueID. A locked
+    account still exists. Raises on LDAP errors."""
     conn = _connect()
     results = conn.search_s(
         settings.LDAP_USER_SEARCH_BASE,
@@ -141,7 +141,13 @@ def get_mail_by_uuid(intranet_uuid) -> str | None:
         ["mail"],
     )
     found = [_parse(attrs)["email"] for _, attrs in results if attrs]
-    return found[0] if found and found[0] else None
+    return (True, found[0] or None) if found else (False, None)
+
+
+def get_mail_by_uuid(intranet_uuid) -> str | None:
+    """Current FreeIPA `mail` of the account with this ipaUniqueID; None if the
+    account doesn't exist (anymore) or has no mail. Raises on LDAP errors."""
+    return get_account_mail(intranet_uuid)[1]
 
 
 def is_ldap_mail_taken(email: str, exclude_username: str | None = None) -> bool:

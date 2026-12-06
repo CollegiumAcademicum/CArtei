@@ -87,10 +87,10 @@ def test_set_ldap_mail_raises_other_errors(settings):
         set_ldap_mail("ada_byte", "x@x.de")
 
 
-def _mv_client():
+def _mv_client(group="ag.mietverwaltung"):
     c = Client()
-    user = User.objects.create_user(username="mv")
-    user.groups.add(Group.objects.get_or_create(name="ag.mietverwaltung")[0])
+    user = User.objects.create_user(username=group)
+    user.groups.add(Group.objects.get_or_create(name=group)[0])
     c.force_login(user)
     return c
 
@@ -99,15 +99,20 @@ def _post_email(client, t, email):
     return client.post(f"/tenants/{t.pk}/", {
         "section": "personal",
         "email": email,
+        "first_name": t.first_name, "last_name": t.last_name, "soli_miete_wunsch": "0",
     })
+
+
+# While the account is active only admins may edit, written through (#230).
+_ACTIVE = patch("app.email_rights.get_account_mail", return_value=(True, "old@x.de"))
 
 
 @pytest.mark.django_db
 def test_tenant_page_email_edit_writes_through_first(settings):
     settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"], "admin": ["admins"]}
     t = _linked()
-    with patch("app.views._shared.set_ldap_mail") as push:
-        _post_email(_mv_client(), t, "edited@x.de")
+    with _ACTIVE, patch("app.views._shared.set_ldap_mail") as push:
+        _post_email(_mv_client("admins"), t, "edited@x.de")
     push.assert_called_once_with("ada_byte", "edited@x.de")
     t.refresh_from_db()
     assert t.email == "edited@x.de" and t.email_refreshed_at is not None
@@ -117,8 +122,8 @@ def test_tenant_page_email_edit_writes_through_first(settings):
 def test_tenant_page_email_edit_rejected_when_freeipa_fails(settings):
     settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"], "admin": ["admins"]}
     t = _linked()
-    with patch("app.views._shared.set_ldap_mail", side_effect=RuntimeError("ipa down")):
-        resp = _post_email(_mv_client(), t, "edited@x.de")
+    with _ACTIVE, patch("app.views._shared.set_ldap_mail", side_effect=RuntimeError("ipa down")):
+        resp = _post_email(_mv_client("admins"), t, "edited@x.de")
     assert resp.status_code == 200 and "nicht gespeichert" in resp.content.decode()
     t.refresh_from_db()
     assert t.email == "old@x.de"

@@ -1716,9 +1716,6 @@ msgstr ""
 "Please confirm these details before you can use CArtei. For the mailbox "
 "list, “No” is a valid answer too."
 
-msgid "Prüfe deine gespeicherte Adresse und korrigiere sie bei Bedarf."
-msgstr "Check your saved address and correct it if needed."
-
 msgid "Dein Name erscheint nur auf der Briefkastenliste, wenn du „Ja“ wählst."
 msgstr "Your name only appears on the mailbox list if you choose “Yes”."
 
@@ -2654,3 +2651,33 @@ msgid ""
 msgstr ""
 "This person was not allowed to sign for the GmbH on this date (Admin → "
 "Geschäftsführung)."
+
+msgid "Im Intranet-Account ändern"
+msgstr "Change in your intranet account"
+
+msgid ""
+"Die Person ändert ihre Adresse selbst im Intranet-Account; sonst nur Admins."
+msgstr ""
+"The person changes their address in their intranet account; otherwise only "
+"admins can."
+
+msgid ""
+"Das Intranet (LDAP) ist nicht erreichbar: Die E-Mail-Adresse wurde nur in "
+"CArtei gespeichert und wird beim nächsten Abgleich vom Intranet-Account "
+"überschrieben."
+msgstr ""
+"The intranet (LDAP) is unreachable: the email address was saved in CArtei "
+"only and will be overwritten by the intranet account at the next sync."
+
+msgid ""
+"Für deinen Intranet-Account ist keine gültige E-Mail-Adresse hinterlegt. "
+"Bitte trage sie dort ein und speichere dann hier erneut."
+msgstr ""
+"Your intranet account has no valid email address. Please add it there, then "
+"save here again."
+
+msgid ""
+"Stimmt die Adresse nicht? Ändere sie in deinem Intranet-Account und lade "
+"diese Seite danach neu."
+msgstr ""
+"Address wrong? Change it in your intranet account, then reload this page."

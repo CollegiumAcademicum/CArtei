@@ -25,15 +25,16 @@ def _login(client, username, groups=()):
 
 
 @pytest.mark.django_db
-def test_owner_sees_edit_inputs_for_six_fields():
+def test_owner_sees_edit_inputs_for_five_fields():
     t = _tenant("owner")
     c = Client()
     _login(c, "owner")
     resp = c.get(f"/tenants/{t.pk}/")
     assert resp.status_code == 200
     body = resp.content.decode()
-    for name in ["email", "phone", "is_flinta", "mailbox_list_opt_in", "preferred_name", "pronouns"]:
+    for name in ["phone", "is_flinta", "mailbox_list_opt_in", "preferred_name", "pronouns"]:
         assert f'name="{name}"' in body
+    assert 'name="email"' not in body  # changed on the Keycloak account page (#230)
     assert 'name="date_of_birth"' not in body  # owner sees DOB read-only
 
 
@@ -71,7 +72,7 @@ def test_owner_post_updates_only_allowed_field():
     })
     assert resp.status_code in (200, 302)
     t.refresh_from_db()
-    assert t.email == "changed@ca.de"
+    assert t.email == "owner@ca.de"  # not owner-editable any more (#230)
     assert str(t.soli_miete_wunsch) == "150.00"  # owner may set it
     assert t.date_of_birth is None  # unchanged (owner cannot edit)
 
@@ -533,9 +534,9 @@ def test_short_fields_render_as_one_line_rows_on_mobile():
     _login(c, "owner")
     body = c.get(f"/tenants/{t.pk}/").content.decode()
     classes = {name: cls for cls, name in re.findall(r'<div class="([^"]*)" data-field="(\w+)"', body)}
-    for name in ["first_name", "is_flinta", "mailbox_list_opt_in", "date_of_birth", "ersteinzug"]:
+    for name in ["first_name", "email", "is_flinta", "mailbox_list_opt_in", "date_of_birth", "ersteinzug"]:
         assert "ca-field-row" in classes[name], name
-    for name in ["email", "phone", "preferred_name"]:
+    for name in ["phone", "preferred_name"]:
         assert "ca-field-row" not in classes[name], name
 
 
