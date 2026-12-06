@@ -1,0 +1,31 @@
+{% load i18n %}{# Upload form for one Rechtsdokumente group. Needs: g, tenant, gmbh_signers; in_toggle adds a cancel button. #}
+<form method="post" action="{% url 'document_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="ca-doc-upload" style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
+  {% csrf_token %}
+  <input type="hidden" name="document_type" value="{{ g.type }}">
+  {% if g.type == "mietvertrag" %}
+  <label class="ca-small">{% translate "Mietende Person unterschrieben" %} <input type="date" name="renter_signed_at" required class="p-1"></label>
+  <label class="ca-small">{% translate "GmbH unterschrieben" %} <input type="date" name="company_signed_at" required class="p-1"></label>
+  <label class="ca-small">{% translate "Für die GmbH" %}
+    {% include "app/_gmbh_signer_select.html" with name="company_signed_by" date="company_signed_at" %}
+  </label>
+    {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+  {% elif g.type == "bescheid_ausbildungsstelle" %}
+  <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
+  <label class="ca-small">{% translate "Unterschrieben von" %}
+    {% include "app/_gmbh_signer_select.html" with name="signed_by" date="signed_at" %}
+  </label>
+    {% if not gmbh_signers %}<span class="ca-xsmall ca-danger">{% translate "Niemand darf für die GmbH unterschreiben – zuerst unter Admin → Geschäftsführung eintragen." %}</span>{% endif %}
+  {% elif g.type == "sepa_lastschriftmandat" %}
+  <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
+  <label class="ca-small">{% translate "Mandatsreferenz" %} <input name="mandatsreferenz" type="text" required class="p-1"></label>
+  <label class="ca-small">{% translate "Kontoinhaberin" %} <input name="kontoinhaber" type="text" required class="p-1"></label>
+  <label class="ca-small">{% translate "Name der Bank" %} <input name="bank_name" type="text" required class="p-1"></label>
+  <label class="ca-small">{% translate "IBAN" %} <input name="iban" type="text" required class="p-1"></label>
+  <label class="ca-small">{% translate "BIC" %} <input name="bic" type="text" required class="p-1"></label>
+  {% else %}
+  <label class="ca-small">{% translate "Unterschrieben am" %} <input name="signed_at" type="date" required class="p-1"></label>
+  {% endif %}
+  <input name="document_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="ca-grow ca-minw">
+  <button type="submit" class="ca-button ca-button-sm">{% translate "Hochladen" %}</button>
+  {% if in_toggle %}<button type="reset" class="ca-term-edit-btn" data-close-details>{% translate "Abbrechen" %}</button>{% endif %}
+</form>

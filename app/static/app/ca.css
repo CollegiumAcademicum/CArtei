@@ -348,9 +348,10 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
 .ca-damage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .ca-damage-thumb { height: 44px; border-radius: 4px; border: 1px solid #ddd; display: block; }
 .ca-damage-add { margin-top: 0.4rem; }
-.ca-damage-add-toggle { margin-top: 0.4rem; }
-.ca-damage-add-toggle > summary { display: inline-block; }
-.ca-damage-add-toggle[open] > summary { display: none; }
+.ca-damage-add-toggle, .ca-doc-add { margin-top: 0.4rem; }
+.ca-damage-add-toggle > summary, .ca-doc-add > summary { display: inline-block; }
+.ca-damage-add-toggle[open] > summary, .ca-doc-add[open] > summary { display: none; }
+.ca-doc-revoked { margin-top: 0.4rem; }
 /* Forms (#207): Speichern/Zurücksetzen only once something changed (data-dirty-form, ui.js). */
 .ca-dirty-actions { display: none; gap: 0.4rem; }
 .is-dirty > .ca-dirty-actions { display: inline-flex; }

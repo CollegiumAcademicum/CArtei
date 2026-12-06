@@ -1,0 +1,39 @@
+{% load i18n tenant_extras %}{# One per-tenant document row (Rechtsdokumente). Needs: d, tenant, clearance, can_manage_documents. #}
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
+  <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
+  {% if d.doc_type == "mietvertrag" %}
+  <span>· {% translate "Mietende Person" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
+  <span>· GmbH {{ d.company_signed_at|date:"Y-m-d" }} ({{ d.company_signed_by.first_name }} {{ d.company_signed_by.last_name }})</span>
+  {% elif d.doc_type == "bescheid_ausbildungsstelle" %}
+  <span>· {{ d.signed_at|date:"Y-m-d" }} ({{ d.signed_by.first_name }} {{ d.signed_by.last_name }})</span>
+  {% elif d.doc_type == "sepa_lastschriftmandat" %}
+  <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
+  <span>· {% translate "Mandat" %} {{ d.mandatsreferenz }}</span>
+  <span>· {{ d.kontoinhaber }}, {{ d.bank_name }}</span>
+  <span>· {{ d.iban }} / {{ d.bic }}</span>
+  {% else %}
+  <span>· {{ d.signed_at|date:"Y-m-d" }}</span>
+  {% endif %}
+  {% if d.doc_type == "vertraulichkeitserklaerung" %}
+  <span>· {% translate "hochgeladen von" %} {{ d.uploaded_by|display }}</span>
+  {% endif %}
+  {% if d.doc_type == "vertraulichkeitserklaerung" and not d.revoked_at %}
+  <span>· {% if d.clearance_approved %}{% translate "Bestätigt" %}{% else %}{% translate "Ausstehend" %}{% endif %}</span>
+  {% if clearance.can_grant and not d.clearance_approved or clearance.can_grant and clearance.color == "black" %}
+  {% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk as ve_src %}
+  <button type="button" class="ca-button-outline ca-button-sm" data-pip-src="{{ ve_src }}" data-pip-kind="{% if d.file_name|default:''|lower|slice:'-4:' == '.pdf' %}pdf{% else %}image{% endif %}">{% translate "Prüfen" %}</button>
+  <button type="button" class="ca-button ca-button-sm" data-clearance-grant="{% url 'clearance_grant' pk=tenant.pk doc_pk=d.pk %}"{% if not clearance.has_account %} disabled title="{% translate 'Noch kein Intranet-Account – zuerst provisionieren' %}"{% endif %}>{% if d.clearance_approved %}{% translate "Erneut gewähren" %}{% else %}{% translate "Bestätigen" %}{% endif %}</button>
+  {% endif %}
+  {% endif %}
+  {% if d.revoked_at %}
+  <span class="ca-danger">· {% translate "Widerrufen" %} ({{ d.revoked_at|date:"Y-m-d" }}{% if d.revoked_note %}: {{ d.revoked_note }}{% endif %})</span>
+  {% elif d.revoke_blocked %}
+  {# approved VE: server refuses revoke while impersonating #}
+  {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
+  <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
+    {% csrf_token %}
+    <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
+    <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>
+  </form>
+  {% endif %}
+</div>

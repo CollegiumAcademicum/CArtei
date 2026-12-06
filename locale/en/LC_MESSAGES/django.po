@@ -2636,6 +2636,15 @@ msgstr "Save note"
 msgid "Ungespeicherte Änderungen"
 msgstr "Unsaved changes"
 
+#, python-format
+msgid "%(n)s widerrufen"
+msgid_plural "%(n)s widerrufen"
+msgstr[0] "%(n)s revoked"
+msgstr[1] "%(n)s revoked"
+
+msgid "Neues Dokument"
+msgstr "New document"
+
 msgid "Telefonnummer (optional)"
 msgstr "Phone number (optional)"
 

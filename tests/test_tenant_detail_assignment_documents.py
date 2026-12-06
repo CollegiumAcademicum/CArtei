@@ -81,3 +81,21 @@ def test_existing_document_shows_download_link(client, scene):
     doc = WohnungsgeberbescheinigungDocument.objects.get()
     assert reverse("assignment_document_download",
                    args=[scene["assignment"].pk, "wohnungsgeberbescheinigung", doc.pk]) in resp.content.decode()
+
+
+def test_revoked_assignment_docs_collapse_only_when_one_is_live(client, scene):
+    # #228: revoked docs hide behind a count toggle while a live one exists.
+    from django.utils.timezone import now
+    mk = lambda name, revoked: WohnungsgeberbescheinigungDocument.objects.create(
+        assignment=scene["assignment"], file_name=name, file_data=b"x", uploaded_at=now(),
+        uploaded_by=scene["tenant"], signed_at=datetime.date(2026, 8, 1), company_signed_by=scene["tenant"],
+        **({"revoked_at": now(), "revoked_by": scene["tenant"]} if revoked else {}))
+    client.login(username="mv_tda", password="x")
+    get = lambda: client.get(reverse("tenant_detail", args=[scene["tenant"].pk])).content.decode()
+    mk("old.pdf", True)
+    body = get()
+    assert "old.pdf" in body and f'id="adoc-revoked-{scene["assignment"].pk}' not in body
+    mk("live.pdf", False)
+    body = get()
+    toggle = body[body.index(f'id="adoc-revoked-{scene["assignment"].pk}'):]
+    assert "1 widerrufen" in toggle[:toggle.index("</summary>")] and "old.pdf" in toggle
