@@ -1,0 +1,5 @@
+{% load i18n %}{% comment %}GmbH signer dropdown (#164). Needs: name (POST field), date (name of the signing-date input in the same form), gmbh_signers. ui.js greys out who couldn't sign on that date and blocks submit for an invalid pick (#227); the server checks again.{% endcomment %}
+<select name="{{ name }}" required class="p-1" data-signer-date="{{ date }}" data-msg-not-signer="{% translate 'Diese Person durfte an diesem Datum nicht für die GmbH unterschreiben (Admin → Geschäftsführung).' %}">
+  <option value="">—</option>
+  {% for t in gmbh_signers %}<option value="{{ t.pk }}" data-terms="{{ t.signing_terms }}">{{ t.last_name }}, {{ t.first_name }}</option>{% endfor %}
+</select>
