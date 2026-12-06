@@ -2647,3 +2647,10 @@ msgstr "Save note"
 
 msgid "Ungespeicherte Änderungen"
 msgstr "Unsaved changes"
+
+msgid ""
+"Diese Person durfte an diesem Datum nicht für die GmbH unterschreiben (Admin "
+"→ Geschäftsführung)."
+msgstr ""
+"This person was not allowed to sign for the GmbH on this date (Admin → "
+"Geschäftsführung)."

@@ -22,8 +22,16 @@ def may_sign(tenant, day) -> bool:
 
 def signer_choices() -> list[Tenant]:
     """Everyone who ever had a GmbH signing term, for the signer dropdowns (the
-    date is checked on upload, so past signers stay pickable for old documents)."""
-    ids = set(GmbhGeschaeftsfuehrungMember.objects.values_list("tenant_id", flat=True)) | set(
-        GmbhZeichnungsberechtigung.objects.values_list("tenant_id", flat=True)
-    )
-    return list(Tenant.objects.filter(pk__in=ids).order_by("last_name", "first_name"))
+    date is checked on upload, so past signers stay pickable for old documents).
+    Each carries `signing_terms` ("start..end" ISO, space-separated, open end
+    empty) so the form can grey out who couldn't sign on the entered date (#227)."""
+    terms: dict[int, list] = {}
+    for model in (GmbhGeschaeftsfuehrungMember, GmbhZeichnungsberechtigung):
+        for tid, start, end in model.objects.values_list("tenant_id", "starts_on", "ends_on"):
+            terms.setdefault(tid, []).append((start, end))
+    people = list(Tenant.objects.filter(pk__in=terms).order_by("last_name", "first_name"))
+    for t in people:
+        t.signing_terms = " ".join(
+            f"{s.isoformat()}..{e.isoformat() if e else ''}" for s, e in sorted(terms[t.pk])
+        )
+    return people
