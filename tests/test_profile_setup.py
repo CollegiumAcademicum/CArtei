@@ -99,14 +99,14 @@ def test_no_phone_and_mailbox_no_complete_setup_then_missing_email_regates(room)
     client = Client()
     client.force_login(User.objects.create_user("resident", password="pw"))
     response = client.post(reverse("profile_setup"), {
-        "email": "corrected@example.invalid", "phone": "",
+        "email": "corrected@example.invalid", "phone": "",  # email is read-only now (#230)
         "mailbox_list_opt_in": "no", "is_flinta": "no", "next": reverse("tenant_list"),
     })
     assert response.status_code == 302
     assert response["Location"] == reverse("tenant_list")
     tenant.refresh_from_db()
     assert tenant.profile_setup_completed_at is not None
-    assert tenant.email == "corrected@example.invalid"
+    assert tenant.email == "ada@example.invalid"  # posted email ignored (#230)
     assert tenant.phone is None  # empty phone = no number (#229)
     assert not tenant.mailbox_list_opt_in
     assert not tenant.is_flinta
@@ -231,24 +231,3 @@ def test_staff_can_reset_profile_setup_keeping_data(room):
     assert tenant.profile_setup_completed_at is None
     # Entered data is kept.
     assert tenant.phone == "123" and tenant.mailbox_list_opt_in
-
-
-@pytest.mark.django_db
-def test_profile_setup_rejects_duplicate_email(room):
-    Tenant.objects.create(first_name="Other", last_name="Tenant", email="taken@ca.de")
-    tenant = _tenant("resident_setup", room)
-    user = User.objects.create_user("resident_setup", password="pw")
-    client = Client()
-    client.force_login(user)
-
-    resp = client.post("/profile/setup/", {
-        "email": "TAKEN@ca.de",
-        "phone": "0123456",
-        "mailbox_list_opt_in": "yes",
-        "is_flinta": "no",
-    })
-    assert resp.status_code == 200
-    assert "Diese E-Mail-Adresse wird bereits verwendet." in resp.content.decode()
-    tenant.refresh_from_db()
-    assert tenant.email == "ada@example.invalid"  # unchanged
-    assert tenant.profile_setup_completed_at is None

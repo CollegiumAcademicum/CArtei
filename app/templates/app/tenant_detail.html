@@ -187,7 +187,8 @@
             {{ row.field }}
             {% if row.field.errors %}<div class="ca-danger ca-small">{{ row.field.errors }}</div>{% endif %}
           {% else %}
-            <span class="ca-field-value">{{ row.value|default:"—" }}</span>
+            {# #230: email is owned by FreeIPA while the account exists — link (tenant) or hint (MV) #}
+            <span class="ca-field-value">{{ row.value|default:"—" }}{% if row.name == "email" %}{% if "owner" in roles %} <a href="{{ account_url }}" class="ca-small" target="_blank" rel="noopener">{% translate "Im Intranet-Account ändern" %}</a>{% elif email_state == "active" %} <span class="ca-hint" tabindex="0" role="button" aria-label="{% translate 'Hinweis anzeigen' %}">i<span class="ca-hint-bubble">{% translate "Die Person ändert ihre Adresse selbst im Intranet-Account; sonst nur Admins." %}</span></span>{% endif %}{% endif %}</span>
           {% endif %}
         </div>
         {% endfor %}

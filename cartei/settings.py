@@ -101,6 +101,9 @@ LOGOUT_REDIRECT_URL = "/"
 KEYCLOAK_REALM_URL = os.environ.get(
     "KEYCLOAK_REALM_URL", "https://id.ca-hd.de/realms/collegium"
 ).rstrip("/")
+# Where tenants change their own email (#230): the Keycloak account page; the LDAP
+# federation is WRITABLE, so the change lands in FreeIPA.
+ACCOUNT_SELF_SERVICE_URL = os.environ.get("ACCOUNT_SELF_SERVICE_URL", f"{KEYCLOAK_REALM_URL}/account/")
 _oidc = f"{KEYCLOAK_REALM_URL}/protocol/openid-connect"
 OIDC_OP_AUTHORIZATION_ENDPOINT = f"{_oidc}/auth"
 OIDC_OP_TOKEN_ENDPOINT = f"{_oidc}/token"

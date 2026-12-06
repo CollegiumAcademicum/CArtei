@@ -71,6 +71,7 @@ OIDC_STEPUP_CLIENT_SECRET = "test-stepup"
 STEPUP_MAX_AGE_SECONDS = 5 * 60
 OIDC_EXEMPT_URLS = ["stepup_start", "stepup_callback"]
 KEYCLOAK_REALM_URL = "https://kc.test/realms/test"
+ACCOUNT_SELF_SERVICE_URL = f"{KEYCLOAK_REALM_URL}/account/"
 CARTEI_STEPUP_DEV_BYPASS = False
 # SessionRefresh (MIDDLEWARE): after this long, the next page load silently
 # re-checks with Keycloak, re-syncing groups/clearance; refused -> logged out.
