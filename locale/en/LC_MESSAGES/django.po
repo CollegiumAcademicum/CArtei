@@ -84,17 +84,11 @@ msgstr "This email address is already in use."
 msgid "Diese E-Mail-Adresse wird bereits im Intranet verwendet."
 msgstr "This email address is already used in the intranet."
 
-msgid "Bitte Telefonnummer oder „Keine Telefonnummer vorhanden“ wählen."
-msgstr "Please enter a phone number or choose “No phone number”."
-
 msgid "E-Mail-Adresse"
 msgstr "Email address"
 
 msgid "Telefonnummer"
 msgstr "Phone number"
-
-msgid "Ich habe keine Telefonnummer"
-msgstr "I don't have a phone number"
 
 msgid "Soll dein Name auf der Briefkastenliste stehen?"
 msgstr "Should your name appear on the mailbox list?"
@@ -108,9 +102,6 @@ msgstr "No"
 msgid "Bist du FLINTA*? (Frauen, Lesben, inter, nicht-binär, trans, agender)"
 msgstr ""
 "Are you FLINTA*? (women, lesbians, intersex, non-binary, trans, agender)"
-
-msgid "Bitte Telefonnummer oder „Ich habe keine Telefonnummer“ wählen."
-msgstr "Please enter a phone number or choose “I don't have a phone number”."
 
 msgid "Intranet-Account direkt anlegen"
 msgstr "Create intranet account right away"
@@ -2269,9 +2260,6 @@ msgstr "Pronouns"
 msgid "Sprache"
 msgstr "Language"
 
-msgid "Keine Telefonnummer vorhanden"
-msgstr "No phone number"
-
 msgid "FLINTA"
 msgstr "FLINTA"
 
@@ -2647,3 +2635,6 @@ msgstr "Save note"
 
 msgid "Ungespeicherte Änderungen"
 msgstr "Unsaved changes"
+
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
