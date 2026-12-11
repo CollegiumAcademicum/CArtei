@@ -213,7 +213,7 @@ def test_user_memberships_splits_all_and_direct(monkeypatch, settings):
     user_dn = "uid=lea_test,cn=users,dc=test"
     conn = FakeConn([
         [(user_dn, {"memberOf": [b"cn=ag.garten,cn=groups,dc=test", b"cn=in.kino,cn=groups,dc=test",
-                                 b"cn=CArtei Provisioner,cn=roles,dc=test"]}),
+                                 b"cn=CArtei User Provisioner,cn=roles,dc=test"]}),
          (None, ["ldap://referral"])],
         [("cn=ag.garten,cn=groups,dc=test", {"cn": [b"ag.garten"]})],
     ])

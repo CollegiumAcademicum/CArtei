@@ -215,7 +215,7 @@ LDAP_REQUIRE_GROUP = os.environ.get(
 )
 
 # FreeIPA provisioning (CArtei creates the account; see app/ldap_utils). Needs a
-# service account holding the "CArtei Provisioner" role. Empty IPA_SERVER
+# service account holding the "CArtei User Provisioner" role. Empty IPA_SERVER
 # disables provisioning (dev / no-LDAP).
 IPA_SERVER = os.environ.get("IPA_SERVER", "")
 IPA_PROVISION_USER = os.environ.get("IPA_PROVISION_USER", "")
