@@ -181,7 +181,7 @@ def is_ldap_mail_taken(email: str, exclude_username: str | None = None) -> bool:
 # written through here first. A raw LDAP `add` can NOT create a working FreeIPA
 # user (the DNA plugin must assign uidNumber and the Kerberos principal is built
 # server-side), so all writes go through the IPA JSON-RPC API via python-freeipa,
-# as svc-cartei ("CArtei Provisioner" role, see operations.md).
+# as cartei_user_management ("CArtei User Provisioner" role, see operations.md).
 
 def _ipa_client():
     if not settings.IPA_SERVER:
@@ -243,9 +243,9 @@ def remove_clearance_member(uid: str) -> None:
                        _NOT_MEMBER, ClearanceIPAError)
 
 
-# AG/INI self-service (app.views.ag_membership). svc-cartei may only write
-# `member` of ag.*/in.* groups (operations.md); "only yourself" and "no rights
-# groups" are app-side checks in the view.
+# AG/INI self-service (app.views.ag_membership). cartei_user_management is member
+# manager of the ag.*/in.* groups only (operations.md); "only yourself" and "no
+# rights groups" are app-side checks in the view.
 def add_group_member(cn: str, uid: str) -> None:
     _change_membership("group_add_member", cn, uid, _ALREADY_MEMBER)
 
