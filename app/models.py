@@ -487,6 +487,9 @@ DOCUMENT_READERS = {
     # Granters check the VE before granting confidentiality_clearance (#65).
     DocumentType.VERTRAULICHKEITSERKLAERUNG.value:
         frozenset({"owner", "mietverwaltung", "admin", "granter"}),
+    # AG Öffentlichkeit checks Photoerlaubnis status and PDF before publishing photos.
+    DocumentType.PHOTOERLAUBNIS.value:
+        frozenset({"owner", "mietverwaltung", "admin", "oeffentlichkeit"}),
 }
 
 

@@ -269,6 +269,8 @@ TENANT_ROLE_GROUPS = {
     "werkstatt": _group_list("TENANT_GROUP_WERKSTATT", "cartei_werkstatt"),
     "finanzierung": _group_list("TENANT_GROUP_FINANZIERUNG", "cartei_finanzierung"),
     "granter": _group_list("TENANT_GROUP_GRANTER", "cartei_grant_clearance"),
+    # AG Öffentlichkeit: may view/download Photoerlaubnis status and PDFs only.
+    "oeffentlichkeit": _group_list("TENANT_GROUP_OEFFENTLICHKEIT", "cartei_oeffentlichkeit"),
 }
 
 USE_X_FORWARDED_HOST = True

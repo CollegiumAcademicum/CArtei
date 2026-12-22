@@ -112,6 +112,7 @@ TENANT_ROLE_GROUPS = {
     "werkstatt": ["cartei_werkstatt"],
     "finanzierung": ["cartei_finanzierung"],
     "granter": ["cartei_grant_clearance"],
+    "oeffentlichkeit": ["cartei_oeffentlichkeit"],
 }
 
 BRIEFKASTENLISTE_IGNORE_ROOMS = False

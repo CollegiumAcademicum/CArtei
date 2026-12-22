@@ -97,7 +97,9 @@ def tenant_list(request: HttpRequest):
     roles = global_roles(request.user)
     visible = visible_fields(roles)
     show_realname = "first_name" in visible      # real name + email + move dates
-    show_documents = show_realname or "granter" in roles  # granter: VE pill only
+    show_ve = show_realname or "granter" in roles
+    show_foe = show_realname or "oeffentlichkeit" in roles
+    show_documents = show_realname or show_ve or show_foe
     show_room = bool({"mietverwaltung", "admin"} & roles)
     show_cluster = bool({"mietverwaltung", "admin", "cluster"} & roles)
     show_surveys = bool({"cluster", "admin"} & roles)  # AG-engagement columns
@@ -105,8 +107,12 @@ def tenant_list(request: HttpRequest):
 
     # Compare two dates (#120): each kind of change behind the gate of the column
     # that already shows it. In/out needs move dates or rooms, a room switch rooms.
-    diff_docs = list(_DOC_SHORT) if show_realname else (
-        ["vertraulichkeitserklaerung"] if show_documents else [])
+    diff_docs = list(_DOC_SHORT) if show_realname else [
+        dt for dt, ok in (
+            ("vertraulichkeitserklaerung", show_ve),
+            ("photoerlaubnis", show_foe),
+        ) if ok
+    ]
     diff_occupancy = show_room or "ersteinzug" in visible
     can_diff = diff_occupancy or bool(diff_docs) or show_realname
     diff_from = parse_date(request.GET.get("diff_from")) if can_diff else None
@@ -178,12 +184,18 @@ def tenant_list(request: HttpRequest):
                 DOCUMENT_MODELS[dtype].objects.filter(tenant_id__in=tenant_ids, revoked_at__isnull=True)
                 .values_list("tenant_id", flat=True)
             )
+    elif show_foe and tenants:
+        active_doc_ids["photoerlaubnis"] = set(
+            DOCUMENT_MODELS["photoerlaubnis"].objects.filter(
+                tenant_id__in=[t.pk for t in tenants], revoked_at__isnull=True
+            ).values_list("tenant_id", flat=True)
+        )
 
     # VE clearance colour (#65): per tenant, from live VE docs + approval events
     # + one LDAP group lookup. Skipped when nobody is shown.
     ve_state: dict[int, tuple[bool, bool]] = {}  # tenant_id -> (approved, pending)
     members = None
-    if show_documents and tenants:
+    if show_ve and tenants:
         by_tid_ve: dict[int, list[int]] = {}
         for tid, did in VertraulichkeitserklaerungDocument.objects.filter(
             tenant_id__in=[t.pk for t in tenants], revoked_at__isnull=True
@@ -227,23 +239,32 @@ def tenant_list(request: HttpRequest):
             ]
             row["documents_missing"] = sum(1 for d in row["documents"] if not d["present"])
         if show_documents:
-            approved, pending = ve_state.get(t.pk, (False, False))
-            # No account can't be in the group, LDAP up or not (same as the detail page).
-            if not t.intranet_uuid:
-                in_group = False
-            elif members is None:
-                in_group = None
-            else:
-                in_group = str(t.intranet_uuid) in members
-            ve = {"short": _DOC_SHORT["vertraulichkeitserklaerung"],
-                  "label": DocumentType("vertraulichkeitserklaerung").label, "present": approved,
-                  "color": (color := clearance.clearance_color(in_group, approved, pending)),
-                  "tooltip": clearance.tooltip(color)}
-            if show_realname:
-                row["documents"] = [ve if dt == "vertraulichkeitserklaerung" else d
-                                    for dt, d in zip(_DOC_SHORT, row["documents"])]
-            else:
-                row["documents"] = [ve]
+            docs = row.get("documents", []) if show_realname else []
+            if show_ve:
+                approved, pending = ve_state.get(t.pk, (False, False))
+                # No account can't be in the group, LDAP up or not (same as the detail page).
+                if not t.intranet_uuid:
+                    in_group = False
+                elif members is None:
+                    in_group = None
+                else:
+                    in_group = str(t.intranet_uuid) in members
+                ve = {"short": _DOC_SHORT["vertraulichkeitserklaerung"],
+                      "label": DocumentType("vertraulichkeitserklaerung").label, "present": approved,
+                      "color": (color := clearance.clearance_color(in_group, approved, pending)),
+                      "tooltip": clearance.tooltip(color)}
+                if show_realname:
+                    docs = [ve if dt == "vertraulichkeitserklaerung" else d
+                            for dt, d in zip(_DOC_SHORT, docs)]
+                else:
+                    docs.append(ve)
+            if show_foe and not show_realname:
+                docs.append({
+                    "short": _DOC_SHORT["photoerlaubnis"],
+                    "label": DocumentType("photoerlaubnis").label,
+                    "present": t.pk in active_doc_ids.get("photoerlaubnis", set()),
+                })
+            row["documents"] = docs
             row["documents_missing"] = sum(1 for d in row["documents"] if not d["present"])
         if show_surveys:
             tr = results_by_tenant.get(t.pk, {})
