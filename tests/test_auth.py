@@ -35,6 +35,15 @@ def login(c):
         return backend().get_or_create_user("at", "it", {})
 
 
+@pytest.mark.django_db
+def test_login_writes_name_the_person_as_audit_actor():
+    # CArtei#251: the callback is anonymous, so the backend sets the actor itself,
+    # inside the transaction that refreshes the tenant.
+    with patch("app.middleware._set_audit_actor") as spy:
+        login(claims(username="alice"))
+    assert spy.call_args.args[1] == "alice"
+
+
 def test_dn_to_cn_extracts_first_cn():
     from app.auth import _dn_to_cn
     assert _dn_to_cn("cn=ag.kueche,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de") == "ag.kueche"

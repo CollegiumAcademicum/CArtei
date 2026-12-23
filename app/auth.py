@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import auth
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import SuspiciousOperation
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -155,8 +155,12 @@ class KeycloakOIDCBackend(OIDCAuthenticationBackend):
         except ValueError:
             raise SuspiciousOperation(f"Invalid {UUID_CLAIM} {claims[UUID_CLAIM]!r}")
         username = claims["preferred_username"]
+        from app.middleware import _set_audit_actor  # lazy: middleware imports models
         try:
             with transaction.atomic():
+                # The OIDC callback is still anonymous, so AuditActorMiddleware set no
+                # actor: name the person logging in, not "system" (CArtei#251).
+                _set_audit_actor(connection, username)
                 self._link_tenant(intranet_uuid, username, claims)
                 user, _ = User.objects.get_or_create(username=username)
                 user.first_name = claims.get("given_name", "")
@@ -186,12 +190,12 @@ class KeycloakOIDCBackend(OIDCAuthenticationBackend):
                 raise SuspiciousOperation(
                     f"Tenant {username!r} is linked to a different intranet uuid than {intranet_uuid}"
                 )
-            logger.info(f"Login without linked tenant: {username!r} ({intranet_uuid})")
+            logger.info("Login without linked tenant: %r (%s)", username, intranet_uuid)
             return
         old = tenant.intranet_username
         fields = []
         if old != username:
-            logger.info(f"Intranet uid renamed {old!r} -> {username!r} ({intranet_uuid})")
+            logger.info("Intranet uid renamed %r -> %r (%s)", old, username, intranet_uuid)
             tenant.intranet_username = username
             fields.append("intranet_username")
             if old:
