@@ -288,7 +288,9 @@ def test_list_granter_sees_only_ve_pill(client, monkeypatch, settings):
     _login(client, "gr", ["ag.granter"])
     resp = client.get("/tenants/")
     assert resp.status_code == 200
-    assert not resp.context["show_realname"]
+    assert resp.context["show_realname"]  # the Klarname, nothing else personal
+    assert not any(resp.context[f] for f in ("show_mailbox", "show_proof", "show_flinta",
+                                             "show_barrier", "show_email", "show_ersteinzug"))
     row = next(r for r in resp.context["rows"] if r["tenant"].pk == t.pk)
     assert [d["short"] for d in row["documents"]] == ["VE"]
     assert row["documents"][0]["color"] == "yellow"
@@ -333,3 +335,73 @@ def test_list_ldap_down_no_account_is_not_unknown(client, monkeypatch, settings)
     resp = client.get("/tenants/")
     assert _ve_pill_classes(resp, with_acc)["color"] == "unknown"
     assert _ve_pill_classes(resp, no_acc)["color"] == "yellow"
+
+
+# Per-item access (each column behind its own tenant_access item / document
+# reader set, never another column's gate).
+_PERSONAL_COLS = ("mailbox", "proof", "documents", "flinta", "barrier", "email")
+
+
+@pytest.mark.django_db
+def test_list_helper_sees_names_and_move_in_but_no_personal_columns(client, settings):
+    settings.TENANT_ROLE_GROUPS = {**_MV_GROUPS, "mietverwaltung_helfer": ["cartei_helfer_mietverwaltung"]}
+    t = _tenant("h1", first_name="Realname", preferred_name="Ada")
+    t.is_flinta = True
+    t.barrier_free_needed = True
+    t.mailbox_list_opt_in = True
+    t.save()
+    _assign(t)
+    _login(client, "helfer", ["cartei_helfer_mietverwaltung"])
+    resp = client.get("/tenants/")
+    html = resp.content.decode()
+    assert "(Realname Lovelace)" in html          # first_name is visible to helpers
+    assert 'data-col="ersteinzug"' in html        # so is Ersteinzug
+    for col in _PERSONAL_COLS:
+        assert f'data-col="{col}"' not in html, col
+    assert "h1@ca.de" not in html
+    row = next(r for r in resp.context["rows"] if r["tenant"].pk == t.pk)
+    assert "documents" not in row and row["proof"] is None
+
+
+@pytest.mark.django_db
+def test_list_oeffentlichkeit_sees_only_foe_and_no_real_name(client, settings):
+    settings.TENANT_ROLE_GROUPS = {**_MV_GROUPS, "oeffentlichkeit": ["cartei_oeffentlichkeit"]}
+    t = _tenant("o1", first_name="Realname", preferred_name="Ada")
+    _assign(t)
+    _login(client, "oeff", ["cartei_oeffentlichkeit"])
+    resp = client.get("/tenants/")
+    html = resp.content.decode()
+    assert "Realname" not in html
+    row = next(r for r in resp.context["rows"] if r["tenant"].pk == t.pk)
+    assert [d["short"] for d in row["documents"]] == ["FoE"]
+    assert resp.context["doc_shorts"] == ["FoE"]
+    assert 'value="fehlt-ds"' not in html
+
+
+@pytest.mark.django_db
+def test_list_finanzierung_sees_only_sepa_pill(client, settings):
+    settings.TENANT_ROLE_GROUPS = _MV_GROUPS
+    t = _tenant("f1", first_name="Realname")
+    _assign(t)
+    _login(client, "fin", ["cartei_finanzierung"])
+    resp = client.get("/tenants/")
+    html = resp.content.decode()
+    assert "Realname" not in html
+    row = next(r for r in resp.context["rows"] if r["tenant"].pk == t.pk)
+    assert [d["short"] for d in row["documents"]] == ["SEPA"]
+    for col in ("mailbox", "proof", "flinta", "barrier", "email"):
+        assert f'data-col="{col}"' not in html, col
+
+
+@pytest.mark.django_db
+def test_list_mietverwaltung_keeps_every_column(client, settings):
+    settings.TENANT_ROLE_GROUPS = _MV_GROUPS
+    t = _tenant("m1")
+    _assign(t)
+    _login(client, "mv", ["ag.mietverwaltung"])
+    resp = client.get("/tenants/")
+    html = resp.content.decode()
+    for col in _PERSONAL_COLS + ("ersteinzug",):
+        assert f'data-col="{col}"' in html, col
+    row = next(r for r in resp.context["rows"] if r["tenant"].pk == t.pk)
+    assert len(row["documents"]) == len(resp.context["doc_shorts"]) == 8
