@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth.models import Group, User
 from django.test import Client
+from django.utils import translation
 
 from app.deposit import KEY_MAILBOX, KEY_ROOM, calculate_deposit
 from app.models import (
@@ -11,6 +12,7 @@ from app.models import (
     DamageCost,
     DamageSize,
     DepositSettlement,
+    GmbhGeschaeftsfuehrungMember,
     Room,
     RoomDamage,
     RoomDamageLine,
@@ -19,6 +21,14 @@ from app.models import (
     Uebergabe,
     WG,
 )
+
+@pytest.fixture(autouse=True)
+def _restore_language():
+    # TenantLocaleMiddleware activates the request language on the thread and
+    # never resets it; don't leak an Accept-Language: en request into later tests.
+    with translation.override(translation.get_language()):
+        yield
+
 
 ROLE_GROUPS = {
     "mietverwaltung": ["ag.mietverwaltung"],
@@ -40,6 +50,11 @@ def _room():
     b = Building.objects.create(name="Neubau")
     wg = WG.objects.create(building=b, name="1.01", cluster="1A")
     return Room.objects.create(wg=wg, name="1.01.1", size_sqm="14.00")
+
+
+def _geschaeftsfuehrung():
+    gf = Tenant.objects.create(first_name="Erika", last_name="Geschäftsführerin", email="gf@ca.de")
+    GmbhGeschaeftsfuehrungMember.objects.create(tenant=gf, starts_on=date(2024, 1, 1))
 
 
 def _seed_costs():
@@ -212,6 +227,7 @@ def test_finanzierung_can_view_but_cannot_edit_deposit_or_tariffs(settings):
     get_resp = c.get(f"/assignments/{assignment.pk}/kaution/")
     assert get_resp.status_code == 200
     assert 'name="settlement_action"' not in get_resp.content.decode()
+    _geschaeftsfuehrung()
     assert c.get(f"/assignments/{assignment.pk}/kaution/pdf/").status_code == 200
     assert c.post(f"/assignments/{assignment.pk}/kaution/", {
         "settlement_action": "settle",
@@ -297,6 +313,7 @@ def test_settle_blocks_further_edits_renders_readonly_and_snapshots_tariffs(sett
     )
     assert calculate_deposit(assignment).calculated_deduction == Decimal("45.00")
 
+    _geschaeftsfuehrung()
     pdf_resp = c.get(f"/assignments/{assignment.pk}/kaution/pdf/")
     assert pdf_resp.status_code == 200
     assert pdf_resp["Content-Type"] == "application/pdf"
@@ -307,3 +324,82 @@ def test_settle_blocks_further_edits_renders_readonly_and_snapshots_tariffs(sett
     })
     assert reopen.status_code == 302
     assert not calculate_deposit(assignment).is_settled
+
+
+@pytest.mark.django_db
+def test_pdf_on_letterhead_german_iso_and_needs_geschaeftsfuehrung(settings):
+    from app.document_generation.deposit_pdf import build_data
+
+    _seed_costs()
+    settings.TENANT_ROLE_GROUPS = ROLE_GROUPS
+    room = _room()
+    tenant = Tenant.objects.create(first_name="Pia", last_name="Druck", email="pia@ca.de")
+    assignment = TenantRoomAssignment.objects.create(
+        tenant=tenant, room=room, moved_in=date(2025, 1, 1), moved_out=date(2025, 6, 30),
+        key_received=date(2025, 1, 1), deposit_amount=Decimal("400.00"),
+        deposit_iban="DE02 1203 0000 0000 2020 51",
+    )
+
+    c = Client()
+    _login(c, "mv_pdf", groups=["ag.mietverwaltung"])
+    # No Geschäftsführung in office: the letterhead footer can't be filled.
+    resp = c.get(f"/assignments/{assignment.pk}/kaution/pdf/")
+    assert resp.status_code == 302
+    assert resp["Location"] == f"/assignments/{assignment.pk}/kaution/"
+
+    _geschaeftsfuehrung()
+    resp = c.get(f"/assignments/{assignment.pk}/kaution/pdf/", HTTP_ACCEPT_LANGUAGE="en")
+    assert resp.status_code == 200
+    assert resp.content.startswith(b"%PDF-")
+    assert resp["Cache-Control"] == "private, no-store"
+
+    with translation.override("en"):
+        # The UI breakdown is English for an English user ...
+        assert calculate_deposit(assignment).items[0].label == "Room key not returned"
+    with translation.override("de"):
+        data = build_data(calculate_deposit(assignment), date(2025, 7, 1), show_iban=True)
+    # ... the document stays German, with ISO dates.
+    assert data["positionen"][0]["text"] == "Zimmerschlüssel nicht zurückgegeben (2025-01-01)"
+    assert data["zeitraum"] == "2025-01-01 – 2025-06-30"
+    assert data["datum"] == "2025-07-01"
+    assert data["geschaeftsfuehrung"] == ["Erika Geschäftsführerin"]
+    assert data["iban"] == "DE02 1203 0000 0000 2020 51"
+    assert build_data(calculate_deposit(assignment), date(2025, 7, 1), show_iban=False)["iban"] is None
+
+
+@pytest.mark.django_db
+def test_finanzierung_sees_payout_iban_on_deposit_page(settings):
+    _seed_costs()
+    settings.TENANT_ROLE_GROUPS = {**ROLE_GROUPS, "belegium": ["ag.belegium"]}
+    room = _room()
+    tenant = Tenant.objects.create(first_name="Iba", last_name="N", email="iban@ca.de")
+    assignment = TenantRoomAssignment.objects.create(
+        tenant=tenant, room=room, moved_in=date(2025, 1, 1), deposit_amount=Decimal("400.00"),
+        deposit_iban="DE02 1203 0000 0000 2020 51",
+    )
+    c = Client()
+    _login(c, "fin_iban", groups=["ag.finanzierung"])
+    assert "DE02 1203 0000 0000 2020 51" in c.get(f"/assignments/{assignment.pk}/kaution/").content.decode()
+
+
+@pytest.mark.django_db
+def test_settled_snapshot_labels_are_german_regardless_of_ui_language(settings):
+    _seed_costs()
+    settings.TENANT_ROLE_GROUPS = ROLE_GROUPS
+    room = _room()
+    tenant = Tenant.objects.create(first_name="Snap", last_name="Shot", email="snap@ca.de")
+    assignment = TenantRoomAssignment.objects.create(
+        tenant=tenant, room=room, moved_in=date(2025, 1, 1),
+        key_received=date(2025, 1, 1), deposit_amount=Decimal("400.00"),
+    )
+    c = Client()
+    _login(c, "mv_snap", groups=["ag.mietverwaltung"])
+    resp = c.post(
+        f"/assignments/{assignment.pk}/kaution/",
+        {"settlement_action": "settle", "deposit_amount": "400.00"},
+        HTTP_ACCEPT_LANGUAGE="en",
+    )
+    assert resp.status_code == 302
+    settlement = DepositSettlement.objects.get(assignment=assignment)
+    assert settlement.settled_items[0]["label"] == "Zimmerschlüssel nicht zurückgegeben"
+    assert settlement.settled_items[0]["detail"] == "2025-01-01"

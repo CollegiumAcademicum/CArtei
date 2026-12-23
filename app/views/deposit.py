@@ -10,6 +10,8 @@ from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import content_disposition_header
+from django.utils.timezone import localdate
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -19,10 +21,11 @@ from app.deposit import (
     calculate_deposit,
     can_edit_deposit,
     can_edit_tariffs,
+    can_see_deposit_iban,
     can_view_deposit,
     serialize_items,
 )
-from app.document_generation.deposit_pdf import render_deposit_pdf
+from app.document_generation.deposit_pdf import NoGeschaeftsfuehrung, build_data, render_deposit_pdf
 from app.models import (
     DamageCost,
     DamageSize,
@@ -146,6 +149,7 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
                     "assignment": assignment,
                     "breakdown": breakdown,
                     "can_edit": can_edit,
+                    "can_see_iban": can_see_deposit_iban(roles),
                 }, status=400)
 
             if override_total is not None and deposit_val is not None and override_total > deposit_val:
@@ -154,6 +158,7 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
                     "assignment": assignment,
                     "breakdown": breakdown,
                     "can_edit": can_edit,
+                    "can_see_iban": can_see_deposit_iban(roles),
                 })
 
             item_overrides = {}
@@ -173,6 +178,7 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
                 "assignment": assignment,
                 "breakdown": breakdown,
                 "can_edit": can_edit,
+                "can_see_iban": can_see_deposit_iban(roles),
             })
 
         with transaction.atomic():
@@ -186,7 +192,10 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
                 item_overrides=item_overrides,
                 note=note,
             )
-            recalculated = calculate_deposit(assignment, settlement=draft)
+            # German labels: the settled snapshot is frozen once, independent of
+            # the settling user's UI language, and feeds the German PDF.
+            with translation.override("de"):
+                recalculated = calculate_deposit(assignment, settlement=draft)
 
             if action == "settle":
                 settled_at = now
@@ -225,6 +234,7 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
         "assignment": assignment,
         "breakdown": breakdown,
         "can_edit": can_edit,
+        "can_see_iban": can_see_deposit_iban(roles),
     })
 
 
@@ -240,9 +250,18 @@ def deposit_pdf(request: HttpRequest, assignment_pk: int):
         TenantRoomAssignment.objects.select_related("tenant", "room__wg__building"),
         pk=assignment_pk,
     )
-    breakdown = calculate_deposit(assignment)
-    pdf_bytes = render_deposit_pdf(breakdown)
-    response = HttpResponse(pdf_bytes, content_type="application/pdf")
-    filename = f"kautionsabrechnung_{assignment.tenant.last_name}_{assignment.pk}.pdf"
+    today = localdate()
+    try:
+        with translation.override("de"):  # documents stay German
+            breakdown = calculate_deposit(assignment)
+            data = build_data(breakdown, today, show_iban=can_see_deposit_iban(roles))
+    except NoGeschaeftsfuehrung:
+        messages.error(request, _(
+            "Für heute ist keine Geschäftsführung hinterlegt (Admin → Geschäftsführung)."
+        ))
+        return redirect("deposit_detail", assignment_pk=assignment.pk)
+    response = HttpResponse(render_deposit_pdf(data), content_type="application/pdf")
+    filename = f"kautionsabrechnung_{assignment.tenant.last_name}_{today.isoformat()}.pdf"
     response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=filename)
+    response["Cache-Control"] = "private, no-store"
     return response

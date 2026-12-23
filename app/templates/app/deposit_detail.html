@@ -16,8 +16,8 @@
         {% endif %}
       </p>
       <p class="ca-deposit-meta">
-        {% translate "Auszahlungs-IBAN:" %} <code>{{ assignment.deposit_iban|default:"—" }}</code>
-        · {% translate "Status:" %}
+        {% if can_see_iban %}{% translate "Auszahlungs-IBAN:" %} <code>{{ assignment.deposit_iban|default:"—" }}</code>
+        · {% endif %}{% translate "Status:" %}
         {% if breakdown.is_settled %}
           <span class="ca-pill ca-pill-yes">{% translate "Abgerechnet am" %} {{ breakdown.settlement.settled_at|date:"Y-m-d" }}</span>
         {% else %}

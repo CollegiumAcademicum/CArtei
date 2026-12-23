@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from app.models import (
     DamageCost,
@@ -18,14 +19,20 @@ from app.models import (
 KEY_ROOM = "KEY_ROOM"
 KEY_MAILBOX = "KEY_MAILBOX"
 
+# German msgids, marked for makemessages; translated with _() where shown in the
+# UI, used as-is in the German-only PDF.
 SPECIAL_LINE_LABELS = {
-    KEY_ROOM: "Zimmerschlüssel nicht zurückgegeben",
-    KEY_MAILBOX: "Briefkastenschlüssel nicht zurückgegeben",
+    KEY_ROOM: gettext_noop("Zimmerschlüssel nicht zurückgegeben"),
+    KEY_MAILBOX: gettext_noop("Briefkastenschlüssel nicht zurückgegeben"),
 }
 
 DEPOSIT_VIEW_ROLES = {"mietverwaltung", "finanzierung", "admin"}
 DEPOSIT_EDIT_ROLES = {"mietverwaltung", "admin"}
 TARIFF_EDIT_ROLES = {"mietverwaltung", "admin"}
+# Who sees the payout IBAN on the Kautionsabrechnung (page + PDF). Deliberately
+# wider than history.IBAN_READERS (room card + Verlauf): Finanzierung pays out
+# the refund, so it needs the IBAN here, and only here.
+DEPOSIT_IBAN_READERS = {"mietverwaltung", "finanzierung", "admin"}
 
 
 def can_view_deposit(roles: set[str]) -> bool:
@@ -38,6 +45,10 @@ def can_edit_deposit(roles: set[str]) -> bool:
 
 def can_edit_tariffs(roles: set[str]) -> bool:
     return bool(TARIFF_EDIT_ROLES & roles)
+
+
+def can_see_deposit_iban(roles: set[str]) -> bool:
+    return bool(DEPOSIT_IBAN_READERS & roles)
 
 
 @dataclass
@@ -302,7 +313,7 @@ def calculate_deposit(
                     key=key,
                     kind="key",
                     label=_(SPECIAL_LINE_LABELS[KEY_ROOM]),
-                    detail=assignment.key_received.strftime("%d.%m.%Y"),
+                    detail=assignment.key_received.isoformat(),
                     note="",
                     created_at=None,
                     base_cost=cost_map.get((KEY_ROOM, None), Decimal("0.00")),
@@ -320,7 +331,7 @@ def calculate_deposit(
                     key=key,
                     kind="key",
                     label=_(SPECIAL_LINE_LABELS[KEY_MAILBOX]),
-                    detail=assignment.mailbox_key_received.strftime("%d.%m.%Y"),
+                    detail=assignment.mailbox_key_received.isoformat(),
                     note="",
                     created_at=None,
                     base_cost=cost_map.get((KEY_MAILBOX, None), Decimal("0.00")),
