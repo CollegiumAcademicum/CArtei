@@ -322,15 +322,7 @@ if os.environ.get("CSP_REPORT_ONLY", "false").lower() == "true":
 else:
     SECURE_CSP = _csp
 
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "loggers": {
-        "django": {"handlers": ["console"], "level": "WARNING"},
-        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
-    },
-}
+from cartei.logging_config import LOGGING  # noqa: E402
 
 # Rollout stopgap: list opted-in tenants that have no room assignment yet (empty WG column).
 BRIEFKASTENLISTE_IGNORE_ROOMS = os.environ.get("BRIEFKASTENLISTE_IGNORE_ROOMS", "false").lower() == "true"

@@ -15,6 +15,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
+from app.access_log import log_file_access
 from app.damages import author_for
 from app.deposit import (
     SPECIAL_LINE_LABELS,
@@ -264,4 +265,5 @@ def deposit_pdf(request: HttpRequest, assignment_pk: int):
     filename = f"kautionsabrechnung_{assignment.tenant.last_name}_{today.isoformat()}.pdf"
     response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=filename)
     response["Cache-Control"] = "private, no-store"
+    log_file_access(request, "kautionsabrechnung", assignment=assignment.pk, tenant=assignment.tenant_id)
     return response

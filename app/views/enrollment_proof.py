@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils.timezone import now
 from django.views.decorators.http import require_POST
 
+from app.access_log import log_file_access
 from app.models import EnrollmentProof, EnrollmentType, Tenant
 from app.uploads import upload_error
 from app.views._shared import inline_file_response
@@ -163,4 +164,5 @@ def download_proof(request, pk, proof_pk):
     if caller.pk != pk and not _is_mv(request.user):
         raise PermissionDenied
     proof = get_object_or_404(EnrollmentProof, pk=proof_pk, tenant_id=pk)
+    log_file_access(request, "enrollment_proof", tenant=pk, doc=proof.pk)
     return inline_file_response(proof)
