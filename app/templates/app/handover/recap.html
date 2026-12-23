@@ -11,6 +11,25 @@
   {% include "app/_damages.html" with title=_("Schäden am Zimmer") open_damages=room_open fixed_damages=room_fixed kind="room" can_fix=False next=request.path %}
   <hr class="ca-hr">
   {% include "app/_damages.html" with title=_("Schäden an Gemeinschaftsflächen") open_damages=wg_open fixed_damages=wg_fixed kind="wg" can_fix=False next=request.path %}
+  {% if deposit_breakdown %}
+    <hr class="ca-hr">
+    <div class="ca-deposit-recap">
+      <div>
+        <strong>{% translate "Voraussichtlicher Kautionsabzug:" %}</strong> {{ deposit_breakdown.final_deduction|floatformat:2 }} €
+        <span class="ca-deposit-recap-sub">
+          {% if deposit_breakdown.refund_amount is not None %}
+            ({% translate "Auszahlung:" %} {{ deposit_breakdown.refund_amount|floatformat:2 }} € {% translate "von" %} {{ deposit_breakdown.deposit_amount|floatformat:2 }} €)
+          {% else %}
+            ({% translate "Kaution noch nicht hinterlegt" %})
+          {% endif %}
+        </span>
+      </div>
+      <div class="ca-deposit-actions">
+        <a href="{% url 'deposit_detail' u.outgoing_assignment.pk %}" class="ca-button ca-deposit-btn-sm">{% translate "Kautionsabrechnung" %}</a>
+        <a href="{% url 'deposit_pdf' u.outgoing_assignment.pk %}" target="_blank" class="ca-button-outline ca-deposit-btn-sm">{% translate "PDF" %}</a>
+      </div>
+    </div>
+  {% endif %}
   {% if u.completed_at %}
     <p class="ca-muted mt-4">{% blocktranslate trimmed with at=u.completed_at|date:"Y-m-d H:i" %}Abgeschlossen am {{ at }}.{% endblocktranslate %}</p>
   {% else %}
