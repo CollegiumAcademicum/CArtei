@@ -1,7 +1,7 @@
 """Who may change a tenant's email in CArtei (CArtei#230).
 
 FreeIPA `mail` is the source of truth while the tenant has an account
-(operations.md → "Email: FreeIPA is the source of truth"); the tenant changes it
+(cartei_deployment/identity.md → "Email: FreeIPA is the source of truth"); the tenant changes it
 themselves on the Keycloak account page (the federation writes it to FreeIPA).
 
 | account (FreeIPA)              | admin                | Mietverwaltung       | tenant            |
