@@ -99,6 +99,7 @@ CARTEI_CLUSTER_GROUP = "cn=cluster,dc=test"
 CARTEI_IMPERSONATION_GROUP = "cn=cartei_impersonation,dc=test"
 CARTEI_GRANT_CLEARANCE_GROUP = "cn=cartei_grant_confidentiality_clearance,dc=test"
 CARTEI_FINANZIERUNG_GROUP = "cn=cartei_finanzierung,dc=test"
+CARTEI_OEFFENTLICHKEIT_GROUP = "cn=cartei_oeffentlichkeit,dc=test"
 CARTEI_GMBH_GROUP = "cn=gr.gmbh,dc=test"
 LDAP_GROUPS_BASE = "cn=groups,dc=test"
 LDAP_REQUIRE_GROUP = "cn=clearance,dc=test"
@@ -112,6 +113,7 @@ TENANT_ROLE_GROUPS = {
     "werkstatt": ["cartei_werkstatt"],
     "finanzierung": ["cartei_finanzierung"],
     "granter": ["cartei_grant_clearance"],
+    "oeffentlichkeit": ["cartei_oeffentlichkeit"],
 }
 
 BRIEFKASTENLISTE_IGNORE_ROOMS = False

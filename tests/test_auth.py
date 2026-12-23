@@ -88,6 +88,14 @@ def test_sync_groups_adds_finanzierung():
 
 
 @pytest.mark.django_db
+def test_sync_groups_adds_oeffentlichkeit():
+    # Like finanzierung: no AG prefix, synced only via CARTEI_OEFFENTLICHKEIT_GROUP.
+    user = User.objects.create_user(username="olga")
+    sync_user_groups(user, {"cartei_oeffentlichkeit"})
+    assert "oeffentlichkeit" in global_roles(user)
+
+
+@pytest.mark.django_db
 def test_sync_groups_keeps_prefixed_groups_only():
     user = User.objects.create_user(username="hans")
     sync_user_groups(user, {"ag.kueche", "gr.vorstand", "in.finanzen", "ipausers"})

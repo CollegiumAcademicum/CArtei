@@ -478,8 +478,9 @@ DOCUMENT_MODELS = {
 }
 
 # Who may *read* a document type. Write (upload/revoke) is always Mietverwaltung
-# /admin. Default readers are owner/MV/admin; only SEPA widens to AG Finanzierung,
-# which sees that type and nothing else.
+# /admin. Default readers are owner/MV/admin; a few types widen to one more role
+# that sees that type and nothing else (SEPA: Finanzierung, VE: granter,
+# Photoerlaubnis: Öffentlichkeit).
 DEFAULT_DOCUMENT_READERS = frozenset({"owner", "mietverwaltung", "admin"})
 DOCUMENT_READERS = {
     DocumentType.SEPA_LASTSCHRIFTMANDAT.value:
@@ -487,6 +488,9 @@ DOCUMENT_READERS = {
     # Granters check the VE before granting confidentiality_clearance (#65).
     DocumentType.VERTRAULICHKEITSERKLAERUNG.value:
         frozenset({"owner", "mietverwaltung", "admin", "granter"}),
+    # AG Öffentlichkeit checks Photoerlaubnis status and PDF before publishing photos.
+    DocumentType.PHOTOERLAUBNIS.value:
+        frozenset({"owner", "mietverwaltung", "admin", "oeffentlichkeit"}),
 }
 
 
