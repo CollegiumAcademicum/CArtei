@@ -1,9 +1,12 @@
+import logging
+
 from django.conf import settings
 from django.http import HttpResponse
 from django.contrib.auth import views as auth_views
 from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import include, path
+from django.views.defaults import permission_denied
 from django.views.generic import RedirectView
 from mozilla_django_oidc import views as oidc_views
 
@@ -22,9 +25,25 @@ def _version(request):
     return HttpResponse(settings.CARTEI_VERSION, content_type="text/plain")
 
 
+def _forbidden(request, exception=None):
+    """Every 403 leaves a line (CArtei#249); the page is Django's default."""
+    impersonator = getattr(request, "impersonator", None)
+    user = impersonator or request.user
+    logging.getLogger("app.security").warning(
+        "event=permission_denied user=%s%s method=%s path=%s",
+        user.username if user.is_authenticated else "-",
+        f" as={request.user.username}" if impersonator else "",
+        request.method, request.path,
+    )
+    return permission_denied(request, exception)
+
+
+handler403 = _forbidden
+
 urlpatterns = [
     path("", _root),
     path("version/", _version, name="version"),
+    path("version", _version),  # monitoring probes (Beszel) call it without the slash
     # Browsers probe /favicon.ico regardless of <link rel="icon"> (bookmarks, non-HTML responses).
     path("favicon.ico", RedirectView.as_view(url=static("app/favicon-32.png"), permanent=True)),
     path("login/", oidc_views.OIDCAuthenticationRequestView.as_view(), name="login"),
