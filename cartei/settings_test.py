@@ -101,6 +101,8 @@ CARTEI_GRANT_CLEARANCE_GROUP = "cn=cartei_grant_confidentiality_clearance,dc=tes
 CARTEI_FINANZIERUNG_GROUP = "cn=cartei_finanzierung,dc=test"
 CARTEI_OEFFENTLICHKEIT_GROUP = "cn=cartei_oeffentlichkeit,dc=test"
 CARTEI_GMBH_GROUP = "cn=gr.gmbh,dc=test"
+CARTEI_HELFER_MIETVERWALTUNG_GROUP = "cn=cartei_helfer_mietverwaltung,dc=test"
+CARTEI_WERKSTATT_GROUP = "cn=cartei_werkstatt,dc=test"
 LDAP_GROUPS_BASE = "cn=groups,dc=test"
 LDAP_REQUIRE_GROUP = "cn=clearance,dc=test"
 LDAP_USER_SEARCH_BASE = "cn=users,dc=test"

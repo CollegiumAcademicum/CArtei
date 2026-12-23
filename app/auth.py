@@ -68,8 +68,21 @@ RIGHTS_GROUP_SETTINGS = (
     ("CARTEI_GRANT_CLEARANCE_GROUP", "cartei_grant_clearance"),
     ("CARTEI_FINANZIERUNG_GROUP", "cartei_finanzierung"),
     ("CARTEI_OEFFENTLICHKEIT_GROUP", "cartei_oeffentlichkeit"),
+    ("CARTEI_WERKSTATT_GROUP", "cartei_werkstatt"),
     ("CARTEI_GMBH_GROUP", "cartei_gmbh"),
 )
+
+
+def unreachable_role_groups() -> dict[str, list[str]]:
+    """TENANT_ROLE_GROUPS names that no login can produce: neither the marker of a
+    configured RIGHTS_GROUP_SETTINGS entry nor an ag./gr./in. group (CArtei#255)."""
+    markers = {marker for name, marker in RIGHTS_GROUP_SETTINGS if getattr(settings, name, "")}
+    out = {}
+    for role, names in settings.TENANT_ROLE_GROUPS.items():
+        bad = [g for g in names if g not in markers and not g.startswith(GROUP_PREFIXES)]
+        if bad:
+            out[role] = bad
+    return out
 
 
 def rights_group_cns() -> set[str]:

@@ -202,6 +202,12 @@ CARTEI_FINANZIERUNG_GROUP = os.environ.get("CARTEI_FINANZIERUNG_GROUP") or (
 CARTEI_OEFFENTLICHKEIT_GROUP = os.environ.get("CARTEI_OEFFENTLICHKEIT_GROUP") or (
     "cn=cartei_oeffentlichkeit,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
 )
+# AG Werkstatt: members may edit room furniture (Ausstattung) and see/fix damages
+# (role "werkstatt"); _sync_groups maps this DN to the "cartei_werkstatt" Django
+# group (CArtei#255). A dedicated group, never ag.werkstatt: AG groups are self-joinable.
+CARTEI_WERKSTATT_GROUP = os.environ.get("CARTEI_WERKSTATT_GROUP") or (
+    "cn=cartei_werkstatt,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
+)
 # Members may edit the GmbH Geschäftsführung (names on official documents);
 # _sync_groups maps this DN to the "cartei_gmbh" Django group.
 CARTEI_GMBH_GROUP = os.environ.get("CARTEI_GMBH_GROUP") or (
