@@ -12,7 +12,7 @@ from django.utils.translation import gettext
 
 from app.forms import TenantRoomAssignmentForm
 from app.ldap_utils import set_ldap_mail
-from app.models import ASSIGNMENT_DOCUMENT_MODELS, AssignmentDocumentType, Tenant, TenantRoomAssignment
+from app.models import Tenant, TenantRoomAssignment
 
 logger = logging.getLogger(__name__)
 
@@ -68,25 +68,6 @@ BELEGIUM_EDIT_WINDOW = timedelta(days=14)
 
 def display(tenant):
     return tenant.preferred_name or f"{tenant.first_name} {tenant.last_name}".strip()
-
-
-def assignment_doc_groups(assignment):
-    """Signed documents for one room assignment, grouped by type, newest first,
-    with the current active (non-revoked) doc surfaced. Powers the per-card
-    Dokumente block in both the tenant and WG detail views."""
-    groups = []
-    for dtype, model in ASSIGNMENT_DOCUMENT_MODELS.items():
-        docs = list(model.objects.filter(assignment=assignment).order_by("-uploaded_at"))
-        for d in docs:
-            d.doc_type = dtype
-        groups.append({
-            "type": dtype,
-            "label": AssignmentDocumentType(dtype).label,
-            "active_doc": next((d for d in docs if d.revoked_at is None), None),
-            "docs": docs,
-            "revoked": [d for d in docs if d.revoked_at is not None],
-        })
-    return groups
 
 
 def engagement_verdict(results):

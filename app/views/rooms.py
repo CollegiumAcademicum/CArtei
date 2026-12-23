@@ -7,7 +7,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 
-from app import signatories
 from app.diff import damage_delta, parse_date
 from app.history import history_page, wg_timeline
 from app.damages import author_for, can_view_damages, damage_counts, is_room_resident, is_wg_resident, open_and_fixed
@@ -19,7 +18,6 @@ from app.tenant_access import global_roles, visible_fields
 from app.views._shared import (
     ACTIVE_STATES,
     BELEGIUM_EDIT_WINDOW,
-    assignment_doc_groups,
     assignment_editable_by,
     display,
     submitted_assignment_forms,
@@ -166,8 +164,7 @@ def wg_detail(request: HttpRequest, pk: int):
     can_edit_furniture = bool({"mietverwaltung", "admin", "werkstatt"} & roles)
     # Assignment documents (Wohnungsgeberbescheinigung) are MV/admin only —
     # Belegium sees room data but not contracts, matching the tenant detail gating.
-    can_see_assignment_docs = bool({"mietverwaltung", "admin"} & roles)
-    can_manage_documents = can_see_assignment_docs
+    can_generate_wgb = bool({"mietverwaltung", "admin"} & roles)  # Wohnungsgeberbescheinigung
     # The shared Belegung note thread: read+write for MV, Belegium and Admin.
     show_assignment_notes = bool({"mietverwaltung", "belegium", "admin"} & roles)
     can_conduct = can_conduct_handover(roles)
@@ -260,8 +257,6 @@ def wg_detail(request: HttpRequest, pk: int):
         active_count = 0
         for a in assignments:
             a.active_on_asof = a.id in active_pks
-            if can_see_assignment_docs:
-                a.doc_groups = assignment_doc_groups(a)
             if show_assignment_notes:
                 a.notes = notes_by_aid.get(a.id, [])
             if a.active_on_asof:
@@ -298,7 +293,7 @@ def wg_detail(request: HttpRequest, pk: int):
 
     history = wg_timeline(
         wg, roles, may_see_names=may_see_names, assignments=can_edit_rooms,
-        assignment_docs=can_see_assignment_docs, damages=show_damages,
+        damages=show_damages,
         own_room_ids=[r["room"].pk for r in rooms if r["own_resident"]],
         own_tenant=current if resident_wg else None, resident=resident_wg,
     )
@@ -313,11 +308,9 @@ def wg_detail(request: HttpRequest, pk: int):
         "show_engagement": show_engagement, "rollup": rollup,
         "may_see_names": may_see_names, "can_edit_rooms": can_edit_rooms,
         "can_edit_furniture": can_edit_furniture,
-        "can_see_assignment_docs": can_see_assignment_docs,
-        "can_manage_documents": can_manage_documents,
+        "can_generate_wgb": can_generate_wgb,
         "show_assignment_notes": show_assignment_notes,
         "can_conduct_handover": can_conduct,
-        "gmbh_signers": signatories.signer_choices() if can_manage_documents else [],
         "show_damages": show_damages,
         "resident_wg": resident_wg,
         "wg_damages_open": wg_damages_open,

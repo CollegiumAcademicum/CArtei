@@ -9,14 +9,13 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.timezone import localdate, now
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from app import clearance, signatories, stepup
 from app.models import (
-    ASSIGNMENT_DOCUMENT_MODELS, AssignmentDocumentType, DOCUMENT_MODELS,
+    DOCUMENT_MODELS,
     DocumentType, Tenant, TenantRoomAssignment, VertraulichkeitserklaerungDocument,
     document_readers,
 )
@@ -67,8 +66,6 @@ def _detail(doc, dtype):
         ]
     if dtype == DocumentType.BESCHEID_AUSBILDUNGSSTELLE.value:
         return [("Unterzeichnet von", doc.signed_by)]
-    if dtype == AssignmentDocumentType.WOHNUNGSGEBERBESCHEINIGUNG.value:
-        return [("GmbH-Unterzeichnende", doc.company_signed_by)]
     return []
 
 
@@ -101,10 +98,9 @@ _TENANT_DOC_SIGNER_REL = {
 
 @login_required
 def list_documents(request):
-    """Cross-tenant overview of every document the caller may read. Per-tenant
-    types use the same per-type reader gate as the download view; assignment
-    types have no reader set, so (like their download) they show to MV/admin
-    only. Rendered as one client-side-filtered table, same UX as tenant_list."""
+    """Cross-tenant overview of every document the caller may read, gated per
+    type like the download view. Rendered as one client-side-filtered table,
+    same UX as tenant_list."""
     roles = set(global_roles(request.user))
     rows = []
     types_seen = {}  # type_key -> label, for the Typ filter dropdown
@@ -122,17 +118,6 @@ def list_documents(request):
                 "document_download",
                 kwargs={"pk": doc.tenant_id, "document_type": dtype, "doc_pk": doc.pk})))
 
-    if {"mietverwaltung", "admin"} & roles:
-        for dtype, model in ASSIGNMENT_DOCUMENT_MODELS.items():
-            label = AssignmentDocumentType(dtype).label
-            types_seen[dtype] = label
-            for doc in model.objects.select_related(
-                "assignment__tenant", "uploaded_by", "revoked_by", "company_signed_by",
-            ):
-                rows.append(_row(doc, dtype, label, doc.assignment.tenant, reverse(
-                    "assignment_document_download",
-                    kwargs={"assignment_pk": doc.assignment_id, "document_type": dtype, "doc_pk": doc.pk})))
-
     # A live VE only counts once a granter confirmed it (GRANT event, #65).
     ve_rows = [r for r in rows if r["type_key"] == DocumentType.VERTRAULICHKEITSERKLAERUNG and not r["revoked"]]
     if ve_rows:
@@ -149,15 +134,6 @@ def list_documents(request):
         "total": len(rows),
         "can_generate_forms": bool({"mietverwaltung", "admin"} & roles),
     })
-
-
-def _assignment_redirect(request, assignment):
-    """Back to the posting page (?next=) when it's a safe same-host URL — so
-    assignment docs edited from the WG view stay there — else the tenant page."""
-    nxt = request.POST.get("next")
-    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
-        return redirect(nxt)
-    return redirect("tenant_detail", pk=assignment.tenant_id)
 
 
 def _is_mv(user):
@@ -359,101 +335,12 @@ def _parse_date(value):
         return None
 
 
-# Per-type extra POST fields for a room-assignment document.
-#   date fields -> model date columns; "company_signed_by" -> FK tenant id.
-_ASSIGNMENT_DOC_FIELDS = {
-    "wohnungsgeberbescheinigung": {"dates": ("signed_at",), "company_signer": True},
-}
-
-
-@login_required
-@require_POST
-def upload_assignment_document(request, assignment_pk):
-    assignment = get_object_or_404(TenantRoomAssignment, pk=assignment_pk)
-    caller = _caller(request.user)
-    if caller is None or not _is_mv(request.user):
-        raise PermissionDenied
-
-    document_type = request.POST.get("document_type", "")
-    model = ASSIGNMENT_DOCUMENT_MODELS.get(document_type)
-    spec = _ASSIGNMENT_DOC_FIELDS.get(document_type)
-    if model is None or spec is None:
-        return HttpResponseBadRequest()
-
-    f = request.FILES.get("document_file")
-    if not f:
-        return HttpResponseBadRequest()
-    err = upload_error(f)
-    if err:
-        messages.error(request, err)
-        return _assignment_redirect(request, assignment)
-
-    values = {}
-    for field in spec["dates"]:
-        parsed = _parse_date(request.POST.get(field, ""))
-        if parsed is None:
-            return HttpResponseBadRequest()
-        values[field] = parsed
-    if spec["company_signer"]:
-        signer = Tenant.objects.filter(pk=request.POST.get("company_signed_by") or 0).first()
-        if signer is None:
-            return HttpResponseBadRequest()
-        if not signatories.may_sign(signer, values["signed_at"]):
-            messages.error(request, _not_a_signer(signer, values["signed_at"]))
-            return _assignment_redirect(request, assignment)
-        values["company_signed_by"] = signer
-
-    model.objects.create(
-        assignment=assignment,
-        file_name=f.name,
-        file_data=f.read(),
-        uploaded_at=now(),
-        uploaded_by=caller,
-        **values,
-    )
-    return _assignment_redirect(request, assignment)
-
-
-@login_required
-@require_POST
-def revoke_assignment_document(request, assignment_pk, document_type, doc_pk):
-    assignment = get_object_or_404(TenantRoomAssignment, pk=assignment_pk)
-    caller = _caller(request.user)
-    if caller is None or not _is_mv(request.user):
-        raise PermissionDenied
-    model = ASSIGNMENT_DOCUMENT_MODELS.get(document_type)
-    if model is None:
-        return HttpResponseBadRequest()
-    doc = get_object_or_404(model, pk=doc_pk, assignment_id=assignment_pk)
-    note = (request.POST.get("revoked_note") or "").strip()
-    if not note:
-        return HttpResponseBadRequest()
-    if doc.revoked_at is not None:
-        return _assignment_redirect(request, assignment)
-    model.objects.filter(pk=doc.pk).update(
-        revoked_at=now(), revoked_by_id=caller.pk, revoked_note=note,
-    )
-    return _assignment_redirect(request, assignment)
-
-
-@login_required
-def download_assignment_document(request, assignment_pk, document_type, doc_pk):
-    assignment = get_object_or_404(TenantRoomAssignment, pk=assignment_pk)
-    caller = _caller(request.user)
-    if caller is None or (caller.pk != assignment.tenant_id and not _is_mv(request.user)):
-        raise PermissionDenied
-    model = ASSIGNMENT_DOCUMENT_MODELS.get(document_type)
-    if model is None:
-        return HttpResponseBadRequest()
-    doc = get_object_or_404(model, pk=doc_pk, assignment_id=assignment_pk)
-    return inline_file_response(doc)
-
-
 @login_required
 def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
     """Unsigned Wohnungsgeberbescheinigung for the assignment's Einzug or Auszug,
-    rendered on demand for the GmbH to sign (the signed scan is uploaded as an
-    assignment document). For MV/admin and the assignment's own tenant."""
+    rendered on demand for the GmbH to sign. The signed copy is not stored: a
+    tenant could print a blank one and have it signed again, so it proves
+    nothing. For MV/admin and the assignment's own tenant."""
     if vorgang not in wgb.VORGAENGE:
         return HttpResponseBadRequest()
     assignment = get_object_or_404(

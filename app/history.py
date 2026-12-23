@@ -220,17 +220,11 @@ def _sorted(events):
     return sorted(events, key=lambda e: _at(e.at), reverse=True)
 
 
-def tenant_timeline(tenant, roles, visible, *, assignments=False, assignment_docs=False,
+def tenant_timeline(tenant, roles, visible, *, assignments=False,
                     proofs=False, doc_readable=lambda dtype: False):
     """Timeline for one tenant. `visible` is visible_fields(roles); the flags
     mirror the tenant detail sections the viewer may see."""
-    from app.models import (
-        ASSIGNMENT_DOCUMENT_MODELS,
-        DOCUMENT_MODELS,
-        AssignmentDocumentType,
-        DocumentType,
-        EnrollmentProof,
-    )
+    from app.models import DOCUMENT_MODELS, DocumentType, EnrollmentProof
 
     names = _Names("first_name" in visible)
     labels = {k: v for k, v in TENANT_LABELS.items() if k in visible}
@@ -238,10 +232,6 @@ def tenant_timeline(tenant, roles, visible, *, assignments=False, assignment_doc
     if assignments:
         rows = list(TenantRoomAssignment.objects.filter(tenant=tenant).select_related("room", "tenant"))
         events += _assignment_events(rows, roles, names, with_tenant=False)
-        if assignment_docs:
-            for dtype, model in ASSIGNMENT_DOCUMENT_MODELS.items():
-                docs = model.objects.filter(assignment__in=rows).select_related("uploaded_by", "revoked_by")
-                events += _document_events(docs, AssignmentDocumentType(dtype).label, names)
     for dtype, model in DOCUMENT_MODELS.items():
         if doc_readable(dtype):
             docs = model.objects.filter(tenant=tenant).select_related("uploaded_by", "revoked_by")
@@ -256,16 +246,11 @@ def tenant_timeline(tenant, roles, visible, *, assignments=False, assignment_doc
     return _sorted(events)
 
 
-def wg_timeline(wg, roles, *, may_see_names, assignments=False, assignment_docs=False,
+def wg_timeline(wg, roles, *, may_see_names, assignments=False,
                 damages=False, own_room_ids=(), own_tenant=None, resident=False):
     """Timeline for one WG: room edits for everyone who sees the page; the other
     sources mirror the WG detail gates (staff, or a resident's own room)."""
-    from app.models import (
-        ASSIGNMENT_DOCUMENT_MODELS,
-        AssignmentDocumentType,
-        RoomDamage,
-        WGDamage,
-    )
+    from app.models import RoomDamage, WGDamage
 
     names = _Names(may_see_names)
     rooms = {r.pk: r for r in Room.objects.filter(wg=wg)}
@@ -277,10 +262,6 @@ def wg_timeline(wg, roles, *, may_see_names, assignments=False, assignment_docs=
     elif own_tenant is not None:
         rows = list(TenantRoomAssignment.objects.filter(room__wg=wg, tenant=own_tenant).select_related("room", "tenant"))
     events += _assignment_events(rows, roles, names, with_tenant=True)
-    if assignment_docs:
-        for dtype, model in ASSIGNMENT_DOCUMENT_MODELS.items():
-            docs = model.objects.filter(assignment__room__wg=wg).select_related("uploaded_by", "revoked_by")
-            events += _document_events(docs, AssignmentDocumentType(dtype).label, names)
     if damages or resident:
         room_qs = RoomDamage.objects.filter(room__wg=wg).select_related("room", "created_by", "fixed_by")
         if not damages:

@@ -8,7 +8,7 @@ from django.urls import reverse
 from app import signatories
 from app.models import (
     Building, GmbhGeschaeftsfuehrungMember, MietvertragDocument, Room, Tenant, TenantRoomAssignment, WG,
-    WohnungsgeberbescheinigungDocument, GmbhZeichnungsberechtigung,
+    GmbhZeichnungsberechtigung,
 )
 
 D = datetime.date
@@ -78,19 +78,6 @@ def test_bescheid_signer_checked(mv_client, people):
     assert not BescheidAusbildungsstelleDocument.objects.exists()
     post("zb", "2026-04-01")
     assert BescheidAusbildungsstelleDocument.objects.count() == 1
-
-
-def test_wohnungsgeberbescheinigung_signer_checked(mv_client, people):
-    b = Building.objects.create(name="NB_SIG", street="S 1", postal_code="69126", city="Heidelberg")
-    r = Room.objects.create(wg=WG.objects.create(building=b, name="1.01"), name="1.01.1", size_sqm="10.00")
-    a = TenantRoomAssignment.objects.create(tenant=people["nobody"], room=r, moved_in=D(2026, 1, 1))
-    post = lambda day: mv_client.post(reverse("assignment_document_upload", args=[a.pk]), {
-        "document_type": "wohnungsgeberbescheinigung", "signed_at": day,
-        "company_signed_by": people["zb"].pk, "document_file": _pdf()})
-    post("2026-01-15")  # before the GmbhZeichnungsberechtigung starts
-    assert not WohnungsgeberbescheinigungDocument.objects.exists()
-    post("2026-03-15")
-    assert WohnungsgeberbescheinigungDocument.objects.count() == 1
 
 
 def test_dropdown_lists_only_signers(mv_client, people):
