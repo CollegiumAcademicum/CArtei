@@ -14,6 +14,7 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from app import clearance, signatories, stepup
+from app.access_log import log_file_access
 from app.models import (
     DOCUMENT_MODELS,
     DocumentType, Tenant, TenantRoomAssignment, VertraulichkeitserklaerungDocument,
@@ -324,6 +325,7 @@ def download_document(request, pk, document_type, doc_pk):
     if not (document_readers(document_type) & roles):
         raise PermissionDenied
     doc = get_object_or_404(model, pk=doc_pk, tenant_id=pk)
+    log_file_access(request, "document", type=document_type, tenant=pk, doc=doc.pk)
     return inline_file_response(doc)
 
 
@@ -366,6 +368,8 @@ def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
     response["Content-Disposition"] = (
         f'attachment; filename="wohnungsgeberbescheinigung-{vorgang}-{datum.isoformat()}.pdf"'
     )
+    log_file_access(request, "wohnungsgeberbescheinigung", vorgang=vorgang,
+                    assignment=assignment.pk, tenant=assignment.tenant_id)
     response["Cache-Control"] = "private, no-store"
     return response
 
@@ -388,5 +392,6 @@ def download_mailbox_list(request):
 
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="briefkastenliste-{today.isoformat()}.pdf"'
+    log_file_access(request, "briefkastenliste")
     response["Cache-Control"] = "private, no-store"
     return response

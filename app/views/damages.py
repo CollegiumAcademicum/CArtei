@@ -6,10 +6,12 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import content_disposition_header
 from django.utils.timezone import now
 from django.views.decorators.http import require_POST
 
 from app import damages as perms
+from app.access_log import log_file_access
 from app.models import Room, WG, RoomDamage, WGDamage, RoomDamageLine, WGDamageLine, DamageSize
 from app.tenant_access import global_roles
 from app.uploads import upload_error
@@ -141,5 +143,8 @@ def damage_photo(request, kind, pk):
         return HttpResponseBadRequest()
     content_type, _ = mimetypes.guess_type(d.photo_name)
     response = HttpResponse(bytes(d.photo_data), content_type=content_type or "application/octet-stream")
-    response["Content-Disposition"] = f'inline; filename="{d.photo_name}"'
+    # Escape the user-supplied name; sandbox stops scripts in a crafted PDF/SVG (as inline_file_response).
+    response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=d.photo_name)
+    response["Content-Security-Policy"] = "sandbox"
+    log_file_access(request, f"{kind}_damage_photo", damage=d.pk, **{kind: getattr(d, target_col)})
     return response
