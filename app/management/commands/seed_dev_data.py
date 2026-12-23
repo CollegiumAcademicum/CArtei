@@ -10,7 +10,7 @@ from django.contrib.sessions.backends.db import SessionStore
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
-from weasyprint import HTML
+import typst
 
 from app.models import (
     AGAbfrage, AGAbfrageHealth, AGAbfrageResult, AGHealth, AGStatus,
@@ -187,7 +187,9 @@ class Command(BaseCommand):
         for i, status in enumerate((AGStatus.AKTIV, AGStatus.INAKTIV, AGStatus.IM_GESPRAECH, AGStatus.ZU_AKTIV, AGStatus.NICHT_AUSREICHEND)):
             AGAbfrageResult.objects.create(abfrage=surveys[0], ag_name="ag.demo", tenant=tenants[i], status=status)
 
-        pdf = HTML(string="<h1>Demo-Dokument</h1><p>Nur synthetische Daten.</p>").write_pdf()
+        from app.document_generation.wohnungsgeberbescheinigung import FONTS
+        pdf = typst.compile(b"= Demo-Dokument\nNur synthetische Daten.", format="pdf",
+                            font_paths=[str(FONTS)], ignore_system_fonts=True)
         for i, values in enumerate((
             {"verified_by": None, "verified_at": None},
             {"verified_by": tenants[1], "verified_at": now - timedelta(days=2)},
