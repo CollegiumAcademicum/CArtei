@@ -1,4 +1,4 @@
-from app.handover import CONDUCT_ROLES, STEPS, can_conduct_handover
+from app.handover import STEPS, can_conduct_handover
 from app.models import RoomDamageLine, WGDamageLine
 
 

@@ -26,7 +26,7 @@ from django.utils.translation import gettext_lazy as _
 
 from app.models import EntityHistory, Room, Tenant, TenantRoomAssignment
 from app.templatetags.tenant_extras import display
-from app.tenant_access import SECTIONS
+from app.tenant_access import SECTIONS, can_see
 
 ROOM_LABELS = {
     "name": _("Name"), "size_sqm": _("Größe (m²)"), "has_mattress": _("Matratze"),
@@ -43,7 +43,6 @@ ASSIGNMENT_LABELS = {
     "deposit_amount": _("Kaution Betrag"),
 }
 TENANT_LABELS = {f.name: f.label for s in SECTIONS for f in s.fields}
-IBAN_READERS = frozenset({"mietverwaltung", "admin"})  # who gets the editable room card
 
 
 @dataclass
@@ -164,7 +163,7 @@ def _edits(entity_type, ids, labels, names, what):
 def _assignment_events(assignments, roles, names, with_tenant):
     labels = {
         k: v for k, v in ASSIGNMENT_LABELS.items()
-        if k not in {"deposit_iban", "deposit_amount"} or IBAN_READERS & roles
+        if k not in {"deposit_iban", "deposit_amount"} or can_see(roles, "deposit_iban")
     }
     by_id = {a.pk: a for a in assignments}
 

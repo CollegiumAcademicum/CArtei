@@ -31,6 +31,9 @@ _ROLE_LABELS = {
     "cluster": "Cluster",
     "belegium": "Belegium",
     "finanzierung": "Finanzierung",
+    "mietverwaltung_helfer": "Helfende Mietverwaltung",
+    "werkstatt": "Werkstatt",
+    "granter": "Clearance-Vergabe",
     "admin": "Admin",
 }
 

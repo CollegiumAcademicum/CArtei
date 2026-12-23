@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
@@ -6,28 +5,22 @@ from django.utils.timezone import now
 from django.views.decorators.http import require_POST
 
 from app.models import InternalNote, NoteSubjectType, Tenant
+from app.tenant_access import can_edit, global_roles
 from app.views._shared import redirect_next
 
-# Maps viewer role name → NoteSourceGroup value(s) the role may write/delete.
-# "belegung" is a shared thread on room assignments, so both Mietverwaltung and
-# Belegium map to it. Extend here to add more groups.
-_ROLE_TO_SOURCE_GROUPS = {
-    "mietverwaltung": ["mietverwaltung", "belegung"],
-    "cluster": ["clustersprechende"],
-    "belegium": ["belegung"],
+# Note thread (source_group) -> its tenant_access item: who may write/delete it.
+# "belegung" is the shared thread on room assignments (Mietverwaltung + Belegium).
+_SOURCE_GROUP_ITEMS = {
+    "mietverwaltung": "notes_mietverwaltung",
+    "belegung": "room_assignment_notes",
+    "clustersprechende": "cluster_notes",
 }
 
 
 def _user_source_groups(user):
     """Return list of source_group values the user may write/delete."""
-    group_names = set(user.groups.values_list("name", flat=True))
-    if "admins" in group_names:
-        return sorted({g for gs in _ROLE_TO_SOURCE_GROUPS.values() for g in gs})
-    result = set()
-    for role, cns in settings.TENANT_ROLE_GROUPS.items():
-        if group_names.intersection(cns) and role in _ROLE_TO_SOURCE_GROUPS:
-            result.update(_ROLE_TO_SOURCE_GROUPS[role])
-    return list(result)
+    roles = global_roles(user)
+    return sorted(g for g, item in _SOURCE_GROUP_ITEMS.items() if can_edit(roles, item))
 
 
 def _author(user):

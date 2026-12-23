@@ -9,8 +9,9 @@ from app.clearance import (
 )
 from app.models import (
     ClearanceAction, ConfidentialityClearanceEvent, Tenant,
-    VertraulichkeitserklaerungDocument, document_readers,
+    VertraulichkeitserklaerungDocument,
 )
+from app.tenant_access import document_readers
 
 
 _TABLE = [

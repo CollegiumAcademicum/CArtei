@@ -232,7 +232,7 @@
           <th class="ca-mini-th">{% translate "Gültig bis" %}</th>
           <th class="ca-mini-th">{% translate "Hochgeladen" %}</th>
           <th class="ca-mini-th">{% translate "Status" %}</th>
-          {% if can_write_mv %}<th></th>{% endif %}
+          {% if can_verify_proofs %}<th></th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -245,7 +245,7 @@
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
           <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
           <td data-label="{% translate 'Status' %}">{% if p.needs_human_review %}⚠︎ {% translate "Prüfung erforderlich" %}{% if p.review_reason %}<br><small class="ca-warn">{{ p.review_reason }}</small>{% endif %}{% else %}{% translate "Ausstehend" %}{% endif %}</td>
-          {% if can_write_mv %}
+          {% if can_verify_proofs %}
           <td class="ca-stack-actions ca-nowrap">
             <button type="button" class="ca-button ca-button-sm" data-toggle-hidden="verify-form-{{ p.pk }}">{% translate "Verifizieren" %}</button>
             <form method="post" action="{% url 'enrollment_proof_reject' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Diesen Nachweis ablehnen und löschen?' %}">
@@ -255,7 +255,7 @@
           </td>
           {% endif %}
         </tr>
-        {% if can_write_mv %}
+        {% if can_verify_proofs %}
         <tr id="verify-form-{{ p.pk }}" hidden>
           <td colspan="8" class="ca-x-tenant-detail-4">
             <form method="post" action="{% url 'enrollment_proof_verify' pk=tenant.pk proof_pk=p.pk %}" class="ca-flex ca-wrap ca-gap-2 ca-items-center">
@@ -296,7 +296,7 @@
           <th class="ca-mini-th">{% translate "Gültig bis" %}</th>
           <th class="ca-mini-th">{% translate "Hochgeladen" %}</th>
           <th class="ca-mini-th">{% translate "Verifiziert am" %}</th>
-          {% if can_write_mv %}<th></th>{% endif %}
+          {% if can_verify_proofs %}<th></th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -309,7 +309,7 @@
           <td data-label="{% translate 'Gültig bis' %}">{{ p.valid_until }}</td>
           <td data-label="{% translate 'Hochgeladen' %}">{{ p.uploaded_at|date:"Y-m-d" }}</td>
           <td data-label="{% translate 'Verifiziert am' %}">{{ p.verified_at|date:"Y-m-d" }}</td>
-          {% if can_write_mv %}
+          {% if can_verify_proofs %}
           <td class="ca-stack-actions">
             <form method="post" action="{% url 'enrollment_proof_revert' pk=tenant.pk proof_pk=p.pk %}" class="ca-inline" data-confirm="{% translate 'Verifizierung aufheben? Der Nachweis wird erneut automatisch geprüft.' %}">
               {% csrf_token %}

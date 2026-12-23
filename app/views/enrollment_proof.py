@@ -1,6 +1,5 @@
 import datetime
 
-from django.conf import settings as django_settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -12,6 +11,7 @@ from django.views.decorators.http import require_POST
 from app.access_log import log_file_access
 from app.models import EnrollmentProof, EnrollmentType, Tenant
 from app.uploads import upload_error
+from app.tenant_access import can_edit, global_roles
 from app.views._shared import inline_file_response
 
 
@@ -66,11 +66,8 @@ def upload_proof(request, pk):
 
 
 def _is_mv(user):
-    group_names = set(user.groups.values_list("name", flat=True))
-    if "admins" in group_names:
-        return True
-    mv_cns = django_settings.TENANT_ROLE_GROUPS.get("mietverwaltung", [])
-    return bool(group_names.intersection(mv_cns))
+    """May verify/edit/reject anyone's proofs (Mietverwaltung, admin)."""
+    return can_edit(global_roles(user), "enrollment_proofs_verify")
 
 
 @login_required

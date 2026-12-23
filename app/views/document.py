@@ -2,7 +2,6 @@ import datetime
 import logging
 from urllib.parse import urlencode
 
-from django.conf import settings as django_settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -18,9 +17,8 @@ from app.access_log import log_file_access
 from app.models import (
     DOCUMENT_MODELS,
     DocumentType, Tenant, TenantRoomAssignment, VertraulichkeitserklaerungDocument,
-    document_readers,
 )
-from app.tenant_access import global_roles
+from app.tenant_access import can_edit, document_readers, global_roles, viewer_roles
 from app.document_generation import wohnungsgeberbescheinigung as wgb
 from app.document_generation.mailbox_list import (
     MailboxListGenerationError, NoMailboxResidents, generate_mailbox_list,
@@ -133,16 +131,8 @@ def list_documents(request):
         "rows": rows,
         "doc_types": sorted(types_seen.items(), key=lambda kv: kv[1]),
         "total": len(rows),
-        "can_generate_forms": bool({"mietverwaltung", "admin"} & roles),
+        "can_generate_forms": can_edit(roles, "briefkastenliste"),
     })
-
-
-def _is_mv(user):
-    group_names = set(user.groups.values_list("name", flat=True))
-    if "admins" in group_names:
-        return True
-    mv_cns = django_settings.TENANT_ROLE_GROUPS.get("mietverwaltung", [])
-    return bool(group_names.intersection(mv_cns))
 
 
 def _not_a_signer(signer, day):
@@ -175,7 +165,7 @@ _DEFAULT_TENANT_DOC_FIELDS = {"dates": ("signed_at",)}
 def upload_document(request, pk):
     tenant = get_object_or_404(Tenant, pk=pk)
     caller = _caller(request.user)
-    if caller is None or not _is_mv(request.user):
+    if caller is None or not can_edit(global_roles(request.user), "documents_manage"):
         raise PermissionDenied
 
     document_type = request.POST.get("document_type", "")
@@ -230,8 +220,9 @@ def upload_document(request, pk):
 def revoke_document(request, pk, document_type, doc_pk):
     get_object_or_404(Tenant, pk=pk)
     caller = _caller(request.user)
-    allowed = _is_mv(request.user) or (
-        document_type == "vertraulichkeitserklaerung" and clearance.is_granter(request.user)
+    roles = global_roles(request.user)
+    allowed = can_edit(roles, "documents_manage") or (
+        document_type == "vertraulichkeitserklaerung" and can_edit(roles, "vertraulichkeitserklaerung_revoke")
     )
     if caller is None or not allowed:
         raise PermissionDenied
@@ -348,10 +339,9 @@ def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
     assignment = get_object_or_404(
         TenantRoomAssignment.objects.select_related("tenant", "room__wg__building"), pk=assignment_pk,
     )
-    if not _is_mv(request.user):
-        caller = _caller(request.user)
-        if caller is None or caller.pk != assignment.tenant_id:
-            raise PermissionDenied
+    caller = _caller(request.user)
+    if not can_edit(viewer_roles(request.user, assignment.tenant, caller), "wohnungsgeberbescheinigung"):
+        raise PermissionDenied
     if vorgang == "auszug" and assignment.moved_out is None:
         messages.error(request, gettext("Ohne Auszugsdatum gibt es keine Auszugsbescheinigung."))
         return redirect("tenant_detail", pk=assignment.tenant_id)
@@ -377,7 +367,7 @@ def download_wohnungsgeberbescheinigung(request, assignment_pk, vorgang):
 @login_required
 def download_mailbox_list(request):
     """Download the current opted-in Neubau list in the original print format."""
-    if not ({"mietverwaltung", "admin"} & global_roles(request.user)):
+    if not can_edit(global_roles(request.user), "briefkastenliste"):
         raise PermissionDenied
     today = localdate()
     try:

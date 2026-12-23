@@ -3,6 +3,8 @@ from collections import namedtuple
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
+from app.models import DocumentType
+
 Field = namedtuple("Field", "name label visible_to editable_by")
 Section = namedtuple("Section", "key title fields")
 
@@ -56,21 +58,67 @@ _CLUSTER_ADMIN = frozenset({"cluster", "admin"})
 # (future move-ins + first two weeks) — the matrix can't show that nuance.
 _ROOM_STAFF = frozenset({"mietverwaltung", "admin", "belegium"})
 
-# Non-field access rules shown in the permission matrix (not form fields).
+# Non-field access rules shown in the permission matrix (not form fields). Every
+# capability a view checks lives here (CArtei#250): views ask can_see / can_edit,
+# never a role set of their own, so /admin/permissions/ shows all of it.
+# For an action (button, POST) only editable_by matters.
+_NONE = frozenset()
+_MV_FIN_ADMIN = frozenset({"mietverwaltung", "finanzierung", "admin"})
+_DAMAGE_STAFF = frozenset({"werkstatt", "mietverwaltung", "admin"})
+_DOC_EXTRA_READERS = {
+    DocumentType.SEPA_LASTSCHRIFTMANDAT.value: frozenset({"finanzierung"}),
+    # Granters check the VE before granting confidentiality_clearance (#65).
+    DocumentType.VERTRAULICHKEITSERKLAERUNG.value: frozenset({"granter"}),
+    # AG Öffentlichkeit checks Photoerlaubnis status and PDF before publishing photos.
+    DocumentType.PHOTOERLAUBNIS.value: frozenset({"oeffentlichkeit"}),
+}
 RESOURCE_SECTIONS = [
+    Section("tenants", _("Bewohnende verwalten"), [
+        _f("tenant_manage", _("Bewohnende anlegen, Intranet-Account anlegen, Profil-Einrichtung zurücksetzen"), _NONE, _MV_ADMIN),
+        _f("tenant_link", _("Intranet-Account verknüpfen"), _NONE, _ADMIN),
+        _f("tenant_list_room", _("Liste: Spalte Zimmer"), _MV_ADMIN, _NONE),
+        _f("tenant_list_cluster", _("Liste: Spalte Cluster"), _MV_ADMIN | {"cluster"}, _NONE),
+        _f("notes_mietverwaltung", _("Interne Notizen (Mietverwaltung)"), _MV_ADMIN, _MV_ADMIN),
+    ]),
     Section("rooms", _("Zimmer & Mietverträge"), [
         _f("room_assignments_view", _("Zimmer-Zuweisungen (aktuell + vergangen)"), _OWN_MV_ADMIN | {"belegium", _HELPER}, _ROOM_STAFF),
-        _f("room_assignments_new", _("Neues Zimmer zuweisen"), frozenset(), _ROOM_STAFF),
+        _f("room_assignments_new", _("Neues Zimmer zuweisen"), _NONE, _ROOM_STAFF),
+        _f("room_assignments_any_time", _("Zimmer-Zuweisungen auch außerhalb des Einzugsfensters ändern"), _NONE, _MV_ADMIN),
         _f("room_assignment_notes", _("Zimmerbelegung-Notizen (Belegung)"), _ROOM_STAFF, _ROOM_STAFF),
+        _f("room_sublet", _("Untermiete (Anzeige und Filter)"), _ROOM_STAFF, _NONE),
+        _f("room_furniture", _("Zimmer-Ausstattung"), _NONE, _MV_ADMIN | {"werkstatt"}),
+        _f("damages", _("Schäden sehen und als behoben markieren (Bewohnende: eigenes Zimmer/WG)"), _DAMAGE_STAFF, _DAMAGE_STAFF),
+        _f("handover_conduct", _("Übergabe durchführen"), _NONE, _MV_ADMIN | {_HELPER}),
+        _f("wohnungsgeberbescheinigung", _("Wohnungsgeberbescheinigung erzeugen"), _NONE, _OWN_MV_ADMIN),
+    ]),
+    Section("deposit", _("Kaution"), [
+        _f("deposit", _("Kautionsabrechnung (ansehen, PDF / bearbeiten, abrechnen)"), _MV_FIN_ADMIN, _MV_ADMIN),
+        _f("deposit_tariffs", _("Kautions-Tarife"), _NONE, _MV_ADMIN),
+        _f("deposit_iban_pdf", _("IBAN auf der Kautionsabrechnung"), _MV_FIN_ADMIN, _NONE),
+        _f("deposit_iban", _("Kautions-IBAN und -Betrag auf der Zimmerkarte und im Verlauf"), _MV_ADMIN, _MV_ADMIN),
+    ]),
+    Section("documents", _("Dokumente"), [
+        _f("documents_manage", _("Dokumente hochladen und widerrufen"), _NONE, _MV_ADMIN),
+        _f("vertraulichkeitserklaerung_revoke", _("Vertraulichkeitserklärung widerrufen"), _NONE, _MV_ADMIN | {"granter"}),
+        _f("briefkastenliste", _("Briefkastenliste und Vordrucke erzeugen"), _NONE, _MV_ADMIN),
+    ]),
+    # Read per document type. Default owner/MV/admin; a few types widen to one more
+    # role that sees that type and nothing else.
+    Section("document_read", _("Dokumente lesen (je Typ)"), [
+        _f(f"document_{t.value}", t.label, _OWN_MV_ADMIN | _DOC_EXTRA_READERS.get(t.value, _NONE), _NONE)
+        for t in DocumentType
     ]),
     Section("proofs", _("Ausbildungsnachweise"), [
         _f("enrollment_proofs", _("Ausbildungsnachweise (Status + Dateien)"), _OWN_MV_ADMIN, _OWN_MV_ADMIN),
+        _f("enrollment_proofs_verify", _("Ausbildungsnachweise prüfen, bearbeiten, ablehnen"), _NONE, _MV_ADMIN),
     ]),
     Section("clearance", _("Vertraulichkeitserklärung"), [
         _f("clearance_grant", _("Vertraulichkeitserklärung prüfen & confidentiality_clearance gewähren (inkl. Klarname)"), {"mietverwaltung", "admin", "granter"}, {"granter"}),
     ]),
     Section("engagement", _("AG-Engagement & Cluster-Notizen"), [
-        _f("engagement_results", _("AG-Abfrage-Ergebnisse"), _OWN_CLUSTER_ADMIN, frozenset()),
+        _f("engagement_results", _("AG-Abfrage-Ergebnisse"), _OWN_CLUSTER_ADMIN, _NONE),
+        _f("abfragen_manage", _("AG-Abfragen anlegen und löschen"), _NONE, _CLUSTER_ADMIN),
+        _f("ag_ratings_all", _("Engagement-Eintragungen aller AGs (AG-Mitglieder: die eigene AG)"), _CLUSTER_ADMIN, _ADMIN),
         _f("cluster_notes", _("Cluster-Notizen"), _CLUSTER_ADMIN, _CLUSTER_ADMIN),
     ]),
 ]
@@ -107,6 +155,26 @@ def visible_fields(roles: set[str]) -> set[str]:
         return {f.name for f in _ALL_VISIBLE_FIELDS}
     r = frozenset(roles)
     return {f.name for f in _ALL_VISIBLE_FIELDS if r & f.visible_to}
+
+
+_ITEMS = {f.name: f for f in _ALL_VISIBLE_FIELDS}
+
+
+def document_readers(document_type: str) -> frozenset:
+    """Roles that may read this document type (no admin shortcut: admin is listed)."""
+    f = _ITEMS.get(f"document_{document_type}")
+    return f.visible_to if f else _OWN_MV_ADMIN
+
+
+def can_see(roles: set[str], item: str) -> bool:
+    """May see this field/resource. Admins see everything (like visible_fields)."""
+    return "admin" in roles or bool(frozenset(roles) & _ITEMS[item].visible_to)
+
+
+def can_edit(roles: set[str], item: str) -> bool:
+    """May change it / use the action. Exactly the roles in editable_by: no admin
+    shortcut, so the matrix shows the truth (granting clearance is granter-only)."""
+    return bool(frozenset(roles) & _ITEMS[item].editable_by)
 
 
 def editable_fields(roles: set[str]) -> set[str]:

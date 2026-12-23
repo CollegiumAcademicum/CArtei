@@ -13,6 +13,7 @@ from django.utils.translation import gettext
 from app.forms import TenantRoomAssignmentForm
 from app.ldap_utils import set_ldap_mail
 from app.models import Tenant, TenantRoomAssignment
+from app.tenant_access import can_edit
 
 logger = logging.getLogger(__name__)
 
@@ -79,9 +80,9 @@ def engagement_verdict(results):
 def assignment_editable_by(a, roles, today):
     """Who may edit an assignment's room data. MV/admin: always. Belegium: only
     inside the move-in window. Everyone else (owner): never."""
-    if {"mietverwaltung", "admin"} & roles:
+    if can_edit(roles, "room_assignments_any_time"):
         return True
-    if "belegium" in roles:
+    if can_edit(roles, "room_assignments_view"):  # Belegium: inside the window only
         return a.moved_in >= today - BELEGIUM_EDIT_WINDOW
     return False
 

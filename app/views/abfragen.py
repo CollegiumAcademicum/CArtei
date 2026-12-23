@@ -15,6 +15,7 @@ from app.auth import ag_group_names, sync_user_groups
 from app.decorators import require_group
 from app.models import AGAbfrage, AGAbfrageHealth, AGAbfrageResult, Tenant
 from app.residency import has_active_assignment
+from app import tenant_access as access
 from app.views.ag_membership import (
     MembershipError, actor_username, change_membership, is_self_service,
 )
@@ -41,7 +42,7 @@ _HEALTH_CHOICES = [
 @login_required
 def abfragen_list(request: HttpRequest):
     abfragen = AGAbfrage.objects.all()
-    is_privileged = request.user.groups.filter(name__in=["admins", "gr.cluster"]).exists()
+    is_privileged = access.can_edit(access.global_roles(request.user), "abfragen_manage")
     user_groups = ag_group_names(request.user)
     return render(request, "app/abfragen/list.html", {
         "abfragen": abfragen,
@@ -85,7 +86,7 @@ def abfrage_detail(request: HttpRequest, pk: int):
         {"name": name, "results": rs, "health": health_by_ag.get(name)}
         for name, rs in by_ag.items()
     ]
-    is_privileged = request.user.groups.filter(name__in=["admins", "gr.cluster"]).exists()
+    is_privileged = access.can_edit(access.global_roles(request.user), "abfragen_manage")
     return render(request, "app/abfragen/detail.html", {
         "abfrage": abfrage,
         "ags": ags,
@@ -145,8 +146,9 @@ def _apply_member_changes(request, ag_name: str, members: list[dict]) -> None:
 def ag_edit(request: HttpRequest, pk: int, ag_name: str):
     abfrage = get_object_or_404(AGAbfrage, pk=pk)
     user_groups = set(request.user.groups.values_list("name", flat=True))
-    is_privileged = bool(user_groups & {"admins", "gr.cluster"})
-    is_admin = "admins" in user_groups
+    roles = access.global_roles(request.user)
+    is_privileged = access.can_see(roles, "ag_ratings_all")
+    is_admin = access.can_edit(roles, "ag_ratings_all")
     is_member = ag_name in user_groups
 
     if not is_privileged and not is_member:
@@ -155,7 +157,7 @@ def ag_edit(request: HttpRequest, pk: int, ag_name: str):
     # check is closed for everyone. Cluster only views other AGs' submissions
     # (editing them was a bug, #36); admins view closed checks read-only.
     can_edit = abfrage.can_ag_edit() and (is_admin or is_member)
-    readonly = not can_edit and (is_admin or "gr.cluster" in user_groups)
+    readonly = not can_edit and is_privileged
     can_manage = can_edit and is_self_service(ag_name)
     if request.method == "POST" and not can_edit:
         raise PermissionDenied

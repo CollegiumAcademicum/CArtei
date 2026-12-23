@@ -24,7 +24,7 @@ from app.ldap_utils import _dn_to_cn, get_member, provision_ldap_account, search
 logger = logging.getLogger(__name__)
 from app.models import (
     AGAbfrage, AGAbfrageResult, AGStatus,
-    DOCUMENT_MODELS, DocumentType, VertraulichkeitserklaerungDocument, document_readers,
+    DOCUMENT_MODELS, DocumentType, VertraulichkeitserklaerungDocument,
     EnrollmentProof, InternalNote, Tenant, TenantRoomAssignment,
     RoomDamage, WGDamage, RoomDamageLine, WGDamageLine, DamageSize,
 )
@@ -32,7 +32,8 @@ from app.deposit import can_view_deposit
 from app.damages import can_view_damages, can_fix_damage, open_and_fixed
 from app.residency import has_active_assignment, set_move_dates
 from app.tenant_access import (
-    SECTIONS, editable_fields, global_roles, viewer_roles, visible_fields,
+    SECTIONS, can_edit, can_see, document_readers, editable_fields, global_roles, viewer_roles,
+    visible_fields,
 )
 from app.views._shared import (
     ACTIVE_STATES, BELEGIUM_EDIT_WINDOW, assignment_editable_by,
@@ -112,9 +113,9 @@ def tenant_list(request: HttpRequest):
     doc_types = [dt for dt in _DOC_SHORT if document_readers(dt) & roles]
     show_documents = bool(doc_types)
     show_ve = "vertraulichkeitserklaerung" in doc_types
-    show_room = bool({"mietverwaltung", "admin"} & roles)
-    show_cluster = bool({"mietverwaltung", "admin", "cluster"} & roles)
-    show_surveys = bool({"cluster", "admin"} & roles)  # AG-engagement columns
+    show_room = can_see(roles, "tenant_list_room")
+    show_cluster = can_see(roles, "tenant_list_cluster")
+    show_surveys = can_see(roles, "engagement_results")  # AG-engagement columns
     today = date.today()
 
     # Compare two dates (#120): each kind of change behind the gate of the column
@@ -310,14 +311,14 @@ def tenant_list(request: HttpRequest):
         "diff_from": diff_from,
         "diff_to": diff_to,
         "diff_active": changes is not None,
-        "can_create_tenant": bool({"mietverwaltung", "admin"} & roles),
+        "can_create_tenant": can_edit(roles, "tenant_manage"),
     })
 
 
 @login_required
 def tenant_create(request: HttpRequest):
     """Mietverwaltung adds a tenant manually (no LDAP account link yet)."""
-    if not ({"mietverwaltung", "admin"} & global_roles(request.user)):
+    if not can_edit(global_roles(request.user), "tenant_manage"):
         raise PermissionDenied
 
     if request.method == "POST":
@@ -360,7 +361,7 @@ def tenant_provision(request: HttpRequest, pk: int):
     """Mietverwaltung creates a FreeIPA account for an unlinked tenant."""
     if request.method != "POST":
         raise PermissionDenied
-    if not ({"mietverwaltung", "admin"} & global_roles(request.user)):
+    if not can_edit(global_roles(request.user), "tenant_manage"):
         raise PermissionDenied
     tenant = get_object_or_404(Tenant, pk=pk)
     _provision_and_notify(request, tenant)
@@ -426,7 +427,7 @@ def tenant_reset_profile_setup(request: HttpRequest, pk: int):
     next request. Keeps their entered data (pre-fills the form again)."""
     if request.method != "POST":
         raise PermissionDenied
-    if not ({"mietverwaltung", "admin"} & global_roles(request.user)):
+    if not can_edit(global_roles(request.user), "tenant_manage"):
         raise PermissionDenied
     tenant = get_object_or_404(Tenant, pk=pk)
     tenant.profile_setup_completed_at = None
@@ -498,13 +499,14 @@ def tenant_detail(request: HttpRequest, pk: int):
     # Email (#230): FreeIPA owns it while the account exists, so who may edit it
     # depends on the account state (one LDAP lookup; also refreshes the cache).
     email_state = None
-    if "email" in visible and {"owner", "mietverwaltung", "admin"} & roles:
+    # (Who may edit depends on the account state: app.email_rights, not the matrix.)
+    if "email" in visible:
         email_state = email_rights.account_state(tenant)
         if not email_rights.may_edit_email(roles, email_state):
             editable = editable - {"email"}
     today = date.today()
     # May touch the housing room forms at all (per-assignment authorization below).
-    can_edit_rooms = bool({"mietverwaltung", "admin", "belegium"} & roles)
+    can_edit_rooms = can_edit(roles, "room_assignments_view")
 
     # Bound room forms from a failed POST — carried into context-building below.
     failed_assignment_forms = None
@@ -538,8 +540,7 @@ def tenant_detail(request: HttpRequest, pk: int):
         new_room_selected = bool(new_rf and request.POST.get("new_room-room"))
         new_rf_ok = not new_room_selected or new_rf.is_valid()
         # Belegium may only create assignments within their edit window.
-        if (new_room_selected and new_rf_ok and "belegium" in roles
-                and not {"mietverwaltung", "admin"} & roles
+        if (new_room_selected and new_rf_ok and not can_edit(roles, "room_assignments_any_time")
                 and new_rf.cleaned_data["moved_in"] < today - BELEGIUM_EDIT_WINDOW):
             new_rf.add_error("moved_in", gettext("Belegium darf Zimmer nur ab zwei Wochen vor Einzug zuordnen."))
             new_rf_ok = False
@@ -579,15 +580,14 @@ def tenant_detail(request: HttpRequest, pk: int):
         "roles": roles,
         "email_state": email_state,
         "account_url": settings.ACCOUNT_SELF_SERVICE_URL,
-        "can_provision": (not tenant.intranet_username
-                          and bool({"mietverwaltung", "admin"} & roles)),
-        "can_link": "admin" in roles,
+        "can_provision": not tenant.intranet_username and can_edit(roles, "tenant_manage"),
+        "can_link": can_edit(roles, "tenant_link"),
         "can_reset_profile_setup": (bool(tenant.profile_setup_completed_at)
-                                    and bool({"mietverwaltung", "admin"} & roles)),
+                                    and can_edit(roles, "tenant_manage")),
     }
 
     # Room assignments — fetch for owners, mietverwaltung, admins, Belegium and Übergabe helpers.
-    if {"owner", "mietverwaltung", "admin", "belegium", "mietverwaltung_helfer"} & roles:
+    if can_see(roles, "room_assignments_view"):
         assignments = list(
             TenantRoomAssignment.objects.filter(tenant=tenant)
             .select_related("room__wg__building")
@@ -610,11 +610,11 @@ def tenant_detail(request: HttpRequest, pk: int):
     ctx["sublet_out"] = sublet_out
 
     # Blank Wohnungsgeberbescheinigung: owner/MV/admin, like its download view.
-    can_generate_wgb = bool({"owner", "mietverwaltung", "admin"} & roles)
+    can_generate_wgb = can_edit(roles, "wohnungsgeberbescheinigung")
 
     # Internal notes on room assignments: a shared Belegung thread, read+write for
     # Mietverwaltung and Belegium (independent of the room-data edit window).
-    show_assignment_notes = bool({"mietverwaltung", "belegium", "admin"} & roles)
+    show_assignment_notes = can_see(roles, "room_assignment_notes")
     ctx["show_assignment_notes"] = show_assignment_notes
     ctx["can_generate_wgb"] = can_generate_wgb
     notes_by_aid = {}
@@ -642,7 +642,7 @@ def tenant_detail(request: HttpRequest, pk: int):
 
     ctx["active_assignment_cards"] = [_card_for(a) for a in active_assignments]
     ctx["past_assignment_cards"] = [_card_for(a) for a in past_assignments]
-    ctx["can_create_room"] = bool({"mietverwaltung", "admin", "belegium"} & roles)
+    ctx["can_create_room"] = can_edit(roles, "room_assignments_new")
     ctx["new_room_form"] = failed_new_room_form or TenantRoomAssignmentForm(prefix="new_room")
 
     can_see_proofs = "enrollment_proofs" in visible
@@ -662,7 +662,7 @@ def tenant_detail(request: HttpRequest, pk: int):
     else:
         ctx["pending_proofs"] = []
         ctx["verified_proofs"] = []
-    if {"owner", "cluster", "admin"} & roles:
+    if can_see(roles, "engagement_results"):
         ctx["engagement"] = list(
             AGAbfrageResult.objects.filter(tenant=tenant)
             .select_related("abfrage")
@@ -670,11 +670,12 @@ def tenant_detail(request: HttpRequest, pk: int):
         )
     else:
         ctx["engagement"] = []
-    can_write_mv = bool({"mietverwaltung", "admin"} & roles)
-    can_write_cluster = bool({"cluster", "admin"} & roles)
+    can_write_mv = can_edit(roles, "notes_mietverwaltung")
+    can_write_cluster = can_edit(roles, "cluster_notes")
     ctx["can_write_mv"] = can_write_mv
     ctx["can_write_cluster"] = can_write_cluster
-    ctx["can_upload"] = bool({"owner", "mietverwaltung", "admin"} & roles)
+    ctx["can_verify_proofs"] = can_edit(roles, "enrollment_proofs_verify")
+    ctx["can_upload"] = can_edit(roles, "enrollment_proofs")  # proof upload: owner, MV, admin
 
     _note_qs = InternalNote.objects.filter(
         subject_type="tenant", subject_id=tenant.pk, deleted_at__isnull=True
@@ -710,7 +711,7 @@ def tenant_detail(request: HttpRequest, pk: int):
                 "has_active": has_active,
             })
         ctx["document_groups"] = groups
-        ctx["can_manage_documents"] = bool({"mietverwaltung", "admin"} & roles)
+        ctx["can_manage_documents"] = can_edit(roles, "documents_manage")
 
     # GmbH signer dropdowns: only people with a signing term (checked by date on upload).
     ctx["gmbh_signers"] = signatories.signer_choices() if ctx.get("can_manage_documents") else []
@@ -748,7 +749,7 @@ def _clearance_ctx(request, tenant, docs, roles):
     pending = any(not d.clearance_approved for d in live)
     # No account can't be in the group — don't report that as "LDAP unknown".
     in_group = clearance.is_clearance_member(tenant.intranet_uuid) if tenant.intranet_uuid else False
-    is_granter = "granter" in roles  # same as clearance.is_granter, no extra query
+    is_granter = can_edit(roles, "clearance_grant")  # same as clearance.is_granter, no extra query
     can_grant = is_granter and not impersonating
     ctx = {
         "color": (color := clearance.clearance_color(in_group, approved, pending)),
@@ -756,7 +757,7 @@ def _clearance_ctx(request, tenant, docs, roles):
         "legend": clearance.legend(),
         "group": _dn_to_cn(settings.LDAP_REQUIRE_GROUP),
         "can_grant": can_grant,
-        "can_revoke_ve": bool({"mietverwaltung", "admin"} & roles) or is_granter,
+        "can_revoke_ve": can_edit(roles, "vertraulichkeitserklaerung_revoke"),
         "has_account": bool(tenant.intranet_username and tenant.intranet_uuid),
         # Granters see the real name (spec) — on the card and in the grant dialog.
         "is_granter": is_granter,
@@ -769,7 +770,7 @@ def _clearance_ctx(request, tenant, docs, roles):
 def room_renters(request: HttpRequest, room_id: int):
     """Current renters of one room — feeds the 'Untervermietet von' dropdown.
     Only room managers may ask; returns [] otherwise so the UI just shows nobody."""
-    if not ({"mietverwaltung", "admin"} & global_roles(request.user)):
+    if not can_edit(global_roles(request.user), "tenant_manage"):
         return JsonResponse([], safe=False)
     ids = list(
         TenantRoomAssignment.objects
