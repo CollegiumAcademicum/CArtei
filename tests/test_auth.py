@@ -105,6 +105,32 @@ def test_sync_groups_adds_oeffentlichkeit():
 
 
 @pytest.mark.django_db
+def test_sync_groups_adds_werkstatt():
+    # CArtei#255: no AG prefix, so only CARTEI_WERKSTATT_GROUP brings it in.
+    user = User.objects.create_user(username="wanda")
+    sync_user_groups(user, {"cartei_werkstatt"})
+    assert "werkstatt" in global_roles(user)
+
+
+@pytest.mark.django_db
+def test_every_role_group_syncs(settings):
+    from app.auth import unreachable_role_groups
+    from app.checks import role_groups_reachable
+    assert unreachable_role_groups() == {}
+    settings.TENANT_ROLE_GROUPS = {**settings.TENANT_ROLE_GROUPS, "neu": ["cartei_neu"]}
+    assert [e.id for e in role_groups_reachable(None)] == ["cartei.E001"]
+
+
+def test_production_defaults_pass_the_check():
+    # The real settings.py defaults (not settings_test) must map every role.
+    import os, subprocess, sys
+    env = {**os.environ, "DJANGO_SETTINGS_MODULE": "cartei.settings", "DJANGO_SECRET_KEY": "x", "DEBUG": "true"}
+    r = subprocess.run([sys.executable, "manage.py", "check", "--tag", "cartei"], env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@pytest.mark.django_db
 def test_sync_groups_keeps_prefixed_groups_only():
     user = User.objects.create_user(username="hans")
     sync_user_groups(user, {"ag.kueche", "gr.vorstand", "in.finanzen", "ipausers"})

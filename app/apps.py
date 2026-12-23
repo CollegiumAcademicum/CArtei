@@ -6,4 +6,4 @@ class CarteiAppConfig(AppConfig):
     name = "app"
 
     def ready(self):
-        from app import signals  # noqa: F401  (registers login/logout receivers)
+        from app import checks, signals  # noqa: F401  (registers system checks, login/logout receivers)
