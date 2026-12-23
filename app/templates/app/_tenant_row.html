@@ -3,8 +3,8 @@
 <tr>
   <td data-col="name" data-sort="{{ row.tenant.last_name|lower }} {{ row.tenant.first_name|lower }}">
     {% tenant_link row.tenant %}
-    {# real name: personal-column viewers and granters (show_documents covers both) #}
-    {% if show_documents and row.tenant.preferred_name %}<span class="ca-tl-muted">({{ row.tenant.first_name }} {{ row.tenant.last_name }})</span>{% endif %}
+    {# real name: first_name viewers and granters (see show_realname) #}
+    {% if show_realname and row.tenant.preferred_name %}<span class="ca-tl-muted">({{ row.tenant.first_name }} {{ row.tenant.last_name }})</span>{% endif %}
   </td>
   {% if row.changes is not None %}
   <td data-col="diff" data-label="{% translate "Änderung" %}">{% for c in row.changes %}<div class="ca-diff-item">{{ c }}</div>{% endfor %}</td>
@@ -22,10 +22,12 @@
   {% if show_cluster and not grouped %}
   <td data-col="cluster" data-label="Cluster" data-sort="{{ row.cluster|lower }}">{{ row.cluster|default:"—" }}</td>
   {% endif %}
-  {% if show_realname %}
+  {% if show_mailbox %}
   <td data-col="mailbox" data-label="{% translate "Briefkasten" %}" data-value="{% if not row.tenant.profile_setup_completed_at and not row.tenant.mailbox_list_opt_in %}pending{% else %}{{ row.tenant.mailbox_list_opt_in|yesno:'true,false' }}{% endif %}" data-sort="{% if not row.tenant.profile_setup_completed_at and not row.tenant.mailbox_list_opt_in %}-1{% else %}{{ row.tenant.mailbox_list_opt_in|yesno:'1,0' }}{% endif %}">
     {% if not row.tenant.profile_setup_completed_at and not row.tenant.mailbox_list_opt_in %}<span class="ca-pill ca-pill-amber">{% translate "Ausstehend" %}</span>{% elif row.tenant.mailbox_list_opt_in %}<span class="ca-pill ca-pill-yes">{% translate "Ja" %}</span>{% else %}<span class="ca-pill ca-pill-no">{% translate "Nein" %}</span>{% endif %}
   </td>
+  {% endif %}
+  {% if show_proof %}
   <td data-col="proof" data-label="{% translate "Nachweis" %}" data-value="{{ row.proof.state }}" data-sort="{{ row.proof.state }}">
     {% if row.proof.state == "gueltig" %}<span class="ca-pill ca-pill-green">{% translate "gültig" %}</span>
     {% elif row.proof.state == "pruefung" %}<span class="ca-pill ca-pill-amber">{% blocktranslate with n=row.proof.count %}Prüfung ({{ n }}){% endblocktranslate %}</span>
@@ -37,10 +39,16 @@
     {% for d in row.documents %}<span class="ca-pill {% if d.color %}ca-pill-{{ d.color }}{% elif d.present %}ca-pill-green{% else %}ca-pill-red{% endif %}" title="{% if d.color %}{{ d.tooltip }}{% else %}{{ d.label }}{% if not d.present %} {% translate "fehlt" %}{% endif %}{% endif %}">{{ d.short }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
   </td>
   {% endif %}
-  {% if show_realname %}
+  {% if show_flinta %}
   <td data-col="flinta" data-label="FLINTA" data-value="{{ row.tenant.is_flinta|yesno:'true,false' }}" data-sort="{{ row.tenant.is_flinta|yesno:'1,0' }}">{% if row.tenant.is_flinta %}<span class="ca-pill ca-pill-flinta">{% translate "Ja" %}</span>{% else %}—{% endif %}</td>
+  {% endif %}
+  {% if show_barrier %}
   <td data-col="barrier" data-label="{% translate "Barrierefrei" %}" data-value="{{ row.tenant.barrier_free_needed|yesno:'true,false' }}" data-sort="{{ row.tenant.barrier_free_needed|yesno:'1,0' }}">{% if row.tenant.barrier_free_needed %}<span class="ca-pill ca-pill-bf">{% translate "Ja" %}</span>{% else %}—{% endif %}</td>
+  {% endif %}
+  {% if show_email %}
   <td data-col="email" data-label="{% translate "E-Mail" %}" data-sort="{{ row.tenant.email|lower }}">{{ row.tenant.email|default:"—" }}</td>
+  {% endif %}
+  {% if show_ersteinzug %}
   <td data-col="ersteinzug" data-label="{% translate "Einzug" %}" data-value="{{ row.tenant.ersteinzug|date:'Y-m-d' }}" data-sort="{{ row.tenant.ersteinzug|date:'Y-m-d' }}">{{ row.tenant.ersteinzug|default:"—" }}</td>
   {% endif %}
   {% for a, results, verdict in row.survey_results %}

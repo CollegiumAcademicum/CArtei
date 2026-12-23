@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 05:53-0600\n"
+"POT-Creation-Date: 2026-12-23 11:31-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -55,6 +55,15 @@ msgstr "Grey"
 msgid "Vertraulichkeitserklärung"
 msgstr "Confidentiality agreement"
 
+msgid "Zimmerschlüssel nicht zurückgegeben"
+msgstr "Room key not returned"
+
+msgid "Briefkastenschlüssel nicht zurückgegeben"
+msgstr "Mailbox key not returned"
+
+msgid "ohne Größe"
+msgstr "no size"
+
 msgid "eingezogen"
 msgstr "moved in"
 
@@ -84,11 +93,8 @@ msgstr "This email address is already in use."
 msgid "Diese E-Mail-Adresse wird bereits im Intranet verwendet."
 msgstr "This email address is already used in the intranet."
 
-msgid "E-Mail-Adresse"
-msgstr "Email address"
-
-msgid "Telefonnummer"
-msgstr "Phone number"
+msgid "Telefonnummer (optional)"
+msgstr "Phone number (optional)"
 
 msgid "Soll dein Name auf der Briefkastenliste stehen?"
 msgstr "Should your name appear on the mailbox list?"
@@ -102,6 +108,13 @@ msgstr "No"
 msgid "Bist du FLINTA*? (Frauen, Lesben, inter, nicht-binär, trans, agender)"
 msgstr ""
 "Are you FLINTA*? (women, lesbians, intersex, non-binary, trans, agender)"
+
+msgid ""
+"Für deinen Intranet-Account ist keine gültige E-Mail-Adresse hinterlegt. "
+"Bitte trage sie dort ein und speichere dann hier erneut."
+msgstr ""
+"Your intranet account has no valid email address. Please add it there, then "
+"save here again."
 
 msgid "Intranet-Account direkt anlegen"
 msgstr "Create intranet account right away"
@@ -195,6 +208,9 @@ msgstr "Sublet from"
 
 msgid "Kaution IBAN"
 msgstr "Deposit IBAN"
+
+msgid "Kaution Betrag"
+msgstr "Deposit amount"
 
 msgid "belegt"
 msgstr "occupied"
@@ -300,12 +316,20 @@ msgstr "Room assignment"
 
 msgid ""
 "Wird bei der nächsten Anmeldung mit der Sprache aus Keycloak überschrieben."
-msgstr ""
-"Will be overwritten with the language from Keycloak at the next login."
+msgstr "Will be overwritten with the language from Keycloak at the next login."
 
 #, python-format
 msgid "Abfrage %(date)s"
 msgstr "Survey %(date)s"
+
+msgid "offen"
+msgstr "open"
+
+msgid "Nachfrist"
+msgstr "Grace period"
+
+msgid "geschlossen"
+msgstr "closed"
 
 msgid "Studium"
 msgstr "Studies"
@@ -494,6 +518,12 @@ msgstr "Move-in"
 msgid "Auszug"
 msgstr "Move-out"
 
+#, python-format
+msgid "%(n)s widerrufen"
+msgid_plural "%(n)s widerrufen"
+msgstr[0] "%(n)s revoked"
+msgstr[1] "%(n)s revoked"
+
 msgid "Unterschrieben am"
 msgstr "Signed on"
 
@@ -509,21 +539,6 @@ msgstr ""
 
 msgid "Hochladen"
 msgstr "Upload"
-
-msgid "Interne Notizen (Belegung)"
-msgstr "Internal notes (Belegung)"
-
-msgid "Wer kann diese Notizen sehen?"
-msgstr "Who can see these notes?"
-
-msgid "Für Mietverwaltung und Belegium (und Admins) sichtbar."
-msgstr "Visible to Mietverwaltung and Belegium (and admins)."
-
-msgid "Keine Notizen."
-msgstr "No notes."
-
-msgid "Notiz hinzufügen…"
-msgstr "Add note…"
 
 msgid "Foto"
 msgstr "Photo"
@@ -556,6 +571,15 @@ msgstr "fixed by %(first)s %(last)s on %(at)s"
 msgid "wieder öffnen"
 msgstr "reopen"
 
+msgid "Schaden erfassen"
+msgstr "Record damage"
+
+msgid "Schaden"
+msgstr "Damage"
+
+msgid "Größe"
+msgstr "Size"
+
 msgid "– Größe –"
 msgstr "– Size –"
 
@@ -565,8 +589,8 @@ msgstr "Note (optional)"
 msgid "Foto (optional)"
 msgstr "Photo (optional)"
 
-msgid "Schaden erfassen"
-msgstr "Record damage"
+msgid "Abbrechen"
+msgstr "Cancel"
 
 msgid "Formulare erstellen"
 msgstr "Create forms"
@@ -583,12 +607,40 @@ msgstr ""
 msgid "Briefkastenliste herunterladen"
 msgstr "Download mailbox list"
 
+msgid ""
+"Diese Person durfte an diesem Datum nicht für die GmbH unterschreiben (Admin "
+"→ Geschäftsführung)."
+msgstr ""
+"This person was not allowed to sign for the GmbH on this date (Admin → "
+"Geschäftsführung)."
+
 msgid "Verlauf"
 msgstr "History"
 
 #, python-format
 msgid "Alle %(n)s Einträge anzeigen"
 msgstr "Show all %(n)s entries"
+
+msgid "Wer kann diese Notizen sehen?"
+msgstr "Who can see these notes?"
+
+msgid "Notiz löschen?"
+msgstr "Delete note?"
+
+msgid "Notiz löschen"
+msgstr "Delete note"
+
+msgid "Keine Notizen."
+msgstr "No notes."
+
+msgid "Notiz hinzufügen…"
+msgstr "Add note…"
+
+msgid "Notiz speichern"
+msgstr "Save note"
+
+msgid "Notizen"
+msgstr "Notes"
 
 msgid "aktuell"
 msgstr "current"
@@ -599,26 +651,92 @@ msgstr "from"
 msgid "Schlüssel abgegeben"
 msgstr "Key returned"
 
+msgid "Kautionsabrechnung"
+msgstr "Deposit settlement"
+
 msgid "✎ Bearbeiten"
 msgstr "✎ Edit"
+
+msgid "Ungespeicherte Änderungen"
+msgstr "Unsaved changes"
 
 msgid "Speichern"
 msgstr "Save"
 
-msgid "Zurücksetzen"
-msgstr "Reset"
+msgid "Interne Notizen (Belegung)"
+msgstr "Internal notes (Belegung)"
+
+msgid "Für Mietverwaltung und Belegium (und Admins) sichtbar."
+msgstr "Visible to Mietverwaltung and Belegium (and admins)."
 
 msgid "Schäden am Zimmer"
 msgstr "Room damages"
-
-msgid "offen"
-msgstr "open"
 
 msgid "behoben"
 msgstr "fixed"
 
 msgid "Schäden an Gemeinschaftsflächen (WG)"
 msgstr "Common area damages (WG)"
+
+msgid "Mietende Person"
+msgstr "Tenant"
+
+msgid "Mandat"
+msgstr "Mandate"
+
+msgid "hochgeladen von"
+msgstr "uploaded by"
+
+msgid "Bestätigt"
+msgstr "Confirmed"
+
+msgid "Ausstehend"
+msgstr "Pending"
+
+msgid "Prüfen"
+msgstr "Review"
+
+msgid "Noch kein Intranet-Account – zuerst provisionieren"
+msgstr "No intranet account yet – create one first"
+
+msgid "Erneut gewähren"
+msgstr "Grant again"
+
+msgid "Bestätigen"
+msgstr "Confirm"
+
+#, python-format
+msgid ""
+"Erklärung widerrufen? Dies entzieht %(group)s und beendet den Zugang zu "
+"allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht "
+"werden."
+msgstr ""
+"Revoke agreement? This removes %(group)s and ends access to all internal "
+"platforms (and CArtei). This cannot be undone."
+
+msgid "Mietende Person unterschrieben"
+msgstr "Signed by tenant"
+
+msgid "GmbH unterschrieben"
+msgstr "Signed by GmbH"
+
+msgid "Unterschrieben von"
+msgstr "Signed by"
+
+msgid "Mandatsreferenz"
+msgstr "Mandate reference"
+
+msgid "Kontoinhaberin"
+msgstr "Account holder"
+
+msgid "Name der Bank"
+msgstr "Bank name"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "BIC"
+msgstr "BIC"
 
 msgid "Änderung"
 msgstr "Change"
@@ -636,9 +754,6 @@ msgstr "Sublet to %(name)s"
 
 msgid "Briefkasten"
 msgstr "Mailbox"
-
-msgid "Ausstehend"
-msgstr "Pending"
 
 msgid "Nachweis"
 msgstr "Proof"
@@ -662,12 +777,14 @@ msgstr "Back to overview"
 msgid "Status"
 msgstr "Status"
 
-msgid "Nachfrist"
-msgstr "Grace period"
-
-#: app/models.py:124
-msgid "geschlossen"
-msgstr "closed"
+msgid ""
+"Die Mitgliederliste ist gerade nicht abrufbar (LDAP). Bereits gespeicherte "
+"Einträge werden angezeigt und können bearbeitet werden; Mitglieder "
+"hinzufügen oder entfernen geht wieder, sobald die Verbindung steht."
+msgstr ""
+"The member list can't be loaded right now (LDAP). Saved entries are shown "
+"and can be edited; adding or removing members works again once the "
+"connection is back."
 
 msgid "Diese Abfrage ist geschlossen. Bearbeitungen sind nicht mehr möglich."
 msgstr "This survey is closed. It can no longer be edited."
@@ -726,6 +843,9 @@ msgstr "Undo"
 msgid "Nichts passiert in LDAP, bevor „Speichern“ gedrückt wird."
 msgstr "Nothing changes in LDAP until you press “Save”."
 
+msgid "Zurücksetzen"
+msgstr "Reset"
+
 msgid "Beim Speichern: "
 msgstr "On save: "
 
@@ -774,17 +894,11 @@ msgstr "This permanently deletes the survey and all its results."
 msgid "Zur Bestätigung bitte eingeben:"
 msgstr "To confirm, please type:"
 
-msgid "Abbrechen"
-msgstr "Cancel"
-
 msgid "Endgültig löschen"
 msgstr "Delete permanently"
 
 msgid "Ergebnisse nach AG"
 msgstr "Results by AG"
-
-msgid "Zustand"
-msgstr "State"
 
 msgid "Noch keine Ergebnisse."
 msgstr "No results yet."
@@ -843,6 +957,12 @@ msgstr "Sufficient?"
 msgid "Keine aktiven Bewohnenden."
 msgstr "No active residents."
 
+msgid "Neu"
+msgstr "New"
+
+msgid "im Amt"
+msgstr "in office"
+
 #, python-format
 msgid "Eintrag „%(name)s“ wirklich löschen?"
 msgstr "Really delete the entry “%(name)s”?"
@@ -868,12 +988,11 @@ msgid "Zeichnungsberechtigte"
 msgstr "Authorized signatories"
 
 msgid ""
-"Dürfen im Zeitraum für die GmbH unterschreiben, ohne zur Geschäftsführung zu"
-" gehören. Beim Hochladen prüft CArtei die Berechtigung am "
-"Unterschriftsdatum."
+"Dürfen im Zeitraum für die GmbH unterschreiben, ohne zur Geschäftsführung zu "
+"gehören. Beim Hochladen prüft CArtei die Berechtigung am Unterschriftsdatum."
 msgstr ""
-"May sign for the GmbH during this period without being on the management. On"
-" upload, CArtei checks the authorization on the signing date."
+"May sign for the GmbH during this period without being on the management. On "
+"upload, CArtei checks the authorization on the signing date."
 
 msgid "FLINTA-Quote"
 msgstr "FLINTA share"
@@ -946,8 +1065,8 @@ msgid ""
 "<code>confidentiality_clearance</code> als Mietende. Bestehende Einträge "
 "werden nicht überschrieben."
 msgstr ""
-"Imports new members of the LDAP group <code>confidentiality_clearance</code>"
-" as tenants. Existing entries are not overwritten."
+"Imports new members of the LDAP group <code>confidentiality_clearance</code> "
+"as tenants. Existing entries are not overwritten."
 
 msgid "Sync starten"
 msgstr "Start sync"
@@ -962,11 +1081,10 @@ msgid "Aktive Sitzungen verwalten"
 msgstr "Manage active sessions"
 
 msgid ""
-"<strong>Alle</strong> Sitzungen ungültig machen meldet alle ab — dich selbst"
-" eingeschlossen."
+"<strong>Alle</strong> Sitzungen ungültig machen meldet alle ab — dich selbst "
+"eingeschlossen."
 msgstr ""
-"Invalidating <strong>all</strong> sessions logs everyone out — including "
-"you."
+"Invalidating <strong>all</strong> sessions logs everyone out — including you."
 
 msgid ""
 "Wirklich alle Sitzungen ungültig machen? Alle Nutzenden werden abgemeldet."
@@ -994,6 +1112,9 @@ msgstr "Menu"
 
 msgid "Dokumente"
 msgstr "Documents"
+
+msgid "Kaution-Tarife"
+msgstr "Deposit tariffs"
 
 msgid "Abmelden"
 msgstr "Log out"
@@ -1047,6 +1168,138 @@ msgstr "Fill in %(g)s"
 
 msgid "Keine aktive Abfrage."
 msgstr "No active survey."
+
+msgid "laufend"
+msgstr "ongoing"
+
+msgid "Auszahlungs-IBAN:"
+msgstr "Payout IBAN:"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Abgerechnet am"
+msgstr "Settled on"
+
+msgid "Entwurf / Offen"
+msgstr "Draft / Open"
+
+msgid "PDF (Typst)"
+msgstr "PDF (Typst)"
+
+msgid "Basiskosten-Tarife"
+msgstr "Base cost tariffs"
+
+msgid "Zur Person"
+msgstr "To resident"
+
+msgid ""
+"Für diese Belegung ist noch keine Kaution hinterlegt. Bitte den "
+"Kautionsbetrag eintragen, bevor die Abrechnung abgeschlossen wird."
+msgstr ""
+"No deposit amount is recorded for this assignment yet. Please enter the "
+"deposit amount before settling."
+
+msgid ""
+"Mindestens ein Schaden („Sonstiges“ oder ohne Größenangabe) hat keinen "
+"automatischen Tarif — bitte Betrag manuell eintragen."
+msgstr ""
+"At least one damage (\"Other\" or without size) has no automatic tariff — "
+"please enter an amount manually."
+
+msgid "Hinterlegte Kaution (€)"
+msgstr "Recorded deposit (€)"
+
+msgid "nicht hinterlegt"
+msgstr "not recorded"
+
+msgid "Berechneter Abzug"
+msgstr "Calculated deduction"
+
+msgid "Übersteigt Kaution um"
+msgstr "Exceeds deposit by"
+
+msgid "Manueller Gesamtabzug (€, optional)"
+msgstr "Manual total deduction (€, optional)"
+
+msgid "leer = automatisch"
+msgstr "empty = automatic"
+
+msgid "Auszahlungsbetrag"
+msgstr "Refund amount"
+
+msgid "Zimmerschäden & fehlende Schlüssel im Mietzeitraum"
+msgstr "Room damages & missing keys during tenancy"
+
+msgid "Position"
+msgstr "Item"
+
+msgid "Basiskosten"
+msgstr "Base cost"
+
+msgid "Manueller Betrag (€)"
+msgstr "Manual amount (€)"
+
+msgid "Begründung / Notiz"
+msgstr "Reason / Note"
+
+msgid "inzwischen behoben"
+msgstr "fixed since"
+
+msgid "Foto ansehen"
+msgstr "View photo"
+
+msgid "z. B. Kulanz / Kostenvoranschlag"
+msgstr "e.g. goodwill / repair quote"
+
+msgid "Keine Zimmerschäden oder fehlenden Schlüssel im Mietzeitraum."
+msgstr "No room damages or missing keys during tenancy."
+
+msgid "Allgemeine Notiz zur Kautionsabrechnung"
+msgstr "General settlement note"
+
+msgid "Begründung für Gesamtanpassungen oder Hinweise für die Auszahlung…"
+msgstr "Reason for total adjustments or payout notes…"
+
+msgid "Berechnung speichern"
+msgstr "Save calculation"
+
+msgid "Als abgerechnet markieren"
+msgstr "Mark as settled"
+
+msgid "Wieder öffnen"
+msgstr "Reopen"
+
+msgid "Kaution-Basiskosten"
+msgstr "Deposit base costs"
+
+msgid "Kaution-Basiskosten (Schadenstarife)"
+msgstr "Deposit base costs (damage tariffs)"
+
+msgid ""
+"Basisbeträge in EUR für automatische Kautionsabzüge. Können bei jeder "
+"Abrechnung individuell überschrieben werden."
+msgstr ""
+"Base amounts in EUR for automatic deposit deductions. Can be overridden "
+"individually per settlement."
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Zimmerschäden nach Größe"
+msgstr "Room damages by size"
+
+msgid "Schadenskategorie"
+msgstr "Damage category"
+
+msgid "Sonstiges (ohne feste Größe — Standard-Fallback)"
+msgstr "Other (no fixed size — default fallback)"
+
+msgid "Fehlende Schlüssel"
+msgstr "Missing keys"
+
+msgid "Tarife speichern"
+msgstr "Save tariffs"
 
 #, python-format
 msgid "%(n)s Dokument"
@@ -1113,6 +1366,18 @@ msgstr "Move-in: %(name)s"
 msgid "Schäden an Gemeinschaftsflächen"
 msgstr "Damage to common areas"
 
+msgid "Voraussichtlicher Kautionsabzug:"
+msgstr "Estimated deposit deduction:"
+
+msgid "Auszahlung:"
+msgstr "Refund:"
+
+msgid "Kaution noch nicht hinterlegt"
+msgstr "Deposit not yet recorded"
+
+msgid "PDF"
+msgstr "PDF"
+
 #, python-format
 msgid "Abgeschlossen am %(at)s."
 msgstr "Completed on %(at)s."
@@ -1145,9 +1410,6 @@ msgstr "Category"
 msgid "– Kategorie –"
 msgstr "– Category –"
 
-msgid "Größe"
-msgstr "Size"
-
 msgid "Willkommen"
 msgstr "Welcome"
 
@@ -1159,8 +1421,8 @@ msgid ""
 "welche Nachweise vorliegen. Alles rollenbasiert und datenschutzfreundlich: "
 "Alle sehen genau das, was die eigene Aufgabe erfordert – nicht mehr."
 msgstr ""
-"CArtei brings together in one place who lives here, who is involved in which"
-" activities, and which proofs are on file. Everything is role-based and "
+"CArtei brings together in one place who lives here, who is involved in which "
+"activities, and which proofs are on file. Everything is role-based and "
 "privacy-friendly: everyone sees exactly what their own role requires – "
 "nothing more."
 
@@ -1187,8 +1449,8 @@ msgid "Wohnen &amp; Zimmer"
 msgstr "Housing &amp; rooms"
 
 msgid ""
-"Wer wohnt in welcher WG, welchem Zimmer und welchem Cluster – inklusive Ein-"
-" und Auszügen sowie Untermiete."
+"Wer wohnt in welcher WG, welchem Zimmer und welchem Cluster – inklusive Ein- "
+"und Auszügen sowie Untermiete."
 msgstr ""
 "Who lives in which shared flat, room and cluster – including move-ins, move-"
 "outs and subletting."
@@ -1197,8 +1459,8 @@ msgid "Profile mit Datenschutz"
 msgstr "Profiles with privacy controls"
 
 msgid ""
-"Jedes Profil einer mietenden Person zeigt Felder je nach Rolle – vom eigenen"
-" Profil bis zur Miet- und Finanzverwaltung."
+"Jedes Profil einer mietenden Person zeigt Felder je nach Rolle – vom eigenen "
+"Profil bis zur Miet- und Finanzverwaltung."
 msgstr ""
 "Each tenant profile shows fields depending on the viewer’s role – from your "
 "own profile up to rent and finance administration."
@@ -1237,8 +1499,8 @@ msgid ""
 "Jede Änderung wird auf Datenbankebene automatisch mit Zeitpunkt und "
 "Urheberin im Audit-Trail festgehalten."
 msgstr ""
-"Every change is automatically recorded in the audit trail at database level,"
-" with timestamp and author."
+"Every change is automatically recorded in the audit trail at database level, "
+"with timestamp and author."
 
 msgid "Under the Hood"
 msgstr "Under the Hood"
@@ -1273,8 +1535,8 @@ msgstr ""
 "Alembic migrations, published as a package."
 
 msgid ""
-"Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die"
-" Datenbank über <code>managed=False</code>-Spiegelmodelle."
+"Django-Webanwendung mit Single Sign-on über Keycloak. Liest und schreibt die "
+"Datenbank über <code>managed=False</code>-Spiegelmodelle."
 msgstr ""
 "Django web application with single sign-on via Keycloak. Reads and writes "
 "the database through <code>managed=False</code> mirror models."
@@ -1324,8 +1586,8 @@ msgid ""
 "<strong>Auth:</strong> Single Sign-on über Keycloak (OIDC), das das FreeIPA-"
 "Verzeichnis anbindet."
 msgstr ""
-"<strong>Auth:</strong> Single sign-on via Keycloak (OIDC), which connects to"
-" the FreeIPA directory."
+"<strong>Auth:</strong> Single sign-on via Keycloak (OIDC), which connects to "
+"the FreeIPA directory."
 
 msgid ""
 "<strong>Betrieb:</strong> Podman-Container, systemd, verschlüsselte Offsite-"
@@ -1348,10 +1610,10 @@ msgid "Datenmodell"
 msgstr "Data model"
 
 msgid ""
-"Das Datenmodell existiert nur an <em>einer</em> Stelle: in "
-"<code>cartei_db</code>. Eine Schema-Änderung ist immer ein zweistufiger "
-"Schritt – Modell + Alembic-Migration in <code>cartei_db</code>, danach das "
-"gespiegelte <code>managed=False</code>-Modell in Django."
+"Das Datenmodell existiert nur an <em>einer</em> Stelle: in <code>cartei_db</"
+"code>. Eine Schema-Änderung ist immer ein zweistufiger Schritt – Modell + "
+"Alembic-Migration in <code>cartei_db</code>, danach das gespiegelte "
+"<code>managed=False</code>-Modell in Django."
 msgstr ""
 "The data model exists in just <em>one</em> place: <code>cartei_db</code>. A "
 "schema change is always a two-step process – model + Alembic migration in "
@@ -1414,8 +1676,8 @@ msgid ""
 "gesetzt, sodass jeder Eintrag der angemeldeten Person zugeordnet ist. "
 "Datumsangaben laufen durchgängig im ISO-Format (YMD)."
 msgstr ""
-"The acting person is set per request via a middleware / contextvar, so every"
-" entry is attributed to the signed-in user. Dates are consistently in ISO "
+"The acting person is set per request via a middleware / contextvar, so every "
+"entry is attributed to the signed-in user. Dates are consistently in ISO "
 "format (YMD)."
 
 msgid "Betrieb &amp; Deployment"
@@ -1426,9 +1688,8 @@ msgstr "Ops"
 
 msgid ""
 "Eine eigene, gehärtete VM (Datenbank + App + Caddy), betrieben mit Podman "
-"Compose. systemd-Oneshot-Services wrappen <code>podman compose "
-"up/down</code>; <code>.timer</code>-Units treiben nächtliches Image-Update "
-"und Backup."
+"Compose. systemd-Oneshot-Services wrappen <code>podman compose up/down</"
+"code>; <code>.timer</code>-Units treiben nächtliches Image-Update und Backup."
 msgstr ""
 "A dedicated, hardened VM (database + app + Caddy), run with Podman Compose. "
 "systemd oneshot services wrap <code>podman compose up/down</code>; "
@@ -1439,8 +1700,8 @@ msgid ""
 "rclone). Der Deploy läuft über <code>curl | bash</code>-Bootstrap-Skripte; "
 "ein <code>operations.md</code>-Runbook dokumentiert den Betrieb."
 msgstr ""
-"Encrypted offsite backups go to Cloudflare R2 with bucket-scoped credentials"
-" (via rclone). Deployment runs through <code>curl | bash</code> bootstrap "
+"Encrypted offsite backups go to Cloudflare R2 with bucket-scoped credentials "
+"(via rclone). Deployment runs through <code>curl | bash</code> bootstrap "
 "scripts; an <code>operations.md</code> runbook documents operations."
 
 msgid "Roadmap &amp; Status"
@@ -1469,8 +1730,8 @@ msgstr "Single sign-on &amp; permissions"
 
 msgid ""
 "Login über Keycloak, Rechte aus den FreeIPA-Gruppen – bei Änderungen "
-"automatisch nachgeladen. Feld-Zugriffsmatrix, Berechtigungsmatrix für Admins"
-" und die Vertraulichkeitsfreigabe direkt in CArtei."
+"automatisch nachgeladen. Feld-Zugriffsmatrix, Berechtigungsmatrix für Admins "
+"und die Vertraulichkeitsfreigabe direkt in CArtei."
 msgstr ""
 "Login via Keycloak, permissions from the FreeIPA groups – reloaded "
 "automatically when they change. Field access matrix, permission matrix for "
@@ -1480,8 +1741,8 @@ msgid "Profile, WGs &amp; Zimmer"
 msgstr "Profiles, flats &amp; rooms"
 
 msgid ""
-"Rollen-getrimmte Profile, Zimmerzuordnung inkl. Untermiete, WG-Ansichten mit"
-" Belegung zu jedem Stichtag, Ausstattung und Schäden mit Fotos."
+"Rollen-getrimmte Profile, Zimmerzuordnung inkl. Untermiete, WG-Ansichten mit "
+"Belegung zu jedem Stichtag, Ausstattung und Schäden mit Fotos."
 msgstr ""
 "Role-trimmed profiles, room assignment including subletting, shared-flat "
 "views with occupancy for any reference date, equipment and damage with "
@@ -1541,8 +1802,8 @@ msgid ""
 "Audit-Log für Admins, Änderungsverlauf an Mietenden und WGs, Ein-/Auszugs-"
 "Diff zwischen zwei Stichtagen und protokollierte Impersonation."
 msgstr ""
-"Audit log for admins, change history on tenants and shared flats, move-"
-"in/move-out diff between two reference dates and logged impersonation."
+"Audit log for admins, change history on tenants and shared flats, move-in/"
+"move-out diff between two reference dates and logged impersonation."
 
 msgid "Mobil &amp; zweisprachig"
 msgstr "Mobile &amp; bilingual"
@@ -1561,12 +1822,11 @@ msgid "live in Produktion"
 msgstr "live in production"
 
 msgid ""
-"Eigene, gehärtete VM (seit 25.11.2026), CSP und HSTS, Sitzungsverwaltung und"
-" -ablauf, CI mit Tests vor jedem Image-Build, verschlüsselte Offsite-"
-"Backups."
+"Eigene, gehärtete VM (seit 25.11.2026), CSP und HSTS, Sitzungsverwaltung und "
+"-ablauf, CI mit Tests vor jedem Image-Build, verschlüsselte Offsite-Backups."
 msgstr ""
-"Dedicated, hardened VM (since 25 Nov 2026), CSP and HSTS, session management"
-" and expiry, CI with tests before every image build, encrypted offsite "
+"Dedicated, hardened VM (since 25 Nov 2026), CSP and HSTS, session management "
+"and expiry, CI with tests before every image build, encrypted offsite "
 "backups."
 
 msgid "○ Backlog – geplant"
@@ -1580,8 +1840,8 @@ msgstr "Application pipeline for Belegium"
 
 msgid ""
 "Von der Bewerbung bis zur Zimmerzuordnung: Übersicht der Bewerbenden, "
-"Auswahltag mit Einladung und Feedback, WG-Findungstag mit Ranking, Übernahme"
-" als mietende Person und automatisches Löschen der Bewerbungsdaten. "
+"Auswahltag mit Einladung und Feedback, WG-Findungstag mit Ranking, Übernahme "
+"als mietende Person und automatisches Löschen der Bewerbungsdaten. "
 "Bewerbende bekommen dafür einen eigenen Datensatz, unabhängig von LDAP."
 msgstr ""
 "From application to room assignment: applicant overview, selection day with "
@@ -1619,8 +1879,8 @@ msgid ""
 "Unterschriebenes Formular an der Untermiete hochladen, mit Warnung in den "
 "Listen, wo es fehlt."
 msgstr ""
-"Upload the signed form for a sublet, with a warning in the lists where it is"
-" missing."
+"Upload the signed form for a sublet, with a warning in the lists where it is "
+"missing."
 
 msgid "P2 · Erweiterungen"
 msgstr "P2 · Extensions"
@@ -1632,8 +1892,8 @@ msgid ""
 "LDAP-Gruppen (WG, Haus) aus den Zimmerzuordnungen pflegen – für WLAN und "
 "Abstimmungen in OpenSlides."
 msgstr ""
-"Maintain LDAP groups (shared flat, house) from the room assignments – for "
-"Wi-Fi and votes in OpenSlides."
+"Maintain LDAP groups (shared flat, house) from the room assignments – for Wi-"
+"Fi and votes in OpenSlides."
 
 msgid "Wohnheimsverein-Verwaltung"
 msgstr "Dormitory association management"
@@ -1656,8 +1916,8 @@ msgid "Rechte &amp; Absicherung schärfen"
 msgstr "Tighter permissions &amp; safeguards"
 
 msgid ""
-"Zusätzliche Bestätigung bei der Vertraulichkeitsfreigabe, Zugriffsrechte für"
-" die Briefkastenliste, feste Liste zeichnungsberechtigter Personen der GmbH."
+"Zusätzliche Bestätigung bei der Vertraulichkeitsfreigabe, Zugriffsrechte für "
+"die Briefkastenliste, feste Liste zeichnungsberechtigter Personen der GmbH."
 msgstr ""
 "Additional confirmation for the confidentiality release, access rights for "
 "the mailbox list, a fixed list of persons authorised to sign for the GmbH."
@@ -1701,8 +1961,8 @@ msgid "Raum-Management &amp; Notizen an Clustern/WGs"
 msgstr "Room management &amp; notes on clusters/shared flats"
 
 msgid ""
-"Gebäude, WGs und Zimmer selbst anlegen; interne Notizen auch an Clustern und"
-" WGs."
+"Gebäude, WGs und Zimmer selbst anlegen; interne Notizen auch an Clustern und "
+"WGs."
 msgstr ""
 "Create buildings, shared flats and rooms yourself; internal notes on "
 "clusters and shared flats too."
@@ -1719,6 +1979,18 @@ msgid ""
 msgstr ""
 "Please confirm these details before you can use CArtei. For the mailbox "
 "list, “No” is a valid answer too."
+
+msgid "E-Mail-Adresse"
+msgstr "Email address"
+
+msgid ""
+"Stimmt die Adresse nicht? Ändere sie in deinem Intranet-Account und lade "
+"diese Seite danach neu."
+msgstr ""
+"Address wrong? Change it in your intranet account, then reload this page."
+
+msgid "Im Intranet-Account ändern"
+msgstr "Change in your intranet account"
 
 msgid "Dein Name erscheint nur auf der Briefkastenliste, wenn du „Ja“ wählst."
 msgstr "Your name only appears on the mailbox list if you choose “Yes”."
@@ -1776,8 +2048,8 @@ msgid "Intranet-Account anlegen"
 msgstr "Create intranet account"
 
 msgid ""
-"Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per "
-"E-Mail an die Person."
+"Legt den Intranet-Account an und sendet die Zugangsdaten automatisch per E-"
+"Mail an die Person."
 msgstr ""
 "Creates the intranet account and automatically emails the login details to "
 "the resident."
@@ -1798,9 +2070,6 @@ msgstr "Resetting…"
 
 msgid "Profil-Einrichtung zurücksetzen"
 msgstr "Reset profile setup"
-
-msgid "Notizen"
-msgstr "Notes"
 
 msgid "Interne Notizen (Mietverwaltung)"
 msgstr "Internal notes (Mietverwaltung)"
@@ -1834,6 +2103,12 @@ msgstr "Assign room"
 
 msgid "Es können nur Mietende des gewählten Zimmers ausgewählt werden."
 msgstr "Only tenants of the selected room can be chosen."
+
+msgid ""
+"Die Person ändert ihre Adresse selbst im Intranet-Account; sonst nur Admins."
+msgstr ""
+"The person changes their address in their intranet account; otherwise only "
+"admins can."
 
 msgid "Untervermietet an"
 msgstr "Sublet to"
@@ -1875,9 +2150,6 @@ msgstr "FSJ"
 
 msgid "Bildungseinrichtung"
 msgstr "Educational institution"
-
-msgid "Bestätigen"
-msgstr "Confirm"
 
 msgid "Keine ausstehenden Nachweise."
 msgstr "No pending proofs."
@@ -1942,59 +2214,8 @@ msgstr "What do the colours mean?"
 msgid "Name:"
 msgstr "Name:"
 
-msgid "Mietende Person"
-msgstr "Tenant"
-
-msgid "Mandat"
-msgstr "Mandate"
-
-msgid "hochgeladen von"
-msgstr "uploaded by"
-
-msgid "Bestätigt"
-msgstr "Confirmed"
-
-msgid "Prüfen"
-msgstr "Review"
-
-msgid "Noch kein Intranet-Account – zuerst provisionieren"
-msgstr "No intranet account yet – create one first"
-
-msgid "Erneut gewähren"
-msgstr "Grant again"
-
-#, python-format
-msgid ""
-"Erklärung widerrufen? Dies entzieht %(group)s und beendet den Zugang zu "
-"allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht "
-"werden."
-msgstr ""
-"Revoke agreement? This removes %(group)s and ends access to all internal "
-"platforms (and CArtei). This cannot be undone."
-
-msgid "Mietende Person unterschrieben"
-msgstr "Signed by tenant"
-
-msgid "GmbH unterschrieben"
-msgstr "Signed by GmbH"
-
-msgid "Unterschrieben von"
-msgstr "Signed by"
-
-msgid "Mandatsreferenz"
-msgstr "Mandate reference"
-
-msgid "Kontoinhaberin"
-msgstr "Account holder"
-
-msgid "Name der Bank"
-msgstr "Bank name"
-
-msgid "IBAN"
-msgstr "IBAN"
-
-msgid "BIC"
-msgstr "BIC"
+msgid "Neues Dokument"
+msgstr "New document"
 
 msgid "Vertraulichkeitsfreigabe gewähren"
 msgstr "Grant confidentiality clearance"
@@ -2003,8 +2224,8 @@ msgstr "Grant confidentiality clearance"
 msgid ""
 "Ich habe die Vertraulichkeitserklärung und ihre Metadaten (Name, Datum, "
 "Unterschrift) geprüft. Mit „Gewähren“ erhält <strong>%(name)s</strong> die "
-"Gruppe <code>%(group)s</code> und damit Zugang zu allen internen Plattformen"
-" des Collegiums."
+"Gruppe <code>%(group)s</code> und damit Zugang zu allen internen Plattformen "
+"des Collegiums."
 msgstr ""
 "I have checked the confidentiality agreement and its metadata (name, date, "
 "signature). With “Grant”, <strong>%(name)s</strong> gets the group "
@@ -2069,9 +2290,6 @@ msgstr "Compare"
 msgid "bis (leer: heute)"
 msgstr "to (empty: today)"
 
-msgid "Vergleichen"
-msgstr "Compare"
-
 msgid "Vergleich beenden"
 msgstr "End comparison"
 
@@ -2083,9 +2301,6 @@ msgstr "Group by cluster"
 
 msgid "Abfragen (Engagement)"
 msgstr "Surveys (engagement)"
-
-msgid "Anwenden"
-msgstr "Apply"
 
 msgid "Spalten"
 msgstr "Columns"
@@ -2133,9 +2348,6 @@ msgstr "No residents found."
 msgid "Stichtag"
 msgstr "Reference date"
 
-msgid "Anzeigen"
-msgstr "Show"
-
 #, python-format
 msgid "<strong>%(met)s von %(total)s</strong> erfüllen ihr Engagement"
 msgstr "<strong>%(met)s of %(total)s</strong> meet their engagement"
@@ -2167,9 +2379,6 @@ msgstr "occupied (%(n)s)"
 
 msgid "frei"
 msgstr "vacant"
-
-msgid "Ausstattung speichern"
-msgstr "Save furnishings"
 
 msgid "keine"
 msgstr "none"
@@ -2212,6 +2421,10 @@ msgstr "changes only"
 #, python-format
 msgid "Stand %(b)s, markiert ist, was sich seit %(a)s geändert hat."
 msgstr "As of %(b)s, marking what changed since %(a)s."
+
+#, python-format
+msgid "%(n)s belegt"
+msgstr "%(n)s occupied"
 
 #, python-format
 msgid "%(n)s WG-Schäden offen"
@@ -2300,9 +2513,12 @@ msgstr "Assign new room"
 msgid "Zimmerbelegung-Notizen (Belegung)"
 msgstr "Room assignment notes (Belegung)"
 
+msgid "Ausbildungsnachweise (Status + Dateien)"
+msgstr "Proofs of enrollment (status + files)"
+
 msgid ""
-"Vertraulichkeitserklärung prüfen & confidentiality_clearance gewähren (inkl."
-" Klarname)"
+"Vertraulichkeitserklärung prüfen & confidentiality_clearance gewähren (inkl. "
+"Klarname)"
 msgstr ""
 "Review confidentiality agreement & grant confidentiality_clearance (incl. "
 "legal name)"
@@ -2457,6 +2673,39 @@ msgstr "Gremien"
 msgid "Sonstige"
 msgstr "Other"
 
+msgid "Basiskosten für Schäden und Schlüssel gespeichert."
+msgstr "Base costs for damages and keys saved."
+
+msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben (z. B. 25,00)."
+msgstr "Invalid amount — please enter non-negative numbers only (e.g. 25.00)."
+
+msgid "Diese Kautionsabrechnung ist bereits abgeschlossen."
+msgstr "This deposit settlement is already finalized."
+
+msgid "Kautionsabrechnung wieder geöffnet."
+msgstr "Deposit settlement reopened."
+
+msgid ""
+"Ohne hinterlegte Kaution kann die Abrechnung nicht abgeschlossen werden."
+msgstr "Cannot finalize settlement without a recorded deposit amount."
+
+msgid ""
+"Der manuelle Gesamtabzug darf die hinterlegte Kaution nicht übersteigen."
+msgstr "Manual total deduction must not exceed the recorded deposit."
+
+msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben."
+msgstr "Invalid amount — please enter non-negative numbers only."
+
+msgid "Kautionsabrechnung als abgerechnet markiert."
+msgstr "Deposit settlement marked as settled."
+
+msgid "Kautionsberechnung gespeichert."
+msgstr "Deposit calculation saved."
+
+msgid ""
+"Für heute ist keine Geschäftsführung hinterlegt (Admin → Geschäftsführung)."
+msgstr "No management is on record for today (Admin → Geschäftsführung)."
+
 #, python-format
 msgid ""
 "%(name)s durfte am %(date)s nicht für die GmbH unterschreiben (Admin → "
@@ -2473,8 +2722,8 @@ msgid ""
 "Es gibt noch eine weitere bestätigte Vertraulichkeitserklärung – Gruppe "
 "wurde trotzdem entzogen. Bitte prüfen."
 msgstr ""
-"There is another confirmed confidentiality agreement – the group was removed"
-" anyway. Please check."
+"There is another confirmed confidentiality agreement – the group was removed "
+"anyway. Please check."
 
 msgid "Die Erklärung ist widerrufen."
 msgstr "The agreement is revoked."
@@ -2494,10 +2743,6 @@ msgstr "Confidentiality clearance granted."
 
 msgid "Ohne Auszugsdatum gibt es keine Auszugsbescheinigung."
 msgstr "No move-out certificate without a move-out date."
-
-msgid ""
-"Für heute ist keine Geschäftsführung hinterlegt (Admin → Geschäftsführung)."
-msgstr "No management is on record for today (Admin → Geschäftsführung)."
 
 msgid "Keine Berechtigung zum Bearbeiten."
 msgstr "No permission to edit."
@@ -2555,8 +2800,7 @@ msgid "Mit Intranet-Account %(uid)s verknüpft."
 msgstr "Linked to intranet account %(uid)s."
 
 msgid ""
-"Profil-Einrichtung zurückgesetzt — wird beim nächsten Login erneut "
-"abgefragt."
+"Profil-Einrichtung zurückgesetzt — wird beim nächsten Login erneut abgefragt."
 msgstr "Profile setup reset — it will be asked for again at the next login."
 
 #, python-format
@@ -2567,73 +2811,6 @@ msgstr "Could not create the account: %(exc)s"
 msgid "Account angelegt: %(uid)s — Willkommens-E-Mail an %(email)s"
 msgstr "Account created: %(uid)s — welcome email sent to %(email)s"
 
-#: app/templates/app/wg_list.html:53
-#, python-format
-msgid "%(n)s belegt"
-msgstr "%(n)s occupied"
-
-#: app/templates/app/abfragen/ag_edit.html:28
-msgid ""
-"Die Mitgliederliste ist gerade nicht abrufbar (LDAP). Bereits gespeicherte "
-"Einträge werden angezeigt und können bearbeitet werden; Mitglieder "
-"hinzufügen oder entfernen geht wieder, sobald die Verbindung steht."
-msgstr ""
-"The member list can't be loaded right now (LDAP). Saved entries are shown "
-"and can be edited; adding or removing members works again once the "
-"connection is back."
-
-#: app/templates/app/admin/_term_row.html:4
-msgid "Neu"
-msgstr "New"
-
-#: app/templates/app/_damages.html:61
-msgid "Schaden"
-msgstr "Damage"
-
-#: app/templates/app/admin/_term_row.html:19
-msgid "im Amt"
-msgstr "in office"
-
-msgid "Notiz löschen?"
-msgstr "Delete note?"
-
-msgid "Notiz löschen"
-msgstr "Delete note"
-
-msgid "Notiz speichern"
-msgstr "Save note"
-
-msgid "Ungespeicherte Änderungen"
-msgstr "Unsaved changes"
-
-#, python-format
-msgid "%(n)s widerrufen"
-msgid_plural "%(n)s widerrufen"
-msgstr[0] "%(n)s revoked"
-msgstr[1] "%(n)s revoked"
-
-msgid "Neues Dokument"
-msgstr "New document"
-
-msgid "Telefonnummer (optional)"
-msgstr "Phone number (optional)"
-
-msgid ""
-"Diese Person durfte an diesem Datum nicht für die GmbH unterschreiben (Admin"
-" → Geschäftsführung)."
-msgstr ""
-"This person was not allowed to sign for the GmbH on this date (Admin → "
-"Geschäftsführung)."
-
-msgid "Im Intranet-Account ändern"
-msgstr "Change in your intranet account"
-
-msgid ""
-"Die Person ändert ihre Adresse selbst im Intranet-Account; sonst nur Admins."
-msgstr ""
-"The person changes their address in their intranet account; otherwise only "
-"admins can."
-
 msgid ""
 "Das Intranet (LDAP) ist nicht erreichbar: Die E-Mail-Adresse wurde nur in "
 "CArtei gespeichert und wird beim nächsten Abgleich vom Intranet-Account "
@@ -2642,225 +2819,39 @@ msgstr ""
 "The intranet (LDAP) is unreachable: the email address was saved in CArtei "
 "only and will be overwritten by the intranet account at the next sync."
 
-msgid ""
-"Für deinen Intranet-Account ist keine gültige E-Mail-Adresse hinterlegt. "
-"Bitte trage sie dort ein und speichere dann hier erneut."
-msgstr ""
-"Your intranet account has no valid email address. Please add it there, then "
-"save here again."
+#~ msgid "Telefonnummer"
+#~ msgstr "Phone number"
 
-msgid ""
-"Stimmt die Adresse nicht? Ändere sie in deinem Intranet-Account und lade "
-"diese Seite danach neu."
-msgstr ""
-"Address wrong? Change it in your intranet account, then reload this page."
+#~ msgid "Zustand"
+#~ msgstr "State"
 
-msgid "Kaution-Tarife"
-msgstr "Deposit tariffs"
+#~ msgid "Vergleichen"
+#~ msgstr "Compare"
 
-msgid "Kaution Betrag"
-msgstr "Deposit amount"
+#~ msgid "Anwenden"
+#~ msgstr "Apply"
 
-msgid "Kaution-Basiskosten"
-msgstr "Deposit base costs"
+#~ msgid "Anzeigen"
+#~ msgstr "Show"
 
-msgid "Kaution-Basiskosten (Schadenstarife)"
-msgstr "Deposit base costs (damage tariffs)"
-
-msgid ""
-"Basisbeträge in EUR für automatische Kautionsabzüge. Können bei jeder "
-"Abrechnung individuell überschrieben werden."
-msgstr ""
-"Base amounts in EUR for automatic deposit deductions. Can be overridden "
-"individually per settlement."
-
-msgid "Zurück"
-msgstr "Back"
-
-msgid "Zimmerschäden nach Größe"
-msgstr "Room damages by size"
-
-msgid "Schadenskategorie"
-msgstr "Damage category"
-
-msgid "Sonstiges (ohne feste Größe — Standard-Fallback)"
-msgstr "Other (no fixed size — default fallback)"
-
-msgid "Fehlende Schlüssel"
-msgstr "Missing keys"
-
-msgid "Tarife speichern"
-msgstr "Save tariffs"
-
-msgid "Kautionsabrechnung"
-msgstr "Deposit settlement"
-
-msgid "laufend"
-msgstr "ongoing"
-
-msgid "Auszahlungs-IBAN:"
-msgstr "Payout IBAN:"
-
-msgid "Status:"
-msgstr "Status:"
-
-msgid "Abgerechnet am"
-msgstr "Settled on"
-
-msgid "Entwurf / Offen"
-msgstr "Draft / Open"
-
-msgid "PDF (Typst)"
-msgstr "PDF (Typst)"
-
-msgid "Basiskosten-Tarife"
-msgstr "Base cost tariffs"
-
-msgid "Zur Person"
-msgstr "To resident"
-
-msgid ""
-"Für diese Belegung ist noch keine Kaution hinterlegt. Bitte den "
-"Kautionsbetrag eintragen, bevor die Abrechnung abgeschlossen wird."
-msgstr ""
-"No deposit amount is recorded for this assignment yet. Please enter the "
-"deposit amount before settling."
-
-msgid ""
-"Mindestens ein Schaden („Sonstiges“ oder ohne Größenangabe) hat keinen "
-"automatischen Tarif — bitte Betrag manuell eintragen."
-msgstr ""
-"At least one damage (\"Other\" or without size) has no automatic tariff — "
-"please enter an amount manually."
-
-msgid "Hinterlegte Kaution (€)"
-msgstr "Recorded deposit (€)"
-
-msgid "nicht hinterlegt"
-msgstr "not recorded"
-
-msgid "Berechneter Abzug"
-msgstr "Calculated deduction"
-
-msgid "Übersteigt Kaution um"
-msgstr "Exceeds deposit by"
-
-msgid "Manueller Gesamtabzug (€, optional)"
-msgstr "Manual total deduction (€, optional)"
-
-msgid "leer = automatisch"
-msgstr "empty = automatic"
-
-msgid "Auszahlungsbetrag"
-msgstr "Refund amount"
-
-msgid "Zimmerschäden & fehlende Schlüssel im Mietzeitraum"
-msgstr "Room damages & missing keys during tenancy"
-
-msgid "Position"
-msgstr "Item"
-
-msgid "Basiskosten"
-msgstr "Base cost"
-
-msgid "Manueller Betrag (€)"
-msgstr "Manual amount (€)"
-
-msgid "Begründung / Notiz"
-msgstr "Reason / Note"
-
-msgid "inzwischen behoben"
-msgstr "fixed since"
-
-msgid "Foto ansehen"
-msgstr "View photo"
-
-msgid "z. B. Kulanz / Kostenvoranschlag"
-msgstr "e.g. goodwill / repair quote"
-
-msgid "Keine Zimmerschäden oder fehlenden Schlüssel im Mietzeitraum."
-msgstr "No room damages or missing keys during tenancy."
-
-msgid "Allgemeine Notiz zur Kautionsabrechnung"
-msgstr "General settlement note"
-
-msgid "Begründung für Gesamtanpassungen oder Hinweise für die Auszahlung…"
-msgstr "Reason for total adjustments or payout notes…"
-
-msgid "Berechnung speichern"
-msgstr "Save calculation"
-
-msgid "Als abgerechnet markieren"
-msgstr "Mark as settled"
-
-msgid "Wieder öffnen"
-msgstr "Reopen"
-
-msgid "Voraussichtlicher Kautionsabzug:"
-msgstr "Estimated deposit deduction:"
-
-msgid "Auszahlung:"
-msgstr "Refund:"
-
-msgid "Kaution noch nicht hinterlegt"
-msgstr "Deposit not yet recorded"
-
-msgid "PDF"
-msgstr "PDF"
-
-msgid "Zimmerschlüssel nicht zurückgegeben"
-msgstr "Room key not returned"
-
-msgid "Briefkastenschlüssel nicht zurückgegeben"
-msgstr "Mailbox key not returned"
-
-msgid "ohne Größe"
-msgstr "no size"
-
-msgid "Basiskosten für Schäden und Schlüssel gespeichert."
-msgstr "Base costs for damages and keys saved."
-
-msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben (z. B. 25,00)."
-msgstr "Invalid amount — please enter non-negative numbers only (e.g. 25.00)."
-
-msgid "Diese Kautionsabrechnung ist bereits abgeschlossen."
-msgstr "This deposit settlement is already finalized."
-
-msgid "Kautionsabrechnung wieder geöffnet."
-msgstr "Deposit settlement reopened."
-
-msgid ""
-"Ohne hinterlegte Kaution kann die Abrechnung nicht abgeschlossen werden."
-msgstr "Cannot finalize settlement without a recorded deposit amount."
-
-msgid ""
-"Der manuelle Gesamtabzug darf die hinterlegte Kaution nicht übersteigen."
-msgstr "Manual total deduction must not exceed the recorded deposit."
-
-msgid "Ungültiger Betrag — bitte nur positive Zahlen eingeben."
-msgstr "Invalid amount — please enter non-negative numbers only."
-
-msgid "Kautionsabrechnung als abgerechnet markiert."
-msgstr "Deposit settlement marked as settled."
-
-msgid "Kautionsberechnung gespeichert."
-msgstr "Deposit calculation saved."
+#~ msgid "Ausstattung speichern"
+#~ msgstr "Save furnishings"
 
 #~ msgid ""
-#~ "Mitglieder der Geschäftsführung der GmbH mit ihrer Amtszeit. Ein leeres Ende"
-#~ " bedeutet: noch im Amt. Offizielle Dokumente nennen die Personen, die am "
-#~ "Dokumentdatum im Amt sind."
+#~ "Mitglieder der Geschäftsführung der GmbH mit ihrer Amtszeit. Ein leeres "
+#~ "Ende bedeutet: noch im Amt. Offizielle Dokumente nennen die Personen, die "
+#~ "am Dokumentdatum im Amt sind."
 #~ msgstr ""
 #~ "Members of the GmbH's management (Geschäftsführung) with their term of "
 #~ "office. An empty end means: still in office. Official documents name the "
 #~ "people in office on the document date."
 
 #~ msgid ""
-#~ "Auf Dokumenten steht der Vor- und Nachname aus CArtei. Mitglieder dürfen in "
-#~ "ihrer Amtszeit für die GmbH unterschreiben."
+#~ "Auf Dokumenten steht der Vor- und Nachname aus CArtei. Mitglieder dürfen "
+#~ "in ihrer Amtszeit für die GmbH unterschreiben."
 #~ msgstr ""
-#~ "Documents show the first and last name from CArtei. Members may sign for the"
-#~ " GmbH during their term."
+#~ "Documents show the first and last name from CArtei. Members may sign for "
+#~ "the GmbH during their term."
 
 #~ msgid "Person hinzufügen"
 #~ msgstr "Add person"
@@ -2872,8 +2863,8 @@ msgstr "Deposit calculation saved."
 #~ msgstr "Person in CArtei (signs for the GmbH)"
 
 #~ msgid ""
-#~ "Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier erneut"
-#~ " bestätigen (5 Minuten gültig)."
+#~ "Freigaben brauchen eine Passkey-Bestätigung. Danach die Freigabe hier "
+#~ "erneut bestätigen (5 Minuten gültig)."
 #~ msgstr ""
-#~ "Granting clearance requires a passkey confirmation. Afterwards, confirm the "
-#~ "grant here again (valid for 5 minutes)."
+#~ "Granting clearance requires a passkey confirmation. Afterwards, confirm "
+#~ "the grant here again (valid for 5 minutes)."

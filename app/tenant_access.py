@@ -63,6 +63,9 @@ RESOURCE_SECTIONS = [
         _f("room_assignments_new", _("Neues Zimmer zuweisen"), frozenset(), _ROOM_STAFF),
         _f("room_assignment_notes", _("Zimmerbelegung-Notizen (Belegung)"), _ROOM_STAFF, _ROOM_STAFF),
     ]),
+    Section("proofs", _("Ausbildungsnachweise"), [
+        _f("enrollment_proofs", _("Ausbildungsnachweise (Status + Dateien)"), _OWN_MV_ADMIN, _OWN_MV_ADMIN),
+    ]),
     Section("clearance", _("Vertraulichkeitserklärung"), [
         _f("clearance_grant", _("Vertraulichkeitserklärung prüfen & confidentiality_clearance gewähren (inkl. Klarname)"), {"mietverwaltung", "admin", "granter"}, {"granter"}),
     ]),

@@ -97,10 +97,21 @@ def _engagement_summary(rows, selected_abfragen):
 def tenant_list(request: HttpRequest):
     roles = global_roles(request.user)
     visible = visible_fields(roles)
-    show_realname = "first_name" in visible      # real name + email + move dates
-    show_ve = show_realname or "granter" in roles
-    show_foe = show_realname or "oeffentlichkeit" in roles
-    show_documents = show_realname or show_ve or show_foe
+    # Every column behind its own item of the access engine (tenant_access
+    # field/resource visibility, document_readers per document type), never
+    # behind another column's gate: a role that may see one item (helpers see
+    # real names) must not inherit the columns next to it.
+    show_realname = ("first_name" in visible
+                     or "clearance_grant" in visible)  # granters check the Klarname
+    show_mailbox = "mailbox_list_opt_in" in visible
+    show_proof = "enrollment_proofs" in visible
+    show_flinta = "is_flinta" in visible
+    show_barrier = "barrier_free_needed" in visible
+    show_email = "email" in visible
+    show_ersteinzug = "ersteinzug" in visible
+    doc_types = [dt for dt in _DOC_SHORT if document_readers(dt) & roles]
+    show_documents = bool(doc_types)
+    show_ve = "vertraulichkeitserklaerung" in doc_types
     show_room = bool({"mietverwaltung", "admin"} & roles)
     show_cluster = bool({"mietverwaltung", "admin", "cluster"} & roles)
     show_surveys = bool({"cluster", "admin"} & roles)  # AG-engagement columns
@@ -108,19 +119,14 @@ def tenant_list(request: HttpRequest):
 
     # Compare two dates (#120): each kind of change behind the gate of the column
     # that already shows it. In/out needs move dates or rooms, a room switch rooms.
-    diff_docs = list(_DOC_SHORT) if show_realname else [
-        dt for dt, ok in (
-            ("vertraulichkeitserklaerung", show_ve),
-            ("photoerlaubnis", show_foe),
-        ) if ok
-    ]
-    diff_occupancy = show_room or "ersteinzug" in visible
-    can_diff = diff_occupancy or bool(diff_docs) or show_realname
+    diff_docs = doc_types
+    diff_occupancy = show_room or show_ersteinzug
+    can_diff = diff_occupancy or bool(diff_docs) or show_proof
     diff_from = parse_date(request.GET.get("diff_from")) if can_diff else None
     diff_to = parse_date(request.GET.get("diff_to")) or today
     changes = tenant_changes(
         diff_from, diff_to, occupancy=diff_occupancy, rooms=show_room,
-        doc_types=diff_docs, proofs=show_realname,
+        doc_types=diff_docs, proofs=show_proof,
     ) if diff_from else None
 
     # Server-side *scope* only (which records to load). Column filtering, sorting
@@ -165,32 +171,23 @@ def tenant_list(request: HttpRequest):
     elif sublet == "lessors":
         tenants = [t for t in tenants if t.pk in reverse_by_tenant]
 
-    # Proof status per tenant (one bulk query, gated with the personal columns).
+    # Proof status per tenant (one bulk query).
     proof_by_tenant = {}
-    if show_realname:
+    if show_proof:
         by_tid: dict[int, list] = {}
         for p in EnrollmentProof.objects.filter(tenant_id__in=[t.pk for t in tenants]):
             by_tid.setdefault(p.tenant_id, []).append(p)
         proof_by_tenant = {tid: _proof_status(ps, today) for tid, ps in by_tid.items()}
 
-    # Consent-document completeness (Datenschutz + Fotoerlaubnis), same gate as
-    # proofs: one query per type for tenants holding a non-revoked doc.
+    # Document completeness: one non-revoked-doc query per readable type.
     active_doc_ids: dict[str, set[int]] = {}
-    if show_realname:
+    if doc_types and tenants:
         tenant_ids = [t.pk for t in tenants]
-        # Overview column tracks every per-tenant document type (_DOC_SHORT),
-        # one non-revoked-doc query per type.
-        for dtype in _DOC_SHORT:
+        for dtype in doc_types:
             active_doc_ids[dtype] = set(
                 DOCUMENT_MODELS[dtype].objects.filter(tenant_id__in=tenant_ids, revoked_at__isnull=True)
                 .values_list("tenant_id", flat=True)
             )
-    elif show_foe and tenants:
-        active_doc_ids["photoerlaubnis"] = set(
-            DOCUMENT_MODELS["photoerlaubnis"].objects.filter(
-                tenant_id__in=[t.pk for t in tenants], revoked_at__isnull=True
-            ).values_list("tenant_id", flat=True)
-        )
 
     # VE clearance colour (#65): per tenant, from live VE docs + approval events
     # + one LDAP group lookup. Skipped when nobody is shown.
@@ -229,44 +226,31 @@ def tenant_list(request: HttpRequest):
                 for a in assigns
             ],
             "sublet_to": reverse_by_tenant.get(t.pk, []),
-            "proof": proof_by_tenant.get(t.pk, ProofStatus("fehlt", 0)) if show_realname else None,
+            "proof": proof_by_tenant.get(t.pk, ProofStatus("fehlt", 0)) if show_proof else None,
             "changes": changes.get(t.pk) if changes is not None else None,
         }
-        if show_realname:
-            row["documents"] = [
-                {"short": _DOC_SHORT[dt], "label": DocumentType(dt).label,
-                 "present": t.pk in active_doc_ids[dt]}
-                for dt in _DOC_SHORT
-            ]
-            row["documents_missing"] = sum(1 for d in row["documents"] if not d["present"])
         if show_documents:
-            docs = row.get("documents", []) if show_realname else []
-            if show_ve:
-                approved, pending = ve_state.get(t.pk, (False, False))
-                # No account can't be in the group, LDAP up or not (same as the detail page).
-                if not t.intranet_uuid:
-                    in_group = False
-                elif members is None:
-                    in_group = None
+            docs = []
+            for dt in doc_types:
+                if dt == "vertraulichkeitserklaerung":
+                    # VE pill carries the clearance colour (#65).
+                    approved, pending = ve_state.get(t.pk, (False, False))
+                    # No account can't be in the group, LDAP up or not (same as the detail page).
+                    if not t.intranet_uuid:
+                        in_group = False
+                    elif members is None:
+                        in_group = None
+                    else:
+                        in_group = str(t.intranet_uuid) in members
+                    color = clearance.clearance_color(in_group, approved, pending)
+                    docs.append({"short": _DOC_SHORT[dt], "label": DocumentType(dt).label,
+                                 "present": approved, "color": color,
+                                 "tooltip": clearance.tooltip(color)})
                 else:
-                    in_group = str(t.intranet_uuid) in members
-                ve = {"short": _DOC_SHORT["vertraulichkeitserklaerung"],
-                      "label": DocumentType("vertraulichkeitserklaerung").label, "present": approved,
-                      "color": (color := clearance.clearance_color(in_group, approved, pending)),
-                      "tooltip": clearance.tooltip(color)}
-                if show_realname:
-                    docs = [ve if dt == "vertraulichkeitserklaerung" else d
-                            for dt, d in zip(_DOC_SHORT, docs)]
-                else:
-                    docs.append(ve)
-            if show_foe and not show_realname:
-                docs.append({
-                    "short": _DOC_SHORT["photoerlaubnis"],
-                    "label": DocumentType("photoerlaubnis").label,
-                    "present": t.pk in active_doc_ids.get("photoerlaubnis", set()),
-                })
+                    docs.append({"short": _DOC_SHORT[dt], "label": DocumentType(dt).label,
+                                 "present": t.pk in active_doc_ids[dt]})
             row["documents"] = docs
-            row["documents_missing"] = sum(1 for d in row["documents"] if not d["present"])
+            row["documents_missing"] = sum(1 for d in docs if not d["present"])
         if show_surveys:
             tr = results_by_tenant.get(t.pk, {})
             row["survey_results"] = [
@@ -291,13 +275,12 @@ def tenant_list(request: HttpRequest):
             g["rows"].append(row)
             if any(v for _ab, _r, v in row.get("survey_results", [])):
                 g["flags"] += 1
-            if show_realname:
-                if row["proof"].state == "pruefung":
-                    g["proofs_due"] += 1
-                if row["tenant"].mailbox_list_opt_in:
-                    g["mailbox_yes"] += 1
-                if not all(d["present"] for d in row["documents"]):
-                    g["docs_incomplete"] += 1
+            if show_proof and row["proof"].state == "pruefung":
+                g["proofs_due"] += 1
+            if show_mailbox and row["tenant"].mailbox_list_opt_in:
+                g["mailbox_yes"] += 1
+            if show_documents and row["documents_missing"]:
+                g["docs_incomplete"] += 1
         groups = [buckets[k] for k in sorted(buckets)]
 
     return render(request, "app/tenant_list.html", {
@@ -306,7 +289,14 @@ def tenant_list(request: HttpRequest):
         "grouped": grouped,
         "total": len(rows),
         "show_realname": show_realname,
+        "show_mailbox": show_mailbox,
+        "show_proof": show_proof,
+        "show_flinta": show_flinta,
+        "show_barrier": show_barrier,
+        "show_email": show_email,
+        "show_ersteinzug": show_ersteinzug,
         "show_documents": show_documents,
+        "doc_shorts": [_DOC_SHORT[dt] for dt in doc_types],
         "show_room": show_room,
         "show_cluster": show_cluster,
         "show_surveys": show_surveys,
@@ -658,7 +648,7 @@ def tenant_detail(request: HttpRequest, pk: int):
     ctx["can_create_room"] = bool({"mietverwaltung", "admin", "belegium"} & roles)
     ctx["new_room_form"] = failed_new_room_form or TenantRoomAssignmentForm(prefix="new_room")
 
-    can_see_proofs = bool({"owner", "mietverwaltung", "admin"} & roles)
+    can_see_proofs = "enrollment_proofs" in visible
     ctx["can_see_proofs"] = can_see_proofs
     # Change timeline (#115): each source behind the gate of the section showing it.
     history = tenant_timeline(
