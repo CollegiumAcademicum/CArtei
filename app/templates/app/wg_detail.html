@@ -4,7 +4,7 @@
 {% block content %}
 <div class="ca-card ca-maxw-1100 mb-5">
   <h1 class="ca-h1">{{ wg.name }}</h1>
-  <p style="color:var(--ca-muted);margin:.2rem 0 1rem;">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
+  <p class="ca-x-wg-detail-3">{% if wg.cluster %}Cluster {{ wg.cluster }}{% endif %}</p>
 
   <form method="get" class="ca-inline-form mt-0 mb-4 mx-0">
     <label for="as_of" class="ca-field-label m-0">{% translate "Stichtag" %}</label>
@@ -12,7 +12,7 @@
   </form>
 
   {% if show_engagement %}
-  <div class="ca-card" style="margin-bottom:1.25rem;background:#fafafa;">
+  <div class="ca-card ca-x-wg-detail-4">
     {% if rollup %}
     <div>{% blocktranslate trimmed with met=rollup.met total=rollup.total %}<strong>{{ met }} von {{ total }}</strong> erfüllen ihr Engagement{% endblocktranslate %}
       <span class="ca-muted">({% translate "Abfrage" %} {{ rollup.abfrage.label|default:rollup.abfrage.date }})</span></div>
@@ -20,7 +20,7 @@
       {% for row in rollup.rows %}
       <span class="badge badge-{{ row.status }}">{{ row.label }}: {{ row.count }}</span>
       {% endfor %}
-      {% if rollup.no_entry %}<span class="badge" style="background:#eee;color:var(--ca-muted);">{% blocktranslate with n=rollup.no_entry %}kein Eintrag: {{ n }}{% endblocktranslate %}</span>{% endif %}
+      {% if rollup.no_entry %}<span class="badge ca-x-wg-detail-1">{% blocktranslate with n=rollup.no_entry %}kein Eintrag: {{ n }}{% endblocktranslate %}</span>{% endif %}
     </div>
     {% else %}
     <span class="ca-muted">{% translate "Kein Engagement auswertbar (keine Abfrage / keine Bewohnenden am Stichtag)." %}</span>
@@ -74,7 +74,7 @@
       </span>
     </form>
     {% else %}
-    <p style="color:var(--ca-muted);margin:.2rem 0 .4rem;">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-muted">{% translate "keine" %}</span>{% endif %}</p>
+    <p class="ca-x-wg-detail-2">{% if r.ausstattung %}{{ r.ausstattung|join:", " }}{% else %}<span class="ca-muted">{% translate "keine" %}</span>{% endif %}</p>
     {% endif %}
 
     {# Bewohnende #}
@@ -94,7 +94,7 @@
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
           {% blocktranslate with n=r.past_cards|length %}Frühere Belegungen ({{ n }}){% endblocktranslate %}
         </summary>
-        <div style="margin-top:.4rem;">
+        <div class="ca-x-shared-1">
         {% for c in r.past_cards %}
         <div>
           {% if c.occupant %}<div class="wg-occupant">{% tenant_link c.assignment.tenant %}</div>{% endif %}
@@ -228,11 +228,11 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
     f.addEventListener('input', checkDirty);
     f.addEventListener('change', checkDirty);
   });
-  if (fieldsBox.style.display !== 'none') card.classList.add('is-dirty');
+  if (!fieldsBox.hidden) card.classList.add('is-dirty');
 
   card.querySelector('.ca-room-edit-btn').addEventListener('click', function() {
-    display.style.display = 'none';
-    fieldsBox.style.display = 'block';
+    display.hidden = true;
+    fieldsBox.hidden = false;
   });
 
   var revert = card.querySelector('.ca-room-revert-btn');
@@ -243,8 +243,8 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
       f.dispatchEvent(new Event('change'));
     });
     checkDirty();
-    fieldsBox.style.display = 'none';
-    display.style.display = '';
+    fieldsBox.hidden = true;
+    display.hidden = false;
   });
 });
 

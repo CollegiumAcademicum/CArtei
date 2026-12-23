@@ -1,5 +1,5 @@
 {% load i18n tenant_extras %}{# One per-tenant document row (Rechtsdokumente). Needs: d, tenant, clearance, can_manage_documents. #}
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.9rem;{% if d.revoked_at %}opacity:.6;{% endif %}">
+<div class="ca-doc-line{% if d.revoked_at %} is-revoked{% endif %}">
   <a href="{% url 'document_download' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}">{{ d.file_name }}</a>
   {% if d.doc_type == "mietvertrag" %}
   <span>· {% translate "Mietende Person" %} {{ d.renter_signed_at|date:"Y-m-d" }}</span>
@@ -30,7 +30,7 @@
   {% elif d.revoke_blocked %}
   {# approved VE: server refuses revoke while impersonating #}
   {% elif can_manage_documents or g.type == "vertraulichkeitserklaerung" and clearance.can_revoke_ve %}
-  <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" style="display:flex;gap:.3rem;align-items:center;margin-left:auto;" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
+  <form method="post" action="{% url 'document_revoke' pk=tenant.pk document_type=d.doc_type doc_pk=d.pk %}" class="ca-x-tenant-document-row-1" data-confirm="{% if d.clearance_approved %}{% blocktranslate trimmed with group=clearance.group %}Erklärung widerrufen? Dies entzieht {{ group }} und beendet den Zugang zu allen internen Plattformen (und CArtei). Dies kann nicht rückgängig gemacht werden.{% endblocktranslate %}{% else %}{% translate "Dokument widerrufen? Dies kann nicht rückgängig gemacht werden." %}{% endif %}">
     {% csrf_token %}
     <input name="revoked_note" type="text" required placeholder="{% translate 'Grund des Widerrufs' %}" class="p-1">
     <button type="submit" class="ca-button-danger ca-button-sm">{% translate "Widerrufen" %}</button>

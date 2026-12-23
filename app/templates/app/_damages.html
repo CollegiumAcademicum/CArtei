@@ -5,7 +5,7 @@ title. Open damages show directly; fixed ones
 sit in a collapsed (animated ca-collapse) section. can_fix gates the fix/reopen
 buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
 <div class="ca-damages">
-  {% if not hide_title %}<p style="font-weight:500;margin:.4rem 0 .25rem;">{% translate "Schäden" as t_default %}{{ title|default:t_default }}</p>{% endif %}
+  {% if not hide_title %}<p class="ca-x-damages-2">{% translate "Schäden" as t_default %}{{ title|default:t_default }}</p>{% endif %}
   {% for d in open_damages %}
     <div class="ca-damage">
       <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>
@@ -25,13 +25,13 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
       </span>
     </div>
   {% empty %}
-    <p style="color:var(--ca-muted);font-size:.85rem;margin:.15rem 0;">{% translate "Keine offenen Schäden." %}</p>
+    <p class="ca-x-damages-1">{% translate "Keine offenen Schäden." %}</p>
   {% endfor %}
 
   {% if fixed_damages %}
-  <details class="ca-collapse" style="margin-top:.4rem;">
+  <details class="ca-collapse ca-x-shared-1">
     <summary class="is-clickable ca-small ca-muted">{% translate "Behobene Schäden" %} ({{ fixed_damages|length }})</summary>
-    <div style="margin-top:.3rem;">
+    <div class="ca-x-damages-3">
     {% for d in fixed_damages %}
       <div class="ca-damage ca-damage--fixed">
         <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>

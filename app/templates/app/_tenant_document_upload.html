@@ -1,5 +1,5 @@
 {% load i18n %}{# Upload form for one Rechtsdokumente group. Needs: g, tenant, gmbh_signers; in_toggle adds a cancel button. #}
-<form method="post" action="{% url 'document_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="ca-doc-upload" style="margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
+<form method="post" action="{% url 'document_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="ca-doc-upload ca-x-tenant-document-upload-1">
   {% csrf_token %}
   <input type="hidden" name="document_type" value="{{ g.type }}">
   {% if g.type == "mietvertrag" %}

@@ -24,12 +24,12 @@
         <td data-label="Username" class="ca-muted">{{ row.tenant.intranet_username }}</td>
         <td data-label="{% translate "Ergebnis(se)" %}">
           {% for r in row.results %}
-          <span class="badge badge-{{ r.status }}" style="display:inline-block;margin:1px;">{{ r.ag_name }}: {{ r.get_status_display }}</span>
+          <span class="badge badge-{{ r.status }} ca-x-tenants-2">{{ r.ag_name }}: {{ r.get_status_display }}</span>
           {% empty %}—{% endfor %}
         </td>
         <td data-label="{% translate "Ausreichend?" %}">
           {% if row.sufficient %}
-          <span style="color:#155724;font-weight:700;">✓ {% translate "Ja" %}</span>
+          <span class="ca-x-tenants-1">✓ {% translate "Ja" %}</span>
           {% else %}
           <span class="ca-danger has-text-weight-bold">✗ {% translate "Nein" %}</span>
           {% endif %}

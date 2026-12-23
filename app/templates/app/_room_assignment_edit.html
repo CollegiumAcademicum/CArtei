@@ -16,7 +16,7 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
     <input type="hidden" name="assignment_ids" value="{{ assignment.pk }}">
   </form>
   {% endif %}
-  <div class="ca-room-display"{% if aform.errors %} style="display:none;"{% endif %}>
+  <div class="ca-room-display"{% if aform.errors %} hidden{% endif %}>
     <div class="ca-room-main">
       <span class="ca-room-name">{{ assignment.room.wg.building.name }} · <a href="{% url 'wg_detail' assignment.room.wg_id %}">{{ assignment.room.wg.name }}</a> · {{ assignment.room.name }}</span>
       <span class="ca-room-meta">
@@ -39,7 +39,7 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
     {% endif %}
   </div>
   {% if aform %}
-  <div class="ca-room-fields"{% if not aform.errors %} style="display:none;"{% endif %}>
+  <div class="ca-room-fields"{% if not aform.errors %} hidden{% endif %}>
     <div class="ca-room-actions">
       <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
       <button type="submit" form="form-room-{{ assignment.pk }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>

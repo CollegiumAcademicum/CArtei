@@ -64,7 +64,7 @@
   </div>
 
   {% if page.paginator.num_pages > 1 %}
-  <div style="display:flex;gap:1rem;justify-content:center;margin-top:1rem;">
+  <div class="ca-x-audit-log-1">
     {% if page.has_previous %}<a href="?{{ filter_query }}&page={{ page.previous_page_number }}">← neuer</a>{% endif %}
     <span>Seite {{ page.number }} / {{ page.paginator.num_pages }}</span>
     {% if page.has_next %}<a href="?{{ filter_query }}&page={{ page.next_page_number }}">älter →</a>{% endif %}

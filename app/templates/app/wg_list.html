@@ -16,11 +16,11 @@
         <div class="ca-facet">
           <h5>{% translate "Stichtag" %}</h5>
           <input type="date" name="as_of" value="{{ as_of|date:'Y-m-d' }}" class="input is-small ca-w-full" data-autosubmit>
-          <h5 style="margin-top:.6rem;">{% translate "Vergleichen mit" %}</h5>
+          <h5 class="ca-x-wg-list-1">{% translate "Vergleichen mit" %}</h5>
           <input type="date" name="compare" value="{{ compare|date:'Y-m-d' }}" class="input is-small ca-w-full" data-autosubmit>
           <label class="ca-facet-line"><input type="checkbox" name="changed_only" value="1" {% if changed_only %}checked{% endif %} data-autosubmit> {% translate "nur Änderungen" %}</label>
           {% if show_sublet %}
-          <h5 style="margin-top:.6rem;">{% translate "Untermiete" %}</h5>
+          <h5 class="ca-x-wg-list-1">{% translate "Untermiete" %}</h5>
           <div class="select is-small ca-w-full">
             <select name="sublet" class="ca-w-full" data-autosubmit>
               <option value="" {% if not sublet %}selected{% endif %}>{% translate "Alle" %}</option>

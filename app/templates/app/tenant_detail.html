@@ -64,7 +64,7 @@
         {% endif %}
         {% if section.key != "housing" %}
         {# Housing has no editable tenant fields — room assignments save per-card. #}
-        <span class="section-actions" style="display:none;gap:.4rem;align-items:center;">
+        <span class="section-actions" hidden>
           <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
           <button type="submit" form="form-{{ section.key }}" class="ca-button ca-button-sm">{% translate "Speichern" %}</button>
           <button type="button" class="revert-btn ca-button-outline ca-button-sm">{% translate "Zurücksetzen" %}</button>
@@ -104,7 +104,7 @@
         <summary class="is-clickable ca-no-marker has-text-weight-medium">
           {% translate "Frühere Zimmer" %} ({{ past_assignment_cards|length }})
         </summary>
-        <div style="margin-top:.4rem;">
+        <div class="ca-x-shared-1">
         {% for assignment, aform in past_assignment_cards %}
         {% include "app/_room_assignment_edit.html" %}
         {% endfor %}
@@ -237,7 +237,7 @@
       </thead>
       <tbody>
         {% for p in pending_proofs %}
-        <tr style="{% if p.needs_human_review %}background:#fff8e1;{% endif %}">
+        <tr{% if p.needs_human_review %} class="ca-needs-review"{% endif %}>
           <td data-label="{% translate 'Datei' %}"><a href="{% url 'enrollment_proof_download' pk=tenant.pk proof_pk=p.pk %}" title="{{ p.file_name }}"><span class="ca-fn-short">{{ p.file_name|middle_truncate }}</span><span class="ca-fn-full">{{ p.file_name }}</span></a></td>
           <td data-label="{% translate 'Typ' %}">{{ p.get_enrollment_type_display }}</td>
           <td data-label="{% translate 'Fach / Bereich' %}">{{ p.field_of_study|default:"—" }}</td>
@@ -257,7 +257,7 @@
         </tr>
         {% if can_write_mv %}
         <tr id="verify-form-{{ p.pk }}" hidden>
-          <td colspan="8" style="padding:.5rem;background:#f7f7f7;border-top:1px solid #eee;">
+          <td colspan="8" class="ca-x-tenant-detail-4">
             <form method="post" action="{% url 'enrollment_proof_verify' pk=tenant.pk proof_pk=p.pk %}" class="ca-flex ca-wrap ca-gap-2 ca-items-center">
               {% csrf_token %}
               <select name="enrollment_type" class="p-1">
@@ -329,7 +329,7 @@
     {% if can_upload %}
     <form method="post" action="{% url 'enrollment_proof_upload' pk=tenant.pk %}" enctype="multipart/form-data" class="mt-4">
       {% csrf_token %}
-      <label style="font-size:.9rem;font-weight:600;display:block;margin-bottom:.4rem;">{% translate "Nachweis hochladen" %}</label>
+      <label class="ca-x-tenant-detail-2">{% translate "Nachweis hochladen" %}</label>
       <div class="ca-flex ca-wrap ca-gap-2 ca-items-center">
         <select name="enrollment_type" required class="p-1">
           <option value="">{% translate "— Typ wählen —" %}</option>
@@ -357,7 +357,7 @@
     </summary>
 
     {% for g in document_groups %}
-    <div class="ca-doc-card" style="margin-top:.75rem;border:1px solid #e2e2e2;border-radius:6px;padding:.5rem .75rem;">
+    <div class="ca-doc-card ca-x-tenant-detail-3">
       <div class="ca-flex ca-wrap ca-items-center ca-gap-2">
         <strong>{{ g.label }}</strong>
         {% if g.type == "vertraulichkeitserklaerung" %}
@@ -450,7 +450,7 @@
         <tbody>
           {% regroup engagement by abfrage as survey_list %}
           {% for survey in survey_list %}
-          <tr style="background:#f0f0f0;">
+          <tr class="ca-x-tenant-detail-1">
             <th colspan="3"><a href="{% url 'abfrage_detail' survey.grouper.pk %}">{{ survey.grouper }}</a></th>
           </tr>
           {% for r in survey.list %}
@@ -520,7 +520,7 @@ document.querySelectorAll('details.ca-section').forEach(function(section) {
       if (origValues[key] !== cur) dirty = true;
     });
     section.classList.toggle('is-dirty', dirty);
-    actionSpans.forEach(function(el) { el.style.display = dirty ? 'flex' : 'none'; });
+    actionSpans.forEach(function(el) { el.hidden = !dirty; });
   }
 
   fields.forEach(function(f) {
@@ -580,11 +580,11 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
   });
   // A card re-rendered with validation errors opens with its fields visible;
   // keep Save/Revert reachable so the user can fix and resubmit.
-  if (fieldsBox.style.display !== 'none') card.classList.add('is-dirty');
+  if (!fieldsBox.hidden) card.classList.add('is-dirty');
 
   card.querySelector('.ca-room-edit-btn').addEventListener('click', function() {
-    display.style.display = 'none';
-    fieldsBox.style.display = 'block';
+    display.hidden = true;
+    fieldsBox.hidden = false;
   });
 
   var revert = card.querySelector('.ca-room-revert-btn');
@@ -595,8 +595,8 @@ document.querySelectorAll('.ca-room-assignment').forEach(function(card) {
       f.dispatchEvent(new Event('change'));  // re-sync sublet visibility
     });
     checkDirty();
-    fieldsBox.style.display = 'none';
-    display.style.display = '';
+    fieldsBox.hidden = true;
+    display.hidden = false;
   });
 });
 
