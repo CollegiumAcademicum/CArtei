@@ -196,6 +196,12 @@ CARTEI_GRANT_CLEARANCE_GROUP = os.environ.get("CARTEI_GRANT_CLEARANCE_GROUP") or
 CARTEI_FINANZIERUNG_GROUP = os.environ.get("CARTEI_FINANZIERUNG_GROUP") or (
     "cn=cartei_finanzierung,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
 )
+# AG Öffentlichkeit: members may read Photoerlaubnisse (role "oeffentlichkeit");
+# _sync_groups maps this DN to the "cartei_oeffentlichkeit" Django group. A
+# dedicated group, never ag.oeffentlichkeit: AG groups are self-joinable.
+CARTEI_OEFFENTLICHKEIT_GROUP = os.environ.get("CARTEI_OEFFENTLICHKEIT_GROUP") or (
+    "cn=cartei_oeffentlichkeit,cn=groups,cn=accounts,dc=intranet,dc=ca-hd,dc=de"
+)
 # Members may edit the GmbH Geschäftsführung (names on official documents);
 # _sync_groups maps this DN to the "cartei_gmbh" Django group.
 CARTEI_GMBH_GROUP = os.environ.get("CARTEI_GMBH_GROUP") or (
