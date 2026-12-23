@@ -118,6 +118,9 @@ def sync_user_groups(user, group_names: set[str]) -> None:
         group, _ = Group.objects.get_or_create(name=name)
         user.groups.add(group)
     user.groups.remove(*Group.objects.filter(name__in=current - desired))
+    if desired != current:  # rights changed: who got or lost which group
+        logger.info("event=groups_changed user=%s added=%s removed=%s", user.username,
+                    ",".join(sorted(desired - current)) or "-", ",".join(sorted(current - desired)) or "-")
 
 
 class KeycloakCallbackView(OIDCAuthenticationCallbackView):

@@ -2,9 +2,11 @@
 import datetime
 import logging
 import logging.config
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import Group, User
+from django.test import Client
 from django.urls import reverse
 from django.utils.timezone import now
 
@@ -55,7 +57,7 @@ def test_document_download(client, scene, lines):
     client.force_login(scene["owner_user"])
     o = scene["owner"]
     assert client.get(reverse("document_download", args=[o.pk, "datenschutz", scene["doc"].pk])).status_code == 200
-    assert lines() == [f"file_access user=ada_owner kind=document type=datenschutz tenant={o.pk} doc={scene['doc'].pk}"]
+    assert lines() == [f"event=file_access user=ada_owner kind=document type=datenschutz tenant={o.pk} doc={scene['doc'].pk}"]
     assert "Ada Owner" not in lines()[0]  # never the file name
 
 
@@ -63,7 +65,7 @@ def test_proof_download(client, scene, lines):
     client.force_login(scene["mv_user"])
     o = scene["owner"]
     assert client.get(reverse("enrollment_proof_download", args=[o.pk, scene["proof"].pk])).status_code == 200
-    assert lines() == [f"file_access user=mia_mv kind=enrollment_proof tenant={o.pk} doc={scene['proof'].pk}"]
+    assert lines() == [f"event=file_access user=mia_mv kind=enrollment_proof tenant={o.pk} doc={scene['proof'].pk}"]
 
 
 def test_damage_photo(client, scene, lines):
@@ -72,7 +74,7 @@ def test_damage_photo(client, scene, lines):
     r = client.get(reverse("damage_photo", args=["room", d.pk]))
     assert r.status_code == 200
     assert r["Content-Security-Policy"] == "sandbox"
-    assert lines() == [f"file_access user=mia_mv kind=room_damage_photo damage={d.pk} room={scene['room'].pk}"]
+    assert lines() == [f"event=file_access user=mia_mv kind=room_damage_photo damage={d.pk} room={scene['room'].pk}"]
 
 
 def test_generated_pdfs(client, scene, lines, monkeypatch):
@@ -90,9 +92,9 @@ def test_generated_pdfs(client, scene, lines, monkeypatch):
     assert client.get(reverse("deposit_pdf", args=[a.pk])).status_code == 200
     t = scene["owner"].pk
     assert lines() == [
-        f"file_access user=mia_mv kind=wohnungsgeberbescheinigung vorgang=einzug assignment={a.pk} tenant={t}",
-        "file_access user=mia_mv kind=briefkastenliste",
-        f"file_access user=mia_mv kind=kautionsabrechnung assignment={a.pk} tenant={t}",
+        f"event=file_access user=mia_mv kind=wohnungsgeberbescheinigung vorgang=einzug assignment={a.pk} tenant={t}",
+        "event=file_access user=mia_mv kind=briefkastenliste",
+        f"event=file_access user=mia_mv kind=kautionsabrechnung assignment={a.pk} tenant={t}",
     ]
 
 
@@ -111,17 +113,64 @@ def test_impersonation_names_both(client, scene, lines):
     session.save()
     o = scene["owner"]
     assert client.get(reverse("document_download", args=[o.pk, "datenschutz", scene["doc"].pk])).status_code == 200
-    assert lines()[0].startswith("file_access user=imp_admin as=ada_owner kind=document")
+    assert lines()[0].startswith("event=file_access user=imp_admin as=ada_owner kind=document")
 
 
 def test_production_config_keeps_app_info(capsys):
     from cartei.logging_config import LOGGING
     logging.config.dictConfig(LOGGING)
     try:
-        logging.getLogger("app.access").info("file_access probe")
+        logging.getLogger("app.access").info("event=file_access probe")
         logging.getLogger("django.template").info("django noise")
         err = capsys.readouterr().err
-        assert "INFO app.access file_access probe" in err
+        assert "level=INFO logger=app.access event=file_access probe" in err
         assert "django noise" not in err
     finally:
         logging.config.dictConfig({"version": 1, "disable_existing_loggers": False})
+
+
+@pytest.mark.django_db
+def test_permission_denied_is_logged(caplog):
+    user = User.objects.create_user("eve_nobody")
+    c = Client()
+    c.force_login(user)
+    with caplog.at_level(logging.WARNING, logger="app.security"):
+        assert c.get("/admin/permissions/").status_code == 403
+    assert [r.getMessage() for r in caplog.records if r.name == "app.security"] == [
+        "event=permission_denied user=eve_nobody method=GET path=/admin/permissions/"
+    ]
+
+
+@pytest.mark.django_db
+def test_group_changes_are_logged(caplog):
+    from app.auth import sync_user_groups
+    user = User.objects.create_user("gus")
+    user.groups.add(Group.objects.create(name="ag.old"))
+    with caplog.at_level(logging.INFO, logger="app.auth"):
+        sync_user_groups(user, {"ag.garten"})
+        sync_user_groups(user, {"ag.garten"})  # unchanged: no line
+    assert [r.getMessage() for r in caplog.records if r.name == "app.auth"] == [
+        "event=groups_changed user=gus added=ag.garten removed=ag.old"
+    ]
+
+
+def test_version_answers_without_slash(client):
+    assert client.get("/version").status_code == 200
+
+
+def test_gunicorn_skips_health_checks_and_drops_query():
+    import runpy
+    conf = runpy.run_path(str(Path(__file__).resolve().parent.parent / "gunicorn.conf.py"))
+    assert "%(U)s" in conf["access_log_format"] and "%(q)s" not in conf["access_log_format"]
+    assert "%(h)s" not in conf["access_log_format"]
+    calls = []
+    logger = conf["AccessLogger"].__new__(conf["AccessLogger"])
+    import gunicorn.glogging as g
+    orig = g.Logger.access
+    g.Logger.access = lambda self, *a: calls.append(a[2]["PATH_INFO"])
+    try:
+        for path in ("/version", "/version/", "/tenants/1/"):
+            logger.access(None, None, {"PATH_INFO": path}, None)
+    finally:
+        g.Logger.access = orig
+    assert calls == ["/tenants/1/"]

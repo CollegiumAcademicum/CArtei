@@ -38,7 +38,7 @@ def record_session(sender, request, user, **kwargs):
             },
         )
     except Exception as exc:
-        logger.error(f"Failed to record session for {user.get_username()!r}: {exc}")
+        logger.error("event=session_record_failed user=%s error=%r", user.get_username(), str(exc))
 
 
 @receiver(user_logged_out)
