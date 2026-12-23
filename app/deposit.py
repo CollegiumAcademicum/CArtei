@@ -15,6 +15,7 @@ from app.models import (
     TenantRoomAssignment,
     Uebergabe,
 )
+from app.tenant_access import can_edit, can_see
 
 KEY_ROOM = "KEY_ROOM"
 KEY_MAILBOX = "KEY_MAILBOX"
@@ -26,29 +27,26 @@ SPECIAL_LINE_LABELS = {
     KEY_MAILBOX: gettext_noop("Briefkastenschlüssel nicht zurückgegeben"),
 }
 
-DEPOSIT_VIEW_ROLES = {"mietverwaltung", "finanzierung", "admin"}
-DEPOSIT_EDIT_ROLES = {"mietverwaltung", "admin"}
-TARIFF_EDIT_ROLES = {"mietverwaltung", "admin"}
-# Who sees the payout IBAN on the Kautionsabrechnung (page + PDF). Deliberately
-# wider than history.IBAN_READERS (room card + Verlauf): Finanzierung pays out
-# the refund, so it needs the IBAN here, and only here.
-DEPOSIT_IBAN_READERS = {"mietverwaltung", "finanzierung", "admin"}
+# Rights live in tenant_access ("deposit", "deposit_tariffs", "deposit_iban_pdf").
+# The payout IBAN on the Kautionsabrechnung (page + PDF) is deliberately wider than
+# "deposit_iban" (room card + Verlauf): Finanzierung pays out the refund, so it
+# needs the IBAN here, and only here.
 
 
 def can_view_deposit(roles: set[str]) -> bool:
-    return bool(DEPOSIT_VIEW_ROLES & roles)
+    return can_see(roles, "deposit")
 
 
 def can_edit_deposit(roles: set[str]) -> bool:
-    return bool(DEPOSIT_EDIT_ROLES & roles)
+    return can_edit(roles, "deposit")
 
 
 def can_edit_tariffs(roles: set[str]) -> bool:
-    return bool(TARIFF_EDIT_ROLES & roles)
+    return can_edit(roles, "deposit_tariffs")
 
 
 def can_see_deposit_iban(roles: set[str]) -> bool:
-    return bool(DEPOSIT_IBAN_READERS & roles)
+    return can_see(roles, "deposit_iban_pdf")
 
 
 @dataclass

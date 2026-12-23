@@ -4,16 +4,15 @@ all damages; residents may add + view damages on their own room/WG only and may
 not mark them fixed; belegium has no access."""
 from app.models import Tenant, TenantRoomAssignment
 from app.residency import assignment_active_on
-
-STAFF_ROLES = {"werkstatt", "mietverwaltung", "admin"}
+from app.tenant_access import can_edit, can_see
 
 
 def can_view_damages(roles: set[str]) -> bool:
-    return bool(STAFF_ROLES & roles)
+    return can_see(roles, "damages")
 
 
 def can_fix_damage(roles: set[str]) -> bool:
-    return bool(STAFF_ROLES & roles)
+    return can_edit(roles, "damages")
 
 
 def author_for(user):
@@ -39,13 +38,13 @@ def is_wg_resident(tenant, wg_id, today) -> bool:
 
 
 def can_add_room_damage(user, roles, room_id, today) -> bool:
-    if STAFF_ROLES & roles:
+    if can_edit(roles, "damages"):
         return True
     return is_room_resident(author_for(user), room_id, today)
 
 
 def can_add_wg_damage(user, roles, wg_id, today) -> bool:
-    if STAFF_ROLES & roles:
+    if can_edit(roles, "damages"):
         return True
     return is_wg_resident(author_for(user), wg_id, today)
 

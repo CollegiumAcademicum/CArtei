@@ -14,7 +14,7 @@ from app.forms import RoomAssignmentCreateForm, RoomFurnitureForm, TenantRoomAss
 from app.handover import can_conduct_handover
 from app.models import AGAbfrage, AGAbfrageResult, Building, DamageSize, InternalNote, Room, RoomDamage, RoomDamageLine, Tenant, TenantRoomAssignment, Uebergabe, WG, WGDamage, WGDamageLine
 from app.residency import assignment_active_on
-from app.tenant_access import global_roles, visible_fields
+from app.tenant_access import can_edit, can_see, global_roles, visible_fields
 from app.views._shared import (
     ACTIVE_STATES,
     BELEGIUM_EDIT_WINDOW,
@@ -150,7 +150,7 @@ def wg_detail(request: HttpRequest, pk: int):
     roles = global_roles(request.user)
     show_damages = can_view_damages(roles)
     may_see_names = "first_name" in visible_fields(roles)
-    show_engagement = bool({"cluster", "admin"} & roles)
+    show_engagement = can_see(roles, "engagement_results")
     as_of = parse_as_of(request)
     today = date.today()
 
@@ -160,13 +160,12 @@ def wg_detail(request: HttpRequest, pk: int):
     current = author_for(request.user)
     resident_wg = is_wg_resident(current, wg.id, today)
 
-    can_edit_rooms = bool({"mietverwaltung", "admin", "belegium"} & roles)
-    can_edit_furniture = bool({"mietverwaltung", "admin", "werkstatt"} & roles)
-    # Assignment documents (Wohnungsgeberbescheinigung) are MV/admin only —
-    # Belegium sees room data but not contracts, matching the tenant detail gating.
-    can_generate_wgb = bool({"mietverwaltung", "admin"} & roles)  # Wohnungsgeberbescheinigung
+    can_edit_rooms = can_edit(roles, "room_assignments_view")
+    can_edit_furniture = can_edit(roles, "room_furniture")
+    # Belegium sees room data but not the GmbH documents (no "owner" on the WG page).
+    can_generate_wgb = can_edit(roles, "wohnungsgeberbescheinigung")
     # The shared Belegung note thread: read+write for MV, Belegium and Admin.
-    show_assignment_notes = bool({"mietverwaltung", "belegium", "admin"} & roles)
+    show_assignment_notes = can_see(roles, "room_assignment_notes")
     can_conduct = can_conduct_handover(roles)
     if request.method == "POST" and "furniture_room_id" in request.POST:
         redirect_to = redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
@@ -197,7 +196,7 @@ def wg_detail(request: HttpRequest, pk: int):
             return redirect_to
         cf = RoomAssignmentCreateForm(request.POST, room=room, prefix=f"new_{room.pk}")
         # Belegium may only create assignments within their edit window.
-        if (cf.is_valid() and "belegium" in roles and not {"mietverwaltung", "admin"} & roles
+        if (cf.is_valid() and not can_edit(roles, "room_assignments_any_time")
                 and cf.cleaned_data["moved_in"] < today - BELEGIUM_EDIT_WINDOW):
             cf.add_error("moved_in", gettext("Belegium darf Zimmer nur ab zwei Wochen vor Einzug zuordnen."))
         if cf.is_valid():
@@ -325,7 +324,7 @@ def wg_detail(request: HttpRequest, pk: int):
 def wg_list(request: HttpRequest):
     roles = global_roles(request.user)
     may_see_names = "first_name" in visible_fields(roles)
-    show_engagement = bool({"cluster", "admin"} & roles)
+    show_engagement = can_see(roles, "engagement_results")
     show_damages = can_view_damages(roles)
     as_of = parse_as_of(request)
     # Compare with a second date (#120): the table shows the later one, marked
@@ -335,7 +334,7 @@ def wg_list(request: HttpRequest):
         as_of, compare = compare, as_of
     changed_only = bool(compare) and request.GET.get("changed_only") == "1"
     # Untermiete (#121): room staff, who see is_sublet on the WG detail cards.
-    show_sublet = bool({"mietverwaltung", "admin", "belegium"} & roles)
+    show_sublet = can_see(roles, "room_sublet")
     sublet = request.GET.get("sublet", "") if show_sublet else ""
     if sublet not in ("only", "exclude"):
         sublet = ""

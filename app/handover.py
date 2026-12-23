@@ -4,12 +4,12 @@ existing RoomDamage/WGDamage tables; this module only orchestrates."""
 from django.utils import translation
 
 from app.damages import open_and_fixed
+from app.tenant_access import can_edit
 from app.models import RoomDamage, RoomDamageLine, WGDamage, WGDamageLine
 
 # Conducting a handover: Mietverwaltung, admins, and MV helpers. Deliberately
 # wider than app.damages (which excludes helpers) — the one place a helper may
 # create a damage is inside a handover they conduct.
-CONDUCT_ROLES = {"mietverwaltung", "admin", "mietverwaltung_helfer"}
 
 # The wizard walks one step per physical room/area: the whole Zimmer (all its
 # damage categories), then each WG common-area (Bad, Küche, Gemeinschaftsfläche).
@@ -35,7 +35,7 @@ STEPS = [("room", "Zimmer", list(RoomDamageLine.values))] + _wg_area_steps()
 
 
 def can_conduct_handover(roles: set[str]) -> bool:
-    return bool(CONDUCT_ROLES & roles)
+    return can_edit(roles, "handover_conduct")
 
 
 def existing_open_damages(u, kind, line):

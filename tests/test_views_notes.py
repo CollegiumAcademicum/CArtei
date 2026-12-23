@@ -105,7 +105,7 @@ def test_add_note_denied_empty_body(settings):
 
 @pytest.mark.django_db
 def test_add_note_admin_gets_all_groups(settings):
-    settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"], "cluster": ["gr.cluster"]}
+    settings.TENANT_ROLE_GROUPS = {"admin": ["admins"], "mietverwaltung": ["ag.mietverwaltung"], "cluster": ["gr.cluster"]}
     user = _make_user_in_group("admin_user", "admins")
     _make_tenant("admin_user")
     client = Client()
@@ -241,7 +241,7 @@ def test_belegium_can_delete_mv_authored_belegung_note(settings):
 
 @pytest.mark.django_db
 def test_admin_can_delete_any_note(settings):
-    settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"]}
+    settings.TENANT_ROLE_GROUPS = {"admin": ["admins"], "mietverwaltung": ["ag.mietverwaltung"]}
     author = _make_tenant("author_admin_delete")
     admin_user = _make_user_in_group("admin_delete", "admins")
     _make_tenant("admin_delete")

@@ -435,27 +435,6 @@ DOCUMENT_MODELS = {
     DocumentType.SELBSTVERPFLICHTUNG_ENGAGEMENT.value: SelbstverpflichtungEngagementDocument,
 }
 
-# Who may *read* a document type. Write (upload/revoke) is always Mietverwaltung
-# /admin. Default readers are owner/MV/admin; a few types widen to one more role
-# that sees that type and nothing else (SEPA: Finanzierung, VE: granter,
-# Photoerlaubnis: Öffentlichkeit).
-DEFAULT_DOCUMENT_READERS = frozenset({"owner", "mietverwaltung", "admin"})
-DOCUMENT_READERS = {
-    DocumentType.SEPA_LASTSCHRIFTMANDAT.value:
-        frozenset({"owner", "mietverwaltung", "admin", "finanzierung"}),
-    # Granters check the VE before granting confidentiality_clearance (#65).
-    DocumentType.VERTRAULICHKEITSERKLAERUNG.value:
-        frozenset({"owner", "mietverwaltung", "admin", "granter"}),
-    # AG Öffentlichkeit checks Photoerlaubnis status and PDF before publishing photos.
-    DocumentType.PHOTOERLAUBNIS.value:
-        frozenset({"owner", "mietverwaltung", "admin", "oeffentlichkeit"}),
-}
-
-
-def document_readers(document_type: str) -> frozenset:
-    return DOCUMENT_READERS.get(document_type, DEFAULT_DOCUMENT_READERS)
-
-
 class DamageSize(models.TextChoices):
     LT1 = "LT1", "< 1 cm"
     MID = "MID", "1–5 cm"
