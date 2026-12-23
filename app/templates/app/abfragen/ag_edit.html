@@ -48,14 +48,14 @@
   <form id="ag-edit-form" method="post" data-self-uid="{{ request.user.username }}">
     {% csrf_token %}
 
-    <div style="margin-bottom:1.5rem;padding:1rem;background:#fafafa;border-radius:6px;">
-      <label class="ca-label" style="display:block;margin-bottom:0.6rem;">{% translate "Gesamtzustand der AG" %}</label>
+    <div class="ca-x-ag-edit-2">
+      <label class="ca-label ca-x-ag-edit-1">{% translate "Gesamtzustand der AG" %}</label>
       <div class="ca-slider" data-values="{% for v, l in health_choices %}{{ v }}{% if not forloop.last %},{% endif %}{% endfor %}" data-labels="{% for v, l in health_choices %}{{ l }}{% if not forloop.last %},{% endif %}{% endfor %}">
         <input type="range" min="0" max="3" step="1" data-initial="{{ health.health|default:'GESUND' }}">
         <input type="hidden" name="health" value="{{ health.health|default:'GESUND' }}">
         <output class="ca-slider-out"></output>
       </div>
-      <input class="input is-small ca-mobile-full" type="text" name="health_note" value="{{ health.note|default:'' }}" placeholder="{% translate "Notiz zum Zustand (optional) …" %}" style="margin-top:0.6rem;max-width:420px;">
+      <input class="input is-small ca-mobile-full ca-x-ag-edit-4" type="text" name="health_note" value="{{ health.note|default:'' }}" placeholder="{% translate "Notiz zum Zustand (optional) …" %}">
     </div>
 
     <div class="ca-scroll-x">
@@ -96,8 +96,8 @@
       </table>
     </div>
 
-    <div style="margin-top:0.5rem;margin-bottom:1.5rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-      <select id="add-tenant-select" class="input is-small ca-mobile-full" style="max-width:340px;">
+    <div class="ca-x-ag-edit-3">
+      <select id="add-tenant-select" class="input is-small ca-mobile-full ca-x-ag-edit-5">
         <option value="">{% translate "Weitere Person hinzufügen …" %}</option>
         {% for t in all_tenants %}
         <option value="{{ t.pk }}" data-name="{{ t.first_name }} {{ t.last_name }}" data-uid="{{ t.intranet_username|default:'' }}">{{ t.last_name }}, {{ t.first_name }} ({{ t.intranet_username }})</option>
@@ -126,7 +126,7 @@
     <p class="ag-member-note">{% translate "Nichts passiert in LDAP, bevor „Speichern“ gedrückt wird." %}</p>
     {% endif %}
 
-    <div class="ca-form-actions" style="display:none;gap:.5rem;align-items:center;">
+    <div class="ca-form-actions ca-form-actions-inline" hidden>
       <span class="ca-dirty-note">{% translate "Ungespeicherte Änderungen" %}</span>
       <button type="submit" class="ca-button">{% translate "Speichern" %}</button>
       <button type="button" id="ag-revert" class="ca-button-outline">{% translate "Zurücksetzen" %}</button>
@@ -266,7 +266,7 @@
       if (form.querySelector('#ag-rows tr[data-added], #ag-rows tr.ag-removing, #ag-rows tr.ag-adding')) dirty = true;
       updateSummary();
       if (card) card.classList.toggle('is-dirty', dirty);
-      actions.style.display = dirty ? 'flex' : 'none';
+      actions.hidden = !dirty;
     }
 
     function setRemoving(tr, on) {

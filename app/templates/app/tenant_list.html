@@ -5,7 +5,7 @@
 <div class="ca-card">
   <div class="ca-page-head">
     <h1 class="ca-h1">{% translate "Bewohnende" %}</h1>
-    <span style="color:var(--ca-muted);font-size:0.9rem;display:flex;align-items:center;gap:1rem;">
+    <span class="ca-x-tenant-list-1">
       {% if can_create_tenant %}<a href="{% url 'tenant_create' %}" class="ca-button ca-button-sm">+ {% translate "Neue Person" %}</a>{% endif %}
       <span><span id="visible-count">{{ total }}</span> / {% blocktranslate count n=total %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span>
     </span>
@@ -104,13 +104,13 @@
       {% if summary and not grouped %}
       <div class="engagement-summary mb-4">
         {% for g in summary %}
-        <div style="padding:0.4rem 0;border-bottom:1px solid #ece7dc;">
+        <div class="ca-x-tenant-list-4">
           <span class="has-text-weight-bold">{% if g.cluster %}Cluster {{ g.cluster }}{% else %}{% translate "kein Cluster" %}{% endif %}</span>
           <span class="ca-muted">— {% blocktranslate count n=g.count %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span>
           {% for s in g.surveys %}
-          <div style="font-size:0.85rem;margin-top:0.15rem;">
+          <div class="ca-x-tenant-list-2">
             <span class="ca-muted">{{ s.abfrage }}:</span>
-            {% for b in s.badges %}<span class="badge badge-{{ b.status }}" style="margin-left:0.2rem;">{{ b.label }}: {{ b.count }}</span>{% empty %}<span class="ca-muted">—</span>{% endfor %}
+            {% for b in s.badges %}<span class="badge badge-{{ b.status }} ca-x-tenant-list-3">{{ b.label }}: {{ b.count }}</span>{% empty %}<span class="ca-muted">—</span>{% endfor %}
           </div>
           {% endfor %}
         </div>
@@ -172,7 +172,7 @@
           </tbody>
         </table>
       </div>
-      <p id="no-match" style="display:none;color:var(--ca-muted);">{% translate "Keine Treffer für die aktuellen Filter." %}</p>
+      <p id="no-match" class="ca-muted" hidden>{% translate "Keine Treffer für die aktuellen Filter." %}</p>
     </div>
   </div>
 </div>
@@ -243,7 +243,7 @@
       if (ok) shown++;
     });
     if (counter) counter.textContent = shown;
-    if (noMatch) noMatch.style.display = shown ? "none" : "";
+    if (noMatch) noMatch.hidden = shown > 0;
   }
   filters.forEach(f => f.addEventListener("input", applyFilters));
 

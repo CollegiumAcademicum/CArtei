@@ -307,14 +307,14 @@ SECURE_HSTS_PRELOAD = os.environ.get("SECURE_HSTS_PRELOAD", "false").lower() == 
 SECURE_REFERRER_POLICY = "same-origin"
 
 # CSP: inline <script> needs nonce="{{ csp_nonce }}"; no inline on*= handlers.
-# Inline style= stays allowed (used throughout the templates). form-action needs
+# No inline style= either: styles live in ca.css (CArtei#252). form-action needs
 # Keycloak: the logout POST redirects there. CSP_REPORT_ONLY=true is the escape
 # hatch: violations are only logged in the browser console, nothing is blocked.
 _keycloak = urlparse(KEYCLOAK_REALM_URL)
 _csp = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF, CSP.NONCE],
-    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "style-src": [CSP.SELF],
     "font-src": [CSP.SELF],
     "img-src": [CSP.SELF],
     "connect-src": [CSP.SELF],

@@ -69,10 +69,10 @@
       <div class="ca-card">
         <h2 class="ca-h2"><a href="{% url 'abfragen_list' %}">{% translate "Engagement-Abfragen" %}</a></h2>
         {% for abfrage in active_abfragen %}
-          <div style="{% if not forloop.first %}margin-top:1rem;padding-top:1rem;border-top:1px solid #eee;{% endif %}">
+          <div{% if not forloop.first %} class="ca-stack-divider"{% endif %}>
             <p>{{ abfrage.label|default:abfrage.date }} — {% blocktranslate trimmed with ends=abfrage.ends_at %}endet am {{ ends }}{% endblocktranslate %}</p>
             {% if user_groups %}
-              <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <div class="ca-x-dashboard-1">
                 {% for g in user_groups %}
                   <a href="{% url 'ag_edit' abfrage.pk g %}" class="ca-button">{% blocktranslate trimmed %}{{ g }} ausfüllen{% endblocktranslate %}</a>
                 {% endfor %}

@@ -51,7 +51,7 @@
 </nav>
 
 {% if request.impersonator %}
-<div role="status" style="background:#fff2c7;padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;">
+<div role="status" class="ca-x-base-1">
   <span>{% blocktranslate trimmed with user=request.user.username impersonator=request.impersonator.username %}Du arbeitest als <strong>{{ user }}</strong> (Superuser: <strong>{{ impersonator }}</strong>).{% endblocktranslate %}</span>
   <form method="post" action="{% url 'impersonation_stop' %}">
     {% csrf_token %}

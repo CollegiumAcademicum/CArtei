@@ -7,10 +7,10 @@
   <h1 class="ca-h1">{{ area }}</h1>
 
   {% for line, label, existing in categories %}
-    <div style="margin:.35rem 0;">
+    <div class="ca-x-step-3">
       <span class="has-text-weight-medium">{{ label }}</span>
       {% for d in existing %}
-        <div style="font-size:.9rem;color:var(--ca-muted);margin:.05rem 0 .05rem .8rem;">
+        <div class="ca-x-step-1">
           {{ d.created_at|date:"Y-m-d" }}{% if d.size %} · {{ d.get_size_display }}{% endif %}{% if d.note %} — {{ d.note }}{% endif %} <span class="ca-danger">· {% translate "offen" %}</span>
         </div>
       {% empty %}
@@ -36,7 +36,7 @@
     </div>
     <button type="submit" class="ca-button mt-3">{% translate "Schaden erfassen" %}</button>
   </form>
-  <a class="ca-button-outline" style="margin-top:.6rem;display:inline-block;text-decoration:none;"
+  <a class="ca-button-outline ca-x-step-2"
      href="{% url 'uebergabe_step' u.pk %}?step={{ n|add:1 }}">{% translate "Weiter" %}</a>
 </div>
 {% endblock %}

@@ -12,7 +12,7 @@
     </div>
   </form>
   {% for user in users %}
-    <div class="level" style="border-top:1px solid #ddd;padding:0.75rem 0;margin-bottom:0;">
+    <div class="level ca-x-impersonation-1">
       <div class="level-left"><div><strong>{{ user.username }}</strong>{% if user.get_full_name %}<br>{{ user.get_full_name }}{% endif %}</div></div>
       <div class="level-right">
         <form method="post" action="{% url 'impersonation_start' user.pk %}">

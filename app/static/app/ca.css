@@ -1067,3 +1067,68 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
   .ca-deposit-money-input { width: 92px; }
   .ca-deposit-num-col { width: 110px; }
 }
+
+/* ── hidden attribute ── */
+/* [hidden] must win over component display rules (.ca-room-display is flex):
+   JS shows/hides those elements via el.hidden, not el.style (CArtei#252). */
+[hidden] { display: none !important; }
+.section-actions:not([hidden]), .ca-form-actions-inline:not([hidden]) { display: flex; align-items: center; }
+.section-actions { gap: .4rem; }
+.ca-form-actions-inline { gap: .5rem; }
+
+/* ── Former inline styles (CArtei#252) ── */
+/* Moved 1:1 out of style="" attributes so the CSP can drop 'unsafe-inline' for
+   styles. !important keeps the precedence the attribute had over other rules.
+   When you touch one of these pages, fold its class into a proper component. */
+.ca-stack-divider { margin-top: 1rem !important; padding-top: 1rem !important; border-top: 1px solid #eee !important; }
+.ca-needs-review { background: #fff8e1 !important; }
+.ca-doc-line { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: .5rem !important; margin-top: .4rem !important; font-size: .9rem !important; }
+.ca-doc-line.is-revoked { opacity: .6 !important; }
+.ca-x-ag-edit-1 { display: block !important; margin-bottom: 0.6rem !important; }
+.ca-x-ag-edit-2 { margin-bottom: 1.5rem !important; padding: 1rem !important; background: #fafafa !important; border-radius: 6px !important; }
+.ca-x-ag-edit-3 { margin-top: 0.5rem !important; margin-bottom: 1.5rem !important; display: flex !important; gap: 0.5rem !important; align-items: center !important; flex-wrap: wrap !important; }
+.ca-x-ag-edit-4 { margin-top: 0.6rem !important; max-width: 420px !important; }
+.ca-x-ag-edit-5 { max-width: 340px !important; }
+.ca-x-audit-log-1 { display: flex !important; gap: 1rem !important; justify-content: center !important; margin-top: 1rem !important; }
+.ca-x-base-1 { background: #fff2c7 !important; padding: 0.75rem 1.5rem !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 1rem !important; flex-wrap: wrap !important; }
+.ca-x-damages-1 { color: var(--ca-muted) !important; font-size: .85rem !important; margin: .15rem 0 !important; }
+.ca-x-damages-2 { font-weight: 500 !important; margin: .4rem 0 .25rem !important; }
+.ca-x-damages-3 { margin-top: .3rem !important; }
+.ca-x-dashboard-1 { margin-top: 0.5rem !important; display: flex !important; gap: 0.5rem !important; flex-wrap: wrap !important; }
+.ca-x-detail-1 { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; margin-bottom: 1.5rem !important; }
+.ca-x-dev-login-1 { padding-right: 2.5rem !important; }
+.ca-x-dev-login-2 { position: absolute !important; right: 0.6rem !important; top: 50% !important; transform: translateY(-50%) !important; background: none !important; border: none !important; cursor: pointer !important; padding: 0 !important; color: var(--ca-muted) !important; }
+.ca-x-dev-login-3 { position: relative !important; }
+.ca-x-document-generators-1 { border: 1px solid #d7e5e2 !important; border-radius: 8px !important; padding: 1rem !important; margin-bottom: 1.5rem !important; background: #f7fbfa !important; }
+.ca-x-document-generators-2 { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 1rem !important; flex-wrap: wrap !important; }
+.ca-x-document-list-1 { display: flex !important; flex-wrap: wrap !important; gap: .4rem 1.5rem !important; }
+.ca-x-document-list-2 { padding: 0 !important; background: #faf8f2 !important; font-size: .85rem !important; }
+.ca-x-impersonation-1 { border-top: 1px solid #ddd !important; padding: 0.75rem 0 !important; margin-bottom: 0 !important; }
+.ca-x-landing-1 { text-align: center !important; margin-bottom: 1.75rem !important; }
+.ca-x-landing-2 { text-align: center !important; margin: 2.5rem 0 1.5rem !important; }
+.ca-x-portal-1 { margin-bottom: 2rem !important; }
+.ca-x-recap-1 { color: var(--ca-muted) !important; margin: -.25rem 0 1rem !important; }
+.ca-x-shared-1 { margin-top: .4rem !important; }
+.ca-x-start-1 { color: var(--ca-muted) !important; margin: -.4rem 0 1rem !important; }
+.ca-x-start-2 { margin-top: 1.25rem !important; }
+.ca-x-step-1 { font-size: .9rem !important; color: var(--ca-muted) !important; margin: .05rem 0 .05rem .8rem !important; }
+.ca-x-step-2 { margin-top: .6rem !important; display: inline-block !important; text-decoration: none !important; }
+.ca-x-step-3 { margin: .35rem 0 !important; }
+.ca-x-tenant-create-1 { margin-top: 1.25rem !important; display: flex !important; gap: .75rem !important; }
+.ca-x-tenant-detail-1 { background: #f0f0f0 !important; }
+.ca-x-tenant-detail-2 { font-size: .9rem !important; font-weight: 600 !important; display: block !important; margin-bottom: .4rem !important; }
+.ca-x-tenant-detail-3 { margin-top: .75rem !important; border: 1px solid #e2e2e2 !important; border-radius: 6px !important; padding: .5rem .75rem !important; }
+.ca-x-tenant-detail-4 { padding: .5rem !important; background: #f7f7f7 !important; border-top: 1px solid #eee !important; }
+.ca-x-tenant-document-row-1 { display: flex !important; gap: .3rem !important; align-items: center !important; margin-left: auto !important; }
+.ca-x-tenant-document-upload-1 { margin-top: .6rem !important; display: flex !important; flex-wrap: wrap !important; gap: .5rem !important; align-items: center !important; }
+.ca-x-tenant-list-1 { color: var(--ca-muted) !important; font-size: 0.9rem !important; display: flex !important; align-items: center !important; gap: 1rem !important; }
+.ca-x-tenant-list-2 { font-size: 0.85rem !important; margin-top: 0.15rem !important; }
+.ca-x-tenant-list-3 { margin-left: 0.2rem !important; }
+.ca-x-tenant-list-4 { padding: 0.4rem 0 !important; border-bottom: 1px solid #ece7dc !important; }
+.ca-x-tenants-1 { color: #155724 !important; font-weight: 700 !important; }
+.ca-x-tenants-2 { display: inline-block !important; margin: 1px !important; }
+.ca-x-wg-detail-1 { background: #eee !important; color: var(--ca-muted) !important; }
+.ca-x-wg-detail-2 { color: var(--ca-muted) !important; margin: .2rem 0 .4rem !important; }
+.ca-x-wg-detail-3 { color: var(--ca-muted) !important; margin: .2rem 0 1rem !important; }
+.ca-x-wg-detail-4 { margin-bottom: 1.25rem !important; background: #fafafa !important; }
+.ca-x-wg-list-1 { margin-top: .6rem !important; }
