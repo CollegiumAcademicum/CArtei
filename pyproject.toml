@@ -20,7 +20,6 @@ dev = [
     "polib>=1.2.0",
     "pytest>=8.0",
     "pytest-django>=4.9",
-    "weasyprint>=69.0",
 ]
 
 [build-system]
