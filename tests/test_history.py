@@ -8,7 +8,6 @@ from django.contrib.auth.models import Group, User
 from app.models import (
     Building, DatenschutzDocument, EntityHistory, EnrollmentProof, Room, RoomDamage,
     RoomDamageLine, SepaLastschriftmandatDocument, Tenant, TenantRoomAssignment, WG,
-    WohnungsgeberbescheinigungDocument,
 )
 
 pytestmark = pytest.mark.django_db
@@ -138,19 +137,16 @@ def test_wg_room_edit_visible_to_staff_and_damages_gated(client, settings, setup
     _hist(room, "room", size_sqm="12.00")
     RoomDamage.objects.create(room=room, line=RoomDamageLine.BODEN_FLECKEN, created_at=T1, created_by=mv,
                               fixed_at=T2, fixed_by=mv)
-    WohnungsgeberbescheinigungDocument.objects.create(assignment=a, file_name="wgb.pdf", file_data=b"%PDF",
-                                                     uploaded_at=T1, uploaded_by=mv, signed_at=date(2026, 1, 1),
-                                                     company_signed_by=mv)
     _login(client, settings, "werk", "werkstatt")
     body = _wd(client, wg)
     assert 'id="section-history"' in body
     assert "12.00" in body or "12,00" in body
     assert "Boden – Flecken" in body
-    assert "wgb.pdf" not in body and "Einzug" not in body
+    assert "Einzug" not in body
     client.logout()
     _login(client, settings, "mvuser", "mietverwaltung")
     body = _wd(client, wg)
-    assert "wgb.pdf" in body and "DE11 old" in body and "Ada" in body
+    assert "DE11 old" in body and "Ada" in body
 
 
 def test_wg_belegium_sees_assignments_without_names_or_iban(client, settings, setup):

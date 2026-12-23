@@ -21,7 +21,7 @@ from app.models import (
     RoomDamage, RoomDamageLine, SelbstverpflichtungEngagementDocument,
     SepaLastschriftmandatDocument, Tenant, TenantRoomAssignment,
     UserSession, VertraulichkeitserklaerungDocument, WG, WGDamage,
-    WGDamageLine, WohnungsgeberbescheinigungDocument,
+    WGDamageLine,
 )
 from app.middleware import IMPERSONATION_GROUP
 
@@ -222,11 +222,6 @@ class Command(BaseCommand):
         )
         BescheidAusbildungsstelleDocument.objects.create(
             file_name="demo-bescheid.pdf", signed_by=tenants[1], **common,
-        )
-        WohnungsgeberbescheinigungDocument.objects.create(
-            assignment=assignments[7], file_name="demo-wohnungsgeber.pdf", file_data=pdf,
-            uploaded_at=now, uploaded_by=tenants[1], signed_at=today,
-            company_signed_by=tenants[1],
         )
         DatenschutzDocument.objects.filter(pk=documents[DocumentType.DATENSCHUTZ].pk).update(
             revoked_at=now, revoked_by=tenants[1], revoked_note="Demo: ersetzt",

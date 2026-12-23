@@ -5,12 +5,11 @@ import datetime
 import pytest
 
 from app.models import (
-    DOCUMENT_MODELS, EnrollmentProof, RoomDamage, WGDamage, WohnungsgeberbescheinigungDocument,
+    DOCUMENT_MODELS, EnrollmentProof, RoomDamage, WGDamage,
 )
 
 BLOB_MODELS = [
     *[(m, "file_data") for m in DOCUMENT_MODELS.values()],
-    (WohnungsgeberbescheinigungDocument, "file_data"),
     (EnrollmentProof, "file_data"),
     (RoomDamage, "photo_data"),
     (WGDamage, "photo_data"),

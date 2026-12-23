@@ -1,0 +1,12 @@
+{% load i18n %}{# Blank Wohnungsgeberbescheinigung for one room assignment, generated on demand for the GmbH to sign; the signed copy is not stored. Needs: assignment. #}
+<div class="ca-assignment-docs">
+  <div class="ca-doc-card">
+    <div class="ca-doc-card-head"><strong>{% translate "Wohnungsgeberbescheinigung" %}</strong></div>
+    <div class="ca-doc-row">
+      <span>{% translate "Vordruck erzeugen:" %}</span>
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='einzug' %}">{% translate "Einzug" %}</a>
+      {% if assignment.moved_out %}<span>·</span>
+      <a href="{% url 'wohnungsgeberbescheinigung_download' assignment_pk=assignment.pk vorgang='auszug' %}">{% translate "Auszug" %}</a>{% endif %}
+    </div>
+  </div>
+</div>

@@ -6,8 +6,7 @@ from django.urls import reverse
 from django.utils.timezone import make_aware
 
 from app.models import (
-    Building, DatenschutzDocument, Room, SepaLastschriftmandatDocument,
-    Tenant, TenantRoomAssignment, WG, WohnungsgeberbescheinigungDocument,
+    DatenschutzDocument, SepaLastschriftmandatDocument, Tenant,
 )
 
 
@@ -48,15 +47,7 @@ def data(db):
         uploaded_by=subject, signed_at=datetime.date(2026, 7, 1),
         revoked_at=now, revoked_by=subject, revoked_note="alt",
     )
-    b = Building.objects.create(name="NB_DL")
-    w = WG.objects.create(building=b, name="9.01")
-    r = Room.objects.create(wg=w, name="9.01.1", size_sqm="11.00")
-    a = TenantRoomAssignment.objects.create(tenant=subject, room=r, moved_in=datetime.date(2024, 9, 1))
-    wgb = WohnungsgeberbescheinigungDocument.objects.create(
-        assignment=a, file_name="wgb.pdf", file_data=b"x", uploaded_at=now,
-        uploaded_by=subject, signed_at=datetime.date(2026, 8, 1), company_signed_by=subject,
-    )
-    return {"subject": subject, "ds": ds, "sepa": sepa, "wgb": wgb}
+    return {"subject": subject, "ds": ds, "sepa": sepa}
 
 
 def _rows(client, uname):
@@ -72,7 +63,7 @@ def _types(rows):
 
 def test_mv_sees_all_types(client, data):
     types = _types(_rows(client, "mv_dl"))
-    assert {"datenschutz", "sepa_lastschriftmandat", "wohnungsgeberbescheinigung"} <= types
+    assert {"datenschutz", "sepa_lastschriftmandat"} <= types
 
 
 def test_finanzierung_sees_only_sepa(client, data):
@@ -101,11 +92,6 @@ def test_sepa_detail_lists_structured_fields(client, data):
     assert ("Mandatsreferenz", "M1") in row["detail"]
 
 
-def test_assignment_detail_has_signer(client, data):
-    row = {r["type_key"]: r for r in _rows(client, "mv_dl")}["wohnungsgeberbescheinigung"]
-    assert ("GmbH-Unterzeichnende", data["subject"]) in row["detail"]
-
-
 def test_revoked_row_carries_revocation_fields(client, data):
     revoked = [r for r in _rows(client, "mv_dl")
                if r["type_key"] == "datenschutz" and r["revoked"]][0]
@@ -119,10 +105,6 @@ def test_download_url_points_to_download_view(client, data):
     assert rows["sepa_lastschriftmandat"]["download_url"] == reverse(
         "document_download",
         args=[data["sepa"].tenant_id, "sepa_lastschriftmandat", data["sepa"].pk],
-    )
-    assert rows["wohnungsgeberbescheinigung"]["download_url"] == reverse(
-        "assignment_document_download",
-        args=[data["wgb"].assignment_id, "wohnungsgeberbescheinigung", data["wgb"].pk],
     )
 
 

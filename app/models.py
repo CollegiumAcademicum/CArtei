@@ -371,37 +371,6 @@ class AGMembershipEvent(models.Model):
         db_table = "ag_membership_event"
 
 
-class AssignmentDocumentType(models.TextChoices):
-    WOHNUNGSGEBERBESCHEINIGUNG = "wohnungsgeberbescheinigung", _("Wohnungsgeberbescheinigung")
-
-
-class RoomAssignmentDocumentBase(models.Model):
-    """Shared columns for every per-type room-assignment document mirror.
-    Abstract — each concrete subclass maps its own managed=False table."""
-    assignment = models.ForeignKey(
-        TenantRoomAssignment, on_delete=models.DO_NOTHING, db_constraint=False,
-        related_name="%(class)ss", db_column="tenant_room_assignment_id",
-    )
-    file_name = models.CharField(max_length=255)
-    file_data = models.BinaryField()
-    uploaded_at = models.DateTimeField()
-    uploaded_by = models.ForeignKey(
-        Tenant, on_delete=models.DO_NOTHING, db_constraint=False,
-        related_name="%(class)s_uploaded", db_column="uploaded_by_id",
-    )
-    revoked_at = models.DateTimeField(null=True, blank=True)
-    revoked_by = models.ForeignKey(
-        Tenant, on_delete=models.DO_NOTHING, db_constraint=False, null=True, blank=True,
-        related_name="%(class)s_revoked", db_column="revoked_by_id",
-    )
-    revoked_note = models.TextField(null=True, blank=True)
-
-    objects = DeferBlobManager("file_data")
-
-    class Meta:
-        abstract = True
-
-
 class MietvertragDocument(TenantDocumentBase):
     renter_signed_at = models.DateField()
     company_signed_at = models.DateField()
@@ -452,18 +421,6 @@ class SelbstverpflichtungEngagementDocument(DocumentBase):
         db_table = "selbstverpflichtung_engagement_document"
 
 
-class WohnungsgeberbescheinigungDocument(RoomAssignmentDocumentBase):
-    signed_at = models.DateField()
-    company_signed_by = models.ForeignKey(
-        Tenant, on_delete=models.DO_NOTHING, db_constraint=False,
-        related_name="+", db_column="company_signed_by_id",
-    )
-
-    class Meta:
-        managed = False
-        db_table = "wohnungsgeberbescheinigung_document"
-
-
 # document_type value -> mirror model. Single source for views/templates.
 # Mietvertrag/Mietbedingungen are per-tenant documents; Mietvertrag carries its
 # own two-party signing fields (renter_signed_at / company_signed_at).
@@ -497,11 +454,6 @@ DOCUMENT_READERS = {
 
 def document_readers(document_type: str) -> frozenset:
     return DOCUMENT_READERS.get(document_type, DEFAULT_DOCUMENT_READERS)
-
-
-ASSIGNMENT_DOCUMENT_MODELS = {
-    AssignmentDocumentType.WOHNUNGSGEBERBESCHEINIGUNG.value: WohnungsgeberbescheinigungDocument,
-}
 
 
 class DamageSize(models.TextChoices):

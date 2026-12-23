@@ -35,7 +35,7 @@ from app.tenant_access import (
     SECTIONS, editable_fields, global_roles, viewer_roles, visible_fields,
 )
 from app.views._shared import (
-    ACTIVE_STATES, BELEGIUM_EDIT_WINDOW, assignment_doc_groups, assignment_editable_by,
+    ACTIVE_STATES, BELEGIUM_EDIT_WINDOW, assignment_editable_by,
     display, engagement_verdict, submitted_assignment_forms, write_through_email,
 )
 
@@ -609,17 +609,14 @@ def tenant_detail(request: HttpRequest, pk: int):
         sublet_out = []
     ctx["sublet_out"] = sublet_out
 
-    # Documents stay owner/MV-only — Belegium/helpers see room data, not Mietverträge.
-    can_see_assignment_docs = bool({"owner", "mietverwaltung", "admin"} & roles)
-    for a in active_assignments + past_assignments:
-        if can_see_assignment_docs:
-            a.doc_groups = assignment_doc_groups(a)
+    # Blank Wohnungsgeberbescheinigung: owner/MV/admin, like its download view.
+    can_generate_wgb = bool({"owner", "mietverwaltung", "admin"} & roles)
 
     # Internal notes on room assignments: a shared Belegung thread, read+write for
     # Mietverwaltung and Belegium (independent of the room-data edit window).
     show_assignment_notes = bool({"mietverwaltung", "belegium", "admin"} & roles)
     ctx["show_assignment_notes"] = show_assignment_notes
-    ctx["can_see_assignment_docs"] = can_see_assignment_docs
+    ctx["can_generate_wgb"] = can_generate_wgb
     notes_by_aid = {}
     if show_assignment_notes and (active_assignments or past_assignments):
         aids = [a.pk for a in active_assignments + past_assignments]
@@ -654,7 +651,6 @@ def tenant_detail(request: HttpRequest, pk: int):
     history = tenant_timeline(
         tenant, roles, visible,
         assignments="room_assignments_view" in visible,
-        assignment_docs=can_see_assignment_docs,
         proofs=can_see_proofs,
         doc_readable=lambda dtype: bool(document_readers(dtype) & roles),
     )
