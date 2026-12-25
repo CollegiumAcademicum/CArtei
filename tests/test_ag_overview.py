@@ -72,11 +72,28 @@ def test_groups_come_in_sections_with_managers_marked(client, people):
 
 @pytest.mark.parametrize("group, sees", [(None, False), ("ag.garten", False), ("gr.cluster", True), ("admins", True)])
 def test_people_without_group_only_for_cluster_and_admins(client, people, monkeypatch, group, sees):
-    monkeypatch.setattr("app.views.ag_membership.active_tenants", lambda: Tenant.objects.all())
+    gone = _tenant("weg_test", "Willi", "Weg")
+    monkeypatch.setattr("app.views.ag_membership.active_tenants", lambda: Tenant.objects.exclude(pk=gone.pk))
     _login(client, *([group] if group else []))
     r = client.get(reverse("ag_overview"))
+    html = r.content.decode()
     assert r.context["without_group"] == ([people["ida"]] if sees else None)
-    assert (people["ida"].get_absolute_url() in r.content.decode()) is sees
+    assert r.context["without_group_no_room"] == ([gone] if sees else None)
+    for t in (people["ida"], gone):
+        assert (t.get_absolute_url() in html) is sees
+    # people without a room stay hidden until the box is ticked
+    assert ('id="ag-overview-no-room-list" hidden' in html) is sees
+
+
+@pytest.mark.parametrize("group, sees", [(None, False), ("gr.cluster", False), ("ag.mietverwaltung", True), ("admins", True)])
+def test_real_name_like_in_the_tenant_list(client, people, group, sees):
+    _login(client, *([group] if group else []))
+    overview = client.get(reverse("ag_overview")).content.decode()
+    tenants = client.get(reverse("tenant_list") + "?residents=all").content.decode()
+    for html in (overview, tenants):
+        assert "Lea Lieblingsname" in html
+        assert ("(Lea Amtlich)" in html) is sees
+    assert ("Amtlich" in overview) is sees  # not in the search data either
 
 
 def test_ldap_error_is_shown_not_an_empty_list(client, people, monkeypatch):

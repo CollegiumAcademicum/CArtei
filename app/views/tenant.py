@@ -37,7 +37,7 @@ from app.tenant_access import (
 )
 from app.views._shared import (
     ACTIVE_STATES, BELEGIUM_EDIT_WINDOW, assignment_editable_by,
-    display, engagement_verdict, submitted_assignment_forms, write_through_email,
+    display, engagement_verdict, shows_realname, submitted_assignment_forms, write_through_email,
 )
 
 ProofStatus = namedtuple("ProofStatus", "state count")
@@ -102,8 +102,7 @@ def tenant_list(request: HttpRequest):
     # field/resource visibility, document_readers per document type), never
     # behind another column's gate: a role that may see one item (helpers see
     # real names) must not inherit the columns next to it.
-    show_realname = ("first_name" in visible
-                     or "clearance_grant" in visible)  # granters check the Klarname
+    show_realname = shows_realname(roles)
     show_mailbox = "mailbox_list_opt_in" in visible
     show_proof = "enrollment_proofs" in visible
     show_flinta = "is_flinta" in visible

@@ -13,7 +13,7 @@ from django.utils.translation import gettext
 from app.forms import TenantRoomAssignmentForm
 from app.ldap_utils import set_ldap_mail
 from app.models import Tenant, TenantRoomAssignment
-from app.tenant_access import can_edit
+from app.tenant_access import can_edit, visible_fields
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +69,13 @@ BELEGIUM_EDIT_WINDOW = timedelta(days=14)
 
 def display(tenant):
     return tenant.preferred_name or f"{tenant.first_name} {tenant.last_name}".strip()
+
+
+def shows_realname(roles):
+    """May these roles see the real name behind a preferred name? In every list:
+    tenant list, AG overview."""
+    visible = visible_fields(roles)
+    return "first_name" in visible or "clearance_grant" in visible  # granters check the Klarname
 
 
 def engagement_verdict(results):

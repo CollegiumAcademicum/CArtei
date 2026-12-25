@@ -20,7 +20,7 @@ from app.auth import ag_group_names, rights_group_cns, sync_user_groups
 from app.models import AGMembershipAction, AGMembershipEvent, Tenant
 from app.residency import has_active_assignment
 from app.tenant_access import can_see, global_roles
-from app.views._shared import display
+from app.views._shared import display, shows_realname
 
 logger = logging.getLogger(__name__)
 
@@ -213,10 +213,15 @@ def ag_overview(request):
         ]}
         for prefix, label in OVERVIEW_SECTIONS
     ]
-    without_group = None
-    if can_see(global_roles(request.user), "ag_without_group"):
-        without_group = sorted(
-            (t for t in active_tenants() if t.intranet_username not in in_a_group),
-            key=lambda t: display(t).casefold(),
-        )
-    return render(request, "app/ag_overview.html", {"sections": sections, "without_group": without_group})
+    roles = global_roles(request.user)
+    without_group = without_group_no_room = None
+    if can_see(roles, "ag_without_group"):
+        rest = sorted((t for t in Tenant.objects.all() if t.intranet_username not in in_a_group),
+                      key=lambda t: display(t).casefold())
+        residents = set(active_tenants().values_list("pk", flat=True))
+        without_group = [t for t in rest if t.pk in residents]
+        without_group_no_room = [t for t in rest if t.pk not in residents]
+    return render(request, "app/ag_overview.html", {
+        "sections": sections, "without_group": without_group,
+        "without_group_no_room": without_group_no_room, "show_realname": shows_realname(roles),
+    })

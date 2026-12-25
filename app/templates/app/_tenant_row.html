@@ -2,9 +2,7 @@
 {# One tenant row. Expects `row` (+ show_* flags from parent context). #}
 <tr>
   <td data-col="name" data-sort="{{ row.tenant.last_name|lower }} {{ row.tenant.first_name|lower }}">
-    {% tenant_link row.tenant %}
-    {# real name: first_name viewers and granters (see show_realname) #}
-    {% if show_realname and row.tenant.preferred_name %}<span class="ca-tl-muted">({{ row.tenant.first_name }} {{ row.tenant.last_name }})</span>{% endif %}
+    {% include "app/_tenant_name.html" with tenant=row.tenant %}
   </td>
   {% if row.changes is not None %}
   <td data-col="diff" data-label="{% translate "Änderung" %}">{% for c in row.changes %}<div class="ca-diff-item">{{ c }}</div>{% endfor %}</td>
