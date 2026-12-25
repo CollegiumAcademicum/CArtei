@@ -1,0 +1,48 @@
+{% extends "app/base.html" %}
+{% load static i18n tenant_extras %}
+{% block title %}{% translate "AGs und Gruppen" %} — CArtei{% endblock %}
+{% block content %}
+<div class="ca-card">
+  <a href="{% url 'dashboard' %}" class="ca-back">← {% translate "Zum Dashboard" %}</a>
+  <div class="ca-page-head">
+    <h1 class="ca-h1">{% translate "AGs und Gruppen" %}</h1>
+    {% if not error %}
+    <input type="search" id="ag-overview-search" class="ca-input ca-input-sm" autocomplete="off" placeholder="{% translate 'Name oder Gruppe suchen …' %}" aria-label="{% translate 'Name oder Gruppe suchen' %}">
+    {% endif %}
+  </div>
+  {% if error %}
+  <p class="ca-danger" role="alert">{{ error }}</p>
+  {% else %}
+  <p class="ca-small ca-muted">{% translate "★ verwaltet die Gruppe. Beitreten und verlassen kannst du AGs und Initiativen auf dem Dashboard unter „Meine AGs“." %}</p>
+  {% for section in sections %}{% if section.groups %}
+  <section class="ag-overview-section">
+    <h2 class="ca-h2">{{ section.label }}</h2>
+    {% for group in section.groups %}
+    <div class="ag-overview-group" data-group="{{ group.description }} {{ group.cn }}">
+      <h3>{{ group.description|default:group.cn }}
+        <span class="ca-small ca-muted">{% if group.description %}{{ group.cn }} · {% endif %}{% blocktranslate count n=group.members|length %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span></h3>
+      <ul class="ag-overview-members">
+        {% for m in group.members %}
+        <li data-name="{{ m.name }}">{% if m.tenant %}{% tenant_link m.tenant %}{% else %}{{ m.name }}{% endif %}{% if m.manager %} <span title="{% translate 'verwaltet die Gruppe' %}">★</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}{% endfor %}
+  {% if without_group is not None %}
+  <section class="ag-overview-section">
+    <h2 class="ca-h2">{% translate "Ohne AG, Initiative oder Gremium" %}</h2>
+    <div class="ag-overview-group" data-group="">
+      <p class="ca-small ca-muted">{% blocktranslate trimmed count n=without_group|length %}{{ n }} Person mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% plural %}{{ n }} Personen mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% endblocktranslate %}</p>
+      <ul class="ag-overview-members">
+        {% for t in without_group %}<li data-name="{{ t|display }}">{% tenant_link t %}</li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+  <p id="ag-overview-none" class="ca-muted" hidden>{% translate "Nichts gefunden." %}</p>
+  <script src="{% static 'app/ag_overview.js' %}"></script>
+  {% endif %}
+</div>
+{% endblock %}

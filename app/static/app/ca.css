@@ -1132,3 +1132,11 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
 .ca-x-wg-detail-3 { color: var(--ca-muted) !important; margin: .2rem 0 1rem !important; }
 .ca-x-wg-detail-4 { margin-bottom: 1.25rem !important; background: #fafafa !important; }
 .ca-x-wg-list-1 { margin-top: .6rem !important; }
+
+/* AG overview */
+.ag-overview-section { margin-top: 1.5rem; }
+.ag-overview-group { padding: 0.75rem 0; border-top: 1px solid #ddd; }
+#ag-overview-search { width: 16rem; max-width: 100%; }
+.ag-overview-group h3 { font-weight: 600; margin-bottom: 0.35rem; }
+.ag-overview-members { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.ag-overview-section[hidden], .ag-overview-group[hidden], .ag-overview-members li[hidden] { display: none; }
