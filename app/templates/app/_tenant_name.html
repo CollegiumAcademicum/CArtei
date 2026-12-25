@@ -1,0 +1,4 @@
+{% load tenant_extras %}{% comment %}
+A person's name as a link, with the real name behind it. Expects `tenant` and
+`show_realname` (app.views._shared.shows_realname).
+{% endcomment %}{% tenant_link tenant %}{% if show_realname and tenant.preferred_name %} <span class="ca-tl-muted">({{ tenant.first_name }} {{ tenant.last_name }})</span>{% endif %}

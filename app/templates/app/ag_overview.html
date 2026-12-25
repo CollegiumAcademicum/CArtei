@@ -23,7 +23,7 @@
         <span class="ca-small ca-muted">{% if group.description %}{{ group.cn }} · {% endif %}{% blocktranslate count n=group.members|length %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span></h3>
       <ul class="ag-overview-members">
         {% for m in group.members %}
-        <li data-name="{{ m.name }}">{% if m.tenant %}{% tenant_link m.tenant %}{% else %}{{ m.name }}{% endif %}{% if m.manager %} <span title="{% translate 'verwaltet die Gruppe' %}">★</span>{% endif %}</li>
+        <li data-name="{{ m.name }}{% if show_realname %} {{ m.tenant.first_name }} {{ m.tenant.last_name }}{% endif %}">{% if m.tenant %}{% include "app/_tenant_name.html" with tenant=m.tenant %}{% else %}{{ m.name }}{% endif %}{% if m.manager %} <span title="{% translate 'verwaltet die Gruppe' %}">★</span>{% endif %}</li>
         {% endfor %}
       </ul>
     </div>
@@ -36,8 +36,14 @@
     <div class="ag-overview-group" data-group="">
       <p class="ca-small ca-muted">{% blocktranslate trimmed count n=without_group|length %}{{ n }} Person mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% plural %}{{ n }} Personen mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% endblocktranslate %}</p>
       <ul class="ag-overview-members">
-        {% for t in without_group %}<li data-name="{{ t|display }}">{% tenant_link t %}</li>{% endfor %}
+        {% for t in without_group %}<li data-name="{{ t|display }}{% if show_realname %} {{ t.first_name }} {{ t.last_name }}{% endif %}">{% include "app/_tenant_name.html" with tenant=t %}</li>{% endfor %}
       </ul>
+      {% if without_group_no_room %}
+      <label class="ca-small ag-overview-toggle"><input type="checkbox" id="ag-overview-no-room" autocomplete="off"> {% blocktranslate trimmed count n=without_group_no_room|length %}auch {{ n }} Person ohne Zimmerbelegung anzeigen, z. B. Ausgezogene{% plural %}auch {{ n }} Personen ohne Zimmerbelegung anzeigen, z. B. Ausgezogene{% endblocktranslate %}</label>
+      <ul class="ag-overview-members" id="ag-overview-no-room-list" hidden>
+        {% for t in without_group_no_room %}<li data-name="{{ t|display }}{% if show_realname %} {{ t.first_name }} {{ t.last_name }}{% endif %}">{% include "app/_tenant_name.html" with tenant=t %}</li>{% endfor %}
+      </ul>
+      {% endif %}
     </div>
   </section>
   {% endif %}
