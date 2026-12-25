@@ -119,6 +119,7 @@ RESOURCE_SECTIONS = [
         _f("engagement_results", _("AG-Abfrage-Ergebnisse"), _OWN_CLUSTER_ADMIN, _NONE),
         _f("abfragen_manage", _("AG-Abfragen anlegen und löschen"), _NONE, _CLUSTER_ADMIN),
         _f("ag_ratings_all", _("Engagement-Eintragungen aller AGs (AG-Mitglieder: die eigene AG)"), _CLUSTER_ADMIN, _ADMIN),
+        _f("ag_without_group", _("AG-Übersicht: Bewohnende ohne AG, Initiative oder Gremium"), _CLUSTER_ADMIN, _NONE),
         _f("cluster_notes", _("Cluster-Notizen"), _CLUSTER_ADMIN, _CLUSTER_ADMIN),
     ]),
 ]

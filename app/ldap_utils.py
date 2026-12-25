@@ -272,6 +272,35 @@ def list_self_service_groups() -> list[dict]:
     )
 
 
+def list_working_groups() -> list[dict]:
+    """Every ag.* / gr.* / in.* group as {"cn", "description", "members"}, sorted by
+    cn. Members (nested ones included) are _parse() dicts plus "manager": may this
+    person manage the group in FreeIPA. Raises ldap.LDAPError."""
+    conn = _connect()
+    groups = {}
+    for dn, a in conn.search_s(
+        settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
+        "(|(cn=ag.*)(cn=gr.*)(cn=in.*))", ["cn", "description", "memberManager"],
+    ):
+        if dn:
+            groups[dn.lower()] = {
+                "cn": a["cn"][0].decode(),
+                "description": a.get("description", [b""])[0].decode(),
+                "managers": {m.decode().lower() for m in a.get("memberManager", [])},
+                "members": [],
+            }
+    # One search for all people instead of one per group.
+    for dn, a in conn.search_s(
+        settings.LDAP_USER_SEARCH_BASE, ldap.SCOPE_SUBTREE, "(memberOf=*)", [*_ATTRS, "memberOf"],
+    ):
+        if not dn:
+            continue
+        for group_dn in a.get("memberOf", []):
+            if group := groups.get(group_dn.decode().lower()):
+                group["members"].append({**_parse(a), "manager": dn.lower() in group["managers"]})
+    return sorted(groups.values(), key=lambda g: g["cn"])
+
+
 def user_memberships(uid: str) -> tuple[set[str], set[str]]:
     """(all, direct) group cns of a user, read fresh. `all` is memberOf, which
     includes nested memberships just like the Keycloak groups claim; `direct` are

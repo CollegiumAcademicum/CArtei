@@ -3,11 +3,13 @@
 write-verify-log step also used by the engagement check (app.views.abfragen).
 Every failure is logged and reported; the UI only ever shows LDAP's re-read."""
 import logging
+from datetime import date
 from typing import Literal
 
 import ldap
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.utils.timezone import now
 from django.utils.translation import gettext as _, gettext_lazy
@@ -16,6 +18,9 @@ from django.views.decorators.http import require_GET, require_POST
 from app import ldap_utils
 from app.auth import ag_group_names, rights_group_cns, sync_user_groups
 from app.models import AGMembershipAction, AGMembershipEvent, Tenant
+from app.residency import has_active_assignment
+from app.tenant_access import can_see, global_roles
+from app.views._shared import display
 
 logger = logging.getLogger(__name__)
 
@@ -173,3 +178,45 @@ def ag_membership(request):
         "html": ag_tags_html(request, direct),
         "message": (_("%(cn)s beigetreten") if action == "join" else _("%(cn)s verlassen")) % {"cn": cn},
     })
+
+
+OVERVIEW_SECTIONS = (("ag.", gettext_lazy("AGs")), ("in.", gettext_lazy("Initiativen")), ("gr.", gettext_lazy("Gremien")))
+
+
+def active_tenants():
+    return Tenant.objects.filter(has_active_assignment(date.today()))
+
+
+@login_required
+@require_GET
+def ag_overview(request):
+    """Who is in which AG, Initiative or Gremium, read live from FreeIPA. Names link
+    to the person's record; accounts without one are plain text."""
+    try:
+        groups = ldap_utils.list_working_groups()
+    except ldap.LDAPError:
+        logger.exception("AG overview: reading groups failed")
+        return render(request, "app/ag_overview.html", {"error": _UNREADABLE}, status=502)
+
+    in_a_group = {m["username"] for g in groups for m in g["members"]}
+    tenants = {t.intranet_username: t for t in Tenant.objects.filter(intranet_username__in=in_a_group)}
+
+    def member(m):
+        tenant = tenants.get(m["username"])
+        name = display(tenant) if tenant else f"{m['first_name']} {m['last_name']}".strip() or m["username"]
+        return {"tenant": tenant, "name": name, "manager": m["manager"]}
+
+    sections = [
+        {"label": label, "groups": [
+            {**g, "members": sorted(map(member, g["members"]), key=lambda m: m["name"].casefold())}
+            for g in groups if g["cn"].startswith(prefix)
+        ]}
+        for prefix, label in OVERVIEW_SECTIONS
+    ]
+    without_group = None
+    if can_see(global_roles(request.user), "ag_without_group"):
+        without_group = sorted(
+            (t for t in active_tenants() if t.intranet_username not in in_a_group),
+            key=lambda t: display(t).casefold(),
+        )
+    return render(request, "app/ag_overview.html", {"sections": sections, "without_group": without_group})

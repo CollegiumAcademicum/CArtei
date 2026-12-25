@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CArtei\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:05-0600\n"
+"POT-Creation-Date: 2026-12-25 16:34-0600\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -491,6 +491,9 @@ msgid ""
 "erscheinen oder verschwinden."
 msgstr ""
 "After a change, Nextcloud folders can take a while to appear or disappear."
+
+msgid "Alle AGs und ihre Mitglieder"
+msgstr "All AGs and their members"
 
 msgid "Foto"
 msgstr "Photo"
@@ -1094,6 +1097,54 @@ msgstr "Act as another user to see their view. Every impersonation is logged."
 
 msgid "Person übernehmen"
 msgstr "Impersonate user"
+
+msgid "AGs und Gruppen"
+msgstr "AGs and groups"
+
+msgid "Zum Dashboard"
+msgstr "To the dashboard"
+
+msgid "Name oder Gruppe suchen …"
+msgstr "Search name or group …"
+
+msgid "Name oder Gruppe suchen"
+msgstr "Search name or group"
+
+msgid ""
+"★ verwaltet die Gruppe. Beitreten und verlassen kannst du AGs und "
+"Initiativen auf dem Dashboard unter „Meine AGs“."
+msgstr ""
+"★ manages the group. You can join and leave AGs and initiatives on the "
+"dashboard under “My AGs”."
+
+#, python-format
+msgid "%(n)s Person"
+msgid_plural "%(n)s Personen"
+msgstr[0] "%(n)s person"
+msgstr[1] "%(n)s people"
+
+msgid "verwaltet die Gruppe"
+msgstr "manages the group"
+
+msgid "Ohne AG, Initiative oder Gremium"
+msgstr "Without AG, initiative or Gremium"
+
+#, python-format
+msgid ""
+"%(n)s Person mit laufender Zimmerbelegung. Nur für Cluster und Admins "
+"sichtbar."
+msgid_plural ""
+"%(n)s Personen mit laufender Zimmerbelegung. Nur für Cluster und Admins "
+"sichtbar."
+msgstr[0] ""
+"%(n)s person with a current room assignment. Only visible to the Cluster and"
+" admins."
+msgstr[1] ""
+"%(n)s people with a current room assignment. Only visible to the Cluster and"
+" admins."
+
+msgid "Nichts gefunden."
+msgstr "Nothing found."
 
 msgid "Hauptnavigation"
 msgstr "Main navigation"
@@ -2265,12 +2316,6 @@ msgstr "AG"
 msgid "Kein Engagement erfasst."
 msgstr "No engagement recorded."
 
-#, python-format
-msgid "%(n)s Person"
-msgid_plural "%(n)s Personen"
-msgstr[0] "%(n)s person"
-msgstr[1] "%(n)s people"
-
 msgid "Ansicht & Spalten"
 msgstr "View & columns"
 
@@ -2605,6 +2650,9 @@ msgstr "Create and delete working-group surveys"
 
 msgid "Engagement-Eintragungen aller AGs (AG-Mitglieder: die eigene AG)"
 msgstr "Engagement ratings of all working groups (members: their own)"
+
+msgid "AG-Übersicht: Bewohnende ohne AG, Initiative oder Gremium"
+msgstr "AG overview: residents without an AG, initiative or Gremium"
 
 msgid "Cluster-Notizen"
 msgstr "Cluster notes"
