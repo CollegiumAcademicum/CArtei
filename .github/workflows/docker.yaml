@@ -2,7 +2,7 @@ name: Test, build and push Docker image
 
 on:
   push:
-    branches: [main]
+    branches: [main, test]  # test: staging, main: prod
   pull_request:
   workflow_dispatch:
 
@@ -61,9 +61,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Short commit SHA
-        id: sha
-        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      # main -> :latest and :<sha> (prod), test -> :test and :test-<sha> (staging).
+      - name: Image tags
+        id: tags
+        env:
+          IMAGE: ghcr.io/collegiumacademicum/cartei-web
+        run: |
+          short="${GITHUB_SHA::7}"
+          case "$GITHUB_REF" in
+            refs/heads/main) moving=latest pinned="$short" cache=buildcache ;;
+            refs/heads/test) moving=test pinned="test-$short" cache=buildcache-test ;;
+            *) echo "No image for $GITHUB_REF" >&2; exit 1 ;;
+          esac
+          {
+            echo "short=$short"
+            echo "tags=$IMAGE:$moving,$IMAGE:$pinned"
+            echo "cache=$IMAGE:$cache"
+          } >> "$GITHUB_OUTPUT"
 
       # :<sha> stays pullable for rollbacks; the app shows it at /version/.
       - name: Build and push
@@ -71,12 +85,11 @@ jobs:
         with:
           context: .
           push: true
-          build-args: GIT_SHA=${{ steps.sha.outputs.short }}
-          tags: |
-            ghcr.io/collegiumacademicum/cartei-web:latest
-            ghcr.io/collegiumacademicum/cartei-web:${{ steps.sha.outputs.short }}
+          build-args: GIT_SHA=${{ steps.tags.outputs.short }}
+          tags: ${{ steps.tags.outputs.tags }}
           # Layer cache in the same registry as the image: unchanged layers (TeX
           # Live is ~900 MB) are mounted server-side instead of being downloaded
           # from the Actions cache and pushed again on every build.
-          cache-from: type=registry,ref=ghcr.io/collegiumacademicum/cartei-web:buildcache
-          cache-to: type=registry,ref=ghcr.io/collegiumacademicum/cartei-web:buildcache,mode=max
+          # Separate per branch, so nothing built on test ends up in a prod image.
+          cache-from: type=registry,ref=${{ steps.tags.outputs.cache }}
+          cache-to: type=registry,ref=${{ steps.tags.outputs.cache }},mode=max
