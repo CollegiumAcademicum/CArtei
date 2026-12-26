@@ -6,7 +6,7 @@
 
   <div class="ca-card ca-dash-profile">
     <h2 class="ca-h2">
-      {% if tenant %}<a href="{% url 'tenant_detail' tenant.pk %}">{% translate "Mein Profil" %}</a>{% else %}{% translate "Mein Profil" %}{% endif %}
+      {% if tenant and features.tenants %}<a href="{% url 'tenant_detail' tenant.pk %}">{% translate "Mein Profil" %}</a>{% else %}{% translate "Mein Profil" %}{% endif %}
     </h2>
     <p class="has-text-weight-semibold">
       {% if tenant %}
@@ -18,11 +18,16 @@
     {% if tenant.pronouns %}
       <p class="ca-small ca-muted">{{ tenant.pronouns }}</p>
     {% endif %}
+    {% if features.ag_selfservice %}
     {{ ag_tags_html }}
     <script src="{% static 'app/ag_tags.js' %}"></script>
+    {% elif features.ag_overview %}
+    <p class="ca-small mt-2"><a href="{% url 'ag_overview' %}">{% translate "Alle AGs und ihre Mitglieder" %} →</a></p>
+    {% endif %}
   </div>
 
   <div class="ca-dash-main">
+    {% if features.statistics %}
     <div class="ca-stat-grid">
       <div class="ca-stat-card">
         <div class="ca-stat-value">{{ flinta_quote }}%</div>
@@ -49,7 +54,8 @@
         </div>
       </div>
     </div>
-    {% if ag_status_groups %}
+    {% endif %}
+    {% if features.abfragen and ag_status_groups %}
       <div class="ca-card">
         <h2 class="ca-h2">{% translate "AG-Status" %}</h2>
         {% for group in ag_status_groups %}
@@ -65,7 +71,8 @@
         {% endfor %}
       </div>
     {% endif %}
-    {% if active_abfragen %}
+    {% if not features.abfragen %}
+    {% elif active_abfragen %}
       <div class="ca-card">
         <h2 class="ca-h2"><a href="{% url 'abfragen_list' %}">{% translate "Engagement-Abfragen" %}</a></h2>
         {% for abfrage in active_abfragen %}

@@ -6,6 +6,8 @@ from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
 from dotenv import load_dotenv
 
+from app.features import parse_features
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=False)
 
@@ -20,6 +22,9 @@ if not DEBUG and SECRET_KEY == _INSECURE_KEY:
 CARTEI_ENV = os.environ.get("CARTEI_ENV") or "production"
 if CARTEI_ENV not in ("production", "staging"):
     raise ImproperlyConfigured(f"CARTEI_ENV must be production or staging, not {CARTEI_ENV!r}.")
+
+# The launched parts, comma-separated, or "all" (app/features.py). Empty = none.
+CARTEI_FEATURES = parse_features(os.environ.get("CARTEI_FEATURES", ""))
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
@@ -41,6 +46,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mozilla_django_oidc.middleware.SessionRefresh",
+    "app.middleware.FeatureMiddleware",
     "app.middleware.ImpersonationMiddleware",
     "app.middleware.TenantLocaleMiddleware",
     "app.middleware.RequiredProfileSetupMiddleware",
@@ -65,6 +71,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "app.context_processors.privileged",
                 "app.context_processors.version",
+                "app.context_processors.features",
             ],
         },
     }

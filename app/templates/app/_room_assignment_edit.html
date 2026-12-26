@@ -90,11 +90,13 @@ onto the assignment and provides the choice lists + can_fix_damages).{% endcomme
         {{ aform.sublet_of_tenant }}
         {% if aform.sublet_of_tenant.errors %}<div class="ca-danger ca-small">{{ aform.sublet_of_tenant.errors }}</div>{% endif %}
       </div>
+      {% if features.deposit %}
       <div class="ca-field">
         <span class="ca-field-label">{% translate "Kaution IBAN" %}</span>
         {{ aform.deposit_iban }}
         {% if aform.deposit_iban.errors %}<div class="ca-danger ca-small">{{ aform.deposit_iban.errors }}</div>{% endif %}
       </div>
+      {% endif %}
     </div>
   </div>
   {% endif %}

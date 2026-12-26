@@ -5,6 +5,7 @@ from itertools import groupby
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.sessions.models import Session
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import F, OuterRef, Subquery, JSONField
 from django.http import HttpResponseBadRequest
@@ -15,6 +16,7 @@ from django.views.decorators.http import require_POST
 
 from app import ldap_utils
 from app.decorators import require_group
+from app.features import feature_on
 from app.forms import GmbhGeschaeftsfuehrungMemberForm, GmbhZeichnungsberechtigungForm
 from app.history import live_snapshot
 from app.models import (
@@ -46,6 +48,8 @@ GF_EDITOR_GROUPS = ("admins", "cartei_gmbh")
 def admin_portal(request):
     # GmbH members only get the Geschäftsführung editor out of the portal.
     if not request.user.groups.filter(name="admins").exists():
+        if not feature_on("gmbh"):
+            raise PermissionDenied
         return redirect("geschaeftsfuehrung")
     total = Tenant.objects.count()
     living = Tenant.objects.filter(has_active_assignment(date.today()))

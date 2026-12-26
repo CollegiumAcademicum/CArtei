@@ -3,6 +3,7 @@ from collections import namedtuple
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
+from app.features import feature_on, item_feature
 from app.models import DocumentType
 
 Field = namedtuple("Field", "name label visible_to editable_by")
@@ -151,31 +152,40 @@ def viewer_roles(user, tenant, current_tenant) -> set[str]:
     return roles
 
 
-def visible_fields(roles: set[str]) -> set[str]:
-    if "admin" in roles:
-        return {f.name for f in _ALL_VISIBLE_FIELDS}
-    r = frozenset(roles)
-    return {f.name for f in _ALL_VISIBLE_FIELDS if r & f.visible_to}
-
-
 _ITEMS = {f.name: f for f in _ALL_VISIBLE_FIELDS}
+_ITEM_FEATURE = {f.name: item_feature(s.key, f.name) for s in RESOURCE_SECTIONS for f in s.fields}
+
+
+def _live(item: str) -> bool:
+    """False if the item belongs to a part of CArtei that is off (app/features.py):
+    then nobody sees or uses it, admins included."""
+    part = _ITEM_FEATURE.get(item)
+    return part is None or feature_on(part)
+
+
+def visible_fields(roles: set[str]) -> set[str]:
+    r = frozenset(roles)
+    return {f.name for f in _ALL_VISIBLE_FIELDS if ("admin" in r or r & f.visible_to) and _live(f.name)}
 
 
 def document_readers(document_type: str) -> frozenset:
     """Roles that may read this document type (no admin shortcut: admin is listed)."""
+    if not feature_on("documents"):
+        return _NONE
     f = _ITEMS.get(f"document_{document_type}")
     return f.visible_to if f else _OWN_MV_ADMIN
 
 
 def can_see(roles: set[str], item: str) -> bool:
     """May see this field/resource. Admins see everything (like visible_fields)."""
-    return "admin" in roles or bool(frozenset(roles) & _ITEMS[item].visible_to)
+    allowed = _ITEMS[item].visible_to
+    return _live(item) and ("admin" in roles or bool(frozenset(roles) & allowed))
 
 
 def can_edit(roles: set[str], item: str) -> bool:
     """May change it / use the action. Exactly the roles in editable_by: no admin
     shortcut, so the matrix shows the truth (granting clearance is granter-only)."""
-    return bool(frozenset(roles) & _ITEMS[item].editable_by)
+    return bool(frozenset(roles) & _ITEMS[item].editable_by) and _live(item)
 
 
 def editable_fields(roles: set[str]) -> set[str]:

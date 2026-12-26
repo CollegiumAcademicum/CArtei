@@ -3,11 +3,13 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
+from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
 
+from app.features import CORE_URLS, URL_FEATURES, feature_on
 from app.models import Tenant
 from app.profile_setup import profile_setup_required, resident_for_user
 
@@ -34,6 +36,24 @@ def _set_audit_actor(conn, username: str, source: str = "HUMAN") -> None:
     with conn.cursor() as c:
         c.execute("SELECT set_config('cartei.changed_by', %s, true)", [username])
         c.execute("SELECT set_config('cartei.change_source', %s, true)", [source])
+
+
+class FeatureMiddleware:
+    """404 for every part of CArtei that isn't switched on here (app/features.py)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        name = request.resolver_match.url_name
+        if name is None or name in CORE_URLS:
+            return None
+        if name not in URL_FEATURES or not feature_on(URL_FEATURES[name]):
+            raise Http404(f"{name} is not switched on")
+        return None
 
 
 class ImpersonationMiddleware:
@@ -70,7 +90,7 @@ class RequiredProfileSetupMiddleware:
     def __call__(self, request):
         request.profile_setup_tenant = None
         request.profile_setup_required = False
-        tenant = resident_for_user(request.user)
+        tenant = resident_for_user(request.user) if feature_on("profile_setup") else None
         if tenant is not None:
             request.profile_setup_tenant = tenant
             request.profile_setup_required = profile_setup_required(tenant)

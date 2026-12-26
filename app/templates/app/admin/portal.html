@@ -5,6 +5,7 @@
 <div class="ca-card">
   <h1 class="ca-h1">{% translate "Admin-Portal" %}</h1>
 
+  {% if features.statistics %}
   <div class="ca-stat-grid ca-x-portal-1">
     <div class="ca-stat-card">
       <div class="ca-stat-value">{{ flinta_quote }}%</div>
@@ -31,6 +32,7 @@
       </div>
     </div>
   </div>
+  {% endif %}
 
   <h2 class="ca-h2">{% translate "Berechtigungen" %}</h2>
   <p class="ca-muted mb-4">{% translate "Übersicht, welche Rollen welche Felder sehen und bearbeiten dürfen." %}</p>
@@ -41,10 +43,12 @@
   <p class="ca-muted mb-4">{% translate "Wer hat wann was geändert oder gelöscht." %}</p>
   <a href="{% url 'audit_log' %}" class="ca-button-outline">{% translate "Protokoll ansehen" %}</a>
 
+  {% if features.gmbh %}
   <hr class="ca-divider">
   <h2 class="ca-h2">{% translate "Geschäftsführung" %}</h2>
   <p class="ca-muted mb-4">{% translate "Wer wann zur Geschäftsführung der GmbH gehört(e) und wer für die GmbH unterschreiben darf — Quelle für die Namen auf offiziellen Dokumenten und die Unterschriftsprüfung." %}</p>
   <a href="{% url 'geschaeftsfuehrung' %}" class="ca-button-outline">{% translate "Geschäftsführung bearbeiten" %}</a>
+  {% endif %}
 
   <hr class="ca-divider">
   <h2 class="ca-h2">LDAP-Sync</h2>

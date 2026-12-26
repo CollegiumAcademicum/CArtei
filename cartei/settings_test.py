@@ -3,10 +3,13 @@ from pathlib import Path
 
 from django.utils.csp import CSP
 
+from app.features import parse_features
+
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 SECRET_KEY = "test-secret-key-not-for-production"
 DEBUG = True
 CARTEI_ENV = "production"
+CARTEI_FEATURES = parse_features("all")
 ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -23,6 +26,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mozilla_django_oidc.middleware.SessionRefresh",
+    "app.middleware.FeatureMiddleware",
     "app.middleware.ImpersonationMiddleware",
     "app.middleware.TenantLocaleMiddleware",
     "app.middleware.RequiredProfileSetupMiddleware",
@@ -40,7 +44,9 @@ TEMPLATES = [
                 "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "app.context_processors.privileged",
                 "app.context_processors.version",
+                "app.context_processors.features",
             ],
         },
     }
