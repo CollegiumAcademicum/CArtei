@@ -44,6 +44,7 @@ TEMPLATES = [
                 "django.template.context_processors.csp",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "app.context_processors.privileged",
                 "app.context_processors.version",
                 "app.context_processors.features",
             ],

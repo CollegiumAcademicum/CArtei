@@ -325,6 +325,7 @@ def tenant_create(request: HttpRequest):
         form = TenantCreateForm(request.POST)
         if form.is_valid():
             if form.cleaned_data.get("create_ldap_account"):
+                result = None
                 with transaction.atomic():
                     tenant = form.save()
                     try:
@@ -337,7 +338,8 @@ def tenant_create(request: HttpRequest):
                             form.add_error("email", gettext("Diese E-Mail-Adresse wird bereits im Intranet verwendet."))
                         else:
                             form.add_error("email", gettext("Intranet-Account konnte nicht angelegt werden: %(exc)s") % {"exc": exc})
-                        return render(request, "app/tenant_create.html", {"form": form})
+                if result is None:  # outside the rolled-back block: the page needs the database
+                    return render(request, "app/tenant_create.html", {"form": form})
 
                 try:
                     send_welcome_email(tenant, result.uid, result.temp_password)

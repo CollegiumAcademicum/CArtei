@@ -155,10 +155,12 @@
               {{ r.cform.sublet_of_tenant }}
               {% if r.cform.sublet_of_tenant.errors %}<div class="ca-danger ca-small">{{ r.cform.sublet_of_tenant.errors }}</div>{% endif %}
             </div>
+            {% if features.deposit %}
             <div class="ca-field">
               <span class="ca-field-label">{% translate "Kaution IBAN" %}</span>
               {{ r.cform.deposit_iban }}
             </div>
+            {% endif %}
           </div>
           <div class="mt-3">
             <button type="submit" class="ca-button ca-button-sm">{% translate "Zuordnen" %}</button>

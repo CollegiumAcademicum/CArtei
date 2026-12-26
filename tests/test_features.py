@@ -13,6 +13,7 @@ from django.utils import timezone
 import app.urls
 import cartei.urls
 from app import ldap_utils
+from app.forms import TenantRoomAssignmentForm
 from app.features import CORE_URLS, FEATURES, URL_FEATURES, feature_on, parse_features
 from app.models import (
     WG, AGAbfrage, AGAbfrageResult, Building, EntityHistory, Room, RoomDamage, Tenant, TenantRoomAssignment,
@@ -145,7 +146,7 @@ def _check_pages(client, pages):
         if not _on(name):
             continue
         url = reverse(name) + arg if isinstance(arg, str) else reverse(name, args=[arg])
-        r = client.get(url)
+        r = client.get(url, follow=True)
         assert r.status_code in (200, 403), url
         for link in re.findall(r'(?:href|action|src|data-[a-z-]*url)="(/[^"?#]*)', r.content.decode()):
             if link.startswith("/static/"):
@@ -164,7 +165,7 @@ def _without(off):
     return frozenset(on)
 
 
-@pytest.mark.parametrize("groups", [["admins"], []])
+@pytest.mark.parametrize("groups", [["admins"], [], ["cartei_gmbh"], ["ag.mietverwaltung"], ["gr.cluster"]])
 @pytest.mark.parametrize("on", [LIVE, frozenset(), *(_without(f) for f in FEATURES)], ids=["live", "none", *FEATURES])
 def test_no_link_leads_to_a_part_that_is_off(client, page_data, settings, on, groups):
     settings.CARTEI_FEATURES = on
@@ -213,3 +214,41 @@ def test_residents_see_no_damages_when_off(client, page_data, settings, groups):
     for p in pages:
         page = client.get(p).content.decode()
         assert "Kratzer im Boden" not in page and "Schäden" not in page
+
+
+def test_gmbh_members_get_403_not_a_dead_redirect(client, page_data, live_only):
+    _login(client, "cartei_gmbh")
+    assert client.get(reverse("admin_portal")).status_code == 403
+
+
+def test_no_deposit_data_when_deposit_is_off(client, page_data, settings):
+    TenantRoomAssignment.objects.update(deposit_iban="DE00 1234", deposit_amount=500)
+    _login(client, "admins")
+    pages = [reverse(n, args=[page_data[n]]) for n in ("tenant_detail", "wg_detail")]
+    assert all("DE00 1234" in client.get(p).content.decode() for p in pages)
+    settings.CARTEI_FEATURES = _without("deposit")
+    for p in pages:
+        page = client.get(p).content.decode()
+        assert "DE00 1234" not in page and "Kaution" not in page
+    # saving the rest of the assignment keeps the stored values
+    a = TenantRoomAssignment.objects.get()
+    form = TenantRoomAssignmentForm({"room": a.room_id, "moved_in": a.moved_in, "deposit_iban": "neu"}, instance=a)
+    assert form.is_valid(), form.errors
+    form.save()
+    a.refresh_from_db()
+    assert (a.deposit_iban, a.deposit_amount) == ("DE00 1234", 500)
+
+
+def test_engagement_section_makes_no_claim_when_off(client, page_data, settings):
+    settings.CARTEI_FEATURES = _without("abfragen")
+    _login(client, "admins")
+    page = client.get(reverse("tenant_detail", args=[page_data["tenant_detail"]])).content.decode()
+    assert 'id="cluster-notes"' in page and "Kein Engagement erfasst" not in page
+
+
+def test_overview_hint_only_with_self_service(client, page_data, settings):
+    _login(client)
+    assert "„Meine AGs“" in client.get(reverse("ag_overview")).content.decode()
+    settings.CARTEI_FEATURES = frozenset({"ag_overview"})
+    page = client.get(reverse("ag_overview")).content.decode()
+    assert "„Meine AGs“" not in page and "★ verwaltet die Gruppe." in page
