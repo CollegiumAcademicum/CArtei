@@ -204,7 +204,7 @@ def ag_overview(request):
     def member(m):
         tenant = tenants.get(m["username"])
         name = display(tenant) if tenant else f"{m['first_name']} {m['last_name']}".strip() or m["username"]
-        return {"tenant": tenant, "name": name, "manager": m["manager"]}
+        return {"tenant": tenant, "name": name, "username": m["username"], "manager": m["manager"]}
 
     sections = [
         {"label": label, "groups": [

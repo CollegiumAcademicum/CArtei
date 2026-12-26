@@ -94,6 +94,11 @@ def test_real_name_like_in_the_tenant_list(client, people, group, sees):
         assert "Lea Lieblingsname" in html
         assert ("(Lea Amtlich)" in html) is sees
     assert ("Amtlich" in overview) is sees  # not in the search data either
+    # usernames contain the real name, so the same people see them
+    main = overview[overview.index('class="ag-overview-section"'):]
+    for username in ("lea_test", "ohne_akte"):
+        assert (f"({username})" in main) is sees
+        assert (username in main) is sees
 
 
 def test_ldap_error_is_shown_not_an_empty_list(client, people, monkeypatch):
@@ -127,6 +132,7 @@ def test_list_working_groups(monkeypatch, settings):
             return [("uid=lea,cn=users,dc=x", {"uid": [b"lea"], "givenName": [b"Lea"], "sn": [b"T"],
                                                "memberOf": [b"cn=AG.Garten,cn=groups,dc=x", b"cn=wg.3.10,cn=groups,dc=x"]}),
                     ("uid=sam,cn=users,dc=x", {"uid": [b"sam"], "memberOf": [b"cn=ag.garten,cn=groups,dc=x", b"cn=in.kino,cn=groups,dc=x"]}),
+                    ("uid=bot,cn=users,dc=x", {"uid": [b"bot"], "memberOf": [b"cn=ag.garten,cn=groups,dc=x", b"cn=Service_Accounts,cn=groups,dc=x"]}),
                     (None, ["ldap://referral"])]
 
     monkeypatch.setattr(ldap_utils, "_connect", Conn)
