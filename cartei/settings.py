@@ -46,6 +46,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mozilla_django_oidc.middleware.SessionRefresh",
+    "app.middleware.FeatureMiddleware",
     "app.middleware.ImpersonationMiddleware",
     "app.middleware.TenantLocaleMiddleware",
     "app.middleware.RequiredProfileSetupMiddleware",
