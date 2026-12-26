@@ -11,6 +11,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from app import ldap_utils
+from app.auth import sync_user_groups
+from app.middleware import IMPERSONATION_GROUP
 from app.models import AGMembershipEvent, Tenant, VertraulichkeitserklaerungDocument
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -117,3 +119,13 @@ def test_clearance_grant_says_why_before_the_passkey(client, admin, staging, mon
     r = client.post(reverse("clearance_grant", args=[tenant.pk, doc.pk]), {"confirm_name": "Lea Test"}, follow=True)
     assert r.redirect_chain[0][0].startswith(tenant.get_absolute_url())
     assert "Staging" in r.content.decode().split('class="ca-messages"')[1][:600]
+
+
+@pytest.mark.parametrize("env, expected", [
+    ("staging", {"ag.garten", "admins", IMPERSONATION_GROUP}), ("production", {"ag.garten"})])
+def test_everyone_is_admin_on_staging_only(db, settings, env, expected):
+    """Whoever may log in has the clearance; on staging that is enough to try everything."""
+    settings.CARTEI_ENV = env
+    user = User.objects.create_user(username="tester")
+    sync_user_groups(user, {"ag.garten", "confidentiality_clearance"})
+    assert set(user.groups.values_list("name", flat=True)) == expected
