@@ -84,6 +84,23 @@ CORE_URLS = frozenset({
     "oidc_authentication_init", "oidc_logout", "dev_login",
 })
 
+# Which part a rights item (app/tenant_access.py) belongs to: by item, else by its
+# section. Profile fields belong to no part: names are needed everywhere.
+_SECTION_PARTS = {
+    "tenants": "tenants", "rooms": "rooms", "deposit": "deposit", "documents": "documents",
+    "document_read": "documents", "clearance": "documents", "proofs": "enrollment_proofs",
+    "engagement": "abfragen",
+}
+_ITEM_PARTS = {
+    "notes_mietverwaltung": "notes", "room_assignment_notes": "notes", "cluster_notes": "notes",
+    "damages": "damages", "handover_conduct": "handover", "wohnungsgeberbescheinigung": "documents",
+    "ag_without_group": "ag_overview",
+}
+
+
+def item_feature(section_key: str, item: str) -> str | None:
+    return _ITEM_PARTS.get(item) or _SECTION_PARTS.get(section_key)
+
 
 def parse_features(raw: str) -> frozenset[str]:
     """The setting's value ("all" or a comma-separated list) as a set. A typo or a

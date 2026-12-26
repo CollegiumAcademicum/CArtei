@@ -40,7 +40,7 @@
       <tr>
         <td class="ca-audit-nowrap" title="{{ e.h.changed_at|date:'Y-m-d H:i:s' }}">{{ e.h.changed_at|date:"Y-m-d H:i" }}</td>
         <td class="ca-audit-nowrap" data-label="Eintrag">
-          {% if e.h.entity_type == "tenant" %}<a href="{% url 'tenant_detail' e.h.entity_id %}">tenant #{{ e.h.entity_id }}</a>
+          {% if e.h.entity_type == "tenant" and features.tenants %}<a href="{% url 'tenant_detail' e.h.entity_id %}">tenant #{{ e.h.entity_id }}</a>
           {% else %}<a href="?type={{ e.h.entity_type|urlencode }}&id={{ e.h.entity_id }}">{{ e.h.entity_type }} #{{ e.h.entity_id }}</a>{% endif %}
         </td>
         <td data-label="Von">{{ e.h.changed_by }} <span class="ca-tl-muted">({{ e.h.change_source }})</span></td>

@@ -1,17 +1,23 @@
 """Feature switches (CARTEI_FEATURES): a part that is off is 404 and linked nowhere."""
+import html
+import re
 import uuid
 from datetime import date, timedelta
 
 import pytest
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ImproperlyConfigured
-from django.urls import reverse
+from django.urls import resolve, reverse
+from django.utils import timezone
 
 import app.urls
 import cartei.urls
 from app import ldap_utils
 from app.features import CORE_URLS, FEATURES, URL_FEATURES, feature_on, parse_features
-from app.models import WG, Building, Room, Tenant, TenantRoomAssignment
+from app.models import (
+    WG, AGAbfrage, AGAbfrageResult, Building, EntityHistory, Room, RoomDamage, Tenant, TenantRoomAssignment,
+)
+from app.tenant_access import can_edit, can_see, document_readers, visible_fields
 
 LIVE = frozenset({"ag_selfservice", "ag_overview"})  # what prod starts with
 
@@ -104,3 +110,106 @@ def test_profile_setup_is_only_forced_when_on(client, resident, settings):
     assert client.get(reverse("dashboard")).status_code == 302
     settings.CARTEI_FEATURES = LIVE
     assert client.get(reverse("dashboard")).status_code == 200
+
+
+# --- links and sections inside other pages ------------------------------------
+
+@pytest.fixture
+def page_data(resident):
+    """Something on every page, so that every link is rendered."""
+    Tenant.objects.filter(pk=resident.pk).update(profile_setup_completed_at=timezone.now())
+    a = TenantRoomAssignment.objects.get()
+    survey = AGAbfrage.objects.create(date=date.today(), ends_at=date.today() + timedelta(days=9),
+                                      grace_ends_at=date.today() + timedelta(days=19))
+    AGAbfrageResult.objects.create(abfrage=survey, ag_name="ag.garten", tenant=resident, status="aktiv")
+    RoomDamage.objects.create(room=a.room, line="BODEN_FLECKEN", note="Kratzer im Boden", created_at=timezone.now(), created_by=resident)
+    EntityHistory.objects.create(entity_type="tenant", entity_id=resident.pk, changed_at=timezone.now(),
+                                 changed_by="x", change_source="HUMAN", snapshot={"id": resident.pk})
+    return {
+        "dashboard": "", "landing": "", "ag_overview": "", "admin_portal": "", "audit_log": "", "permission_matrix": "",
+        "session_management": "", "tenant_list": "?residents=all", "tenant_create": "", "wg_list": "", "document_list": "",
+        "abfragen_list": "", "abfrage_new": "", "deposit_tariffs": "", "geschaeftsfuehrung": "", "uebergabe_start": f"?room={a.room_id}",
+        "tenant_detail": resident.pk, "wg_detail": a.room.wg_id, "abfrage_detail": survey.pk, "abfrage_tenants": survey.pk,
+        "deposit_detail": a.pk,
+    }
+
+
+def _on(name):
+    return name in CORE_URLS or feature_on(URL_FEATURES[name])
+
+
+def _check_pages(client, pages):
+    """Every page that is on answers 200 (403 without the right) and links only to parts that are on."""
+    checked = 0
+    for name, arg in pages.items():
+        if not _on(name):
+            continue
+        url = reverse(name) + arg if isinstance(arg, str) else reverse(name, args=[arg])
+        r = client.get(url)
+        assert r.status_code in (200, 403), url
+        for link in re.findall(r'(?:href|action|src|data-[a-z-]*url)="(/[^"?#]*)', r.content.decode()):
+            if link.startswith("/static/"):
+                continue
+            target = resolve(html.unescape(link)).url_name
+            assert target is None or _on(target), f"{url} links to {link}"
+            checked += 1
+    assert checked
+
+
+def _without(off):
+    """Everything on except `off` and whatever needs it."""
+    on = set(FEATURES) - {off}
+    while broken := {f for f in on if FEATURES[f] - on}:
+        on -= broken
+    return frozenset(on)
+
+
+@pytest.mark.parametrize("groups", [["admins"], []])
+@pytest.mark.parametrize("on", [LIVE, frozenset(), *(_without(f) for f in FEATURES)], ids=["live", "none", *FEATURES])
+def test_no_link_leads_to_a_part_that_is_off(client, page_data, settings, on, groups):
+    settings.CARTEI_FEATURES = on
+    parse_features(",".join(on))  # a combination the app would start with
+    _login(client, *groups)
+    _check_pages(client, page_data)
+
+
+def test_dashboard_with_the_live_parts(client, page_data, live_only):
+    _login(client, "admins")
+    page = client.get(reverse("dashboard")).content.decode()
+    assert "Meine AGs" in page and reverse("ag_overview") in page
+    for text in ("FLINTA-Quote", "AG-Status", "Engagement-Abfragen", "Keine aktive Abfrage"):
+        assert text not in page
+    assert "FLINTA-Quote" not in client.get(reverse("admin_portal")).content.decode()
+
+
+def test_overview_link_stays_without_self_service(client, page_data, settings):
+    settings.CARTEI_FEATURES = frozenset({"ag_overview"})
+    _login(client)
+    page = client.get(reverse("dashboard")).content.decode()
+    assert reverse("ag_overview") in page and "Meine AGs" not in page
+
+
+def test_names_are_plain_text_without_profiles(client, page_data, live_only):
+    _login(client, "admins")
+    page = client.get(reverse("ag_overview")).content.decode()
+    assert "Lea Test" in page and "/tenants/" not in page
+
+
+def test_items_of_a_part_that_is_off_are_hidden(settings):
+    settings.CARTEI_FEATURES = _without("damages")
+    assert not can_see({"admin"}, "damages") and not can_edit({"werkstatt"}, "damages")
+    assert "damages" not in visible_fields({"admin"})
+    assert can_see({"admin"}, "enrollment_proofs") and "first_name" in visible_fields({"admin"})
+    settings.CARTEI_FEATURES = _without("documents")
+    assert document_readers("mietvertrag") == frozenset()
+
+
+@pytest.mark.parametrize("groups", [["admins"], []])
+def test_residents_see_no_damages_when_off(client, page_data, settings, groups):
+    _login(client, *groups)
+    pages = [reverse(n, args=[page_data[n]]) for n in ("tenant_detail", "wg_detail")]
+    assert all("Kratzer im Boden" in client.get(p).content.decode() for p in pages)
+    settings.CARTEI_FEATURES = _without("damages")
+    for p in pages:
+        page = client.get(p).content.decode()
+        assert "Kratzer im Boden" not in page and "Schäden" not in page

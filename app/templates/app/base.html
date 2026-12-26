@@ -34,14 +34,14 @@
     <div class="navbar-end">
       {% if not request.profile_setup_required %}
       <a href="{% url 'dashboard' %}" class="navbar-item ca-navbar-admin">Dashboard</a>
-      <a href="{% url 'tenant_list' %}" class="navbar-item ca-navbar-admin">{% translate "Bewohnende" %}</a>
-      <a href="{% url 'wg_list' %}" class="navbar-item ca-navbar-admin">WGs</a>
-      <a href="{% url 'document_list' %}" class="navbar-item ca-navbar-admin">{% translate "Dokumente" %}</a>
-      <a href="{% url 'abfragen_list' %}" class="navbar-item ca-navbar-admin">{% translate "Abfragen" %}</a>
+      {% if features.tenants %}<a href="{% url 'tenant_list' %}" class="navbar-item ca-navbar-admin">{% translate "Bewohnende" %}</a>{% endif %}
+      {% if features.rooms %}<a href="{% url 'wg_list' %}" class="navbar-item ca-navbar-admin">WGs</a>{% endif %}
+      {% if features.documents %}<a href="{% url 'document_list' %}" class="navbar-item ca-navbar-admin">{% translate "Dokumente" %}</a>{% endif %}
+      {% if features.abfragen %}<a href="{% url 'abfragen_list' %}" class="navbar-item ca-navbar-admin">{% translate "Abfragen" %}</a>{% endif %}
       {% if can_edit_deposit_tariffs %}<a href="{% url 'deposit_tariffs' %}" class="navbar-item ca-navbar-admin">{% translate "Kaution-Tarife" %}</a>{% endif %}
       <a href="{% url 'admin_portal' %}" class="navbar-item ca-navbar-admin">Admin</a>
       {% endif %}
-      {% if current_tenant and not request.profile_setup_required %}<a href="{% url 'tenant_detail' current_tenant.pk %}" class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</a>{% else %}<span class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>{% endif %}
+      {% if current_tenant and features.tenants and not request.profile_setup_required %}<a href="{% url 'tenant_detail' current_tenant.pk %}" class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</a>{% else %}<span class="navbar-item ca-navbar-user">{{ request.user.get_full_name|default:request.user.username }}</span>{% endif %}
       <div class="navbar-item">
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}

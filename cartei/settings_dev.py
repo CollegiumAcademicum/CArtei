@@ -7,7 +7,7 @@ from app.features import parse_features
 from .settings import *  # noqa: F403
 
 DEBUG = True
-CARTEI_FEATURES = parse_features("all")
+CARTEI_FEATURES = parse_features(os.environ.get("CARTEI_FEATURES", "all"))
 SECRET_KEY = "cartei-local-development-only"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "web"]
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]

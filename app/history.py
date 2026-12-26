@@ -24,6 +24,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from app.features import feature_on
 from app.models import EntityHistory, Room, Tenant, TenantRoomAssignment
 from app.templatetags.tenant_extras import display
 from app.tenant_access import SECTIONS, can_see
@@ -261,7 +262,7 @@ def wg_timeline(wg, roles, *, may_see_names, assignments=False,
     elif own_tenant is not None:
         rows = list(TenantRoomAssignment.objects.filter(room__wg=wg, tenant=own_tenant).select_related("room", "tenant"))
     events += _assignment_events(rows, roles, names, with_tenant=True)
-    if damages or resident:
+    if feature_on("damages") and (damages or resident):
         room_qs = RoomDamage.objects.filter(room__wg=wg).select_related("room", "created_by", "fixed_by")
         if not damages:
             room_qs = room_qs.filter(room_id__in=list(own_room_ids))

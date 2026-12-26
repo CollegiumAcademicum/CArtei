@@ -427,7 +427,7 @@
   </details>
   {% endif %}
 
-  {% if engagement or can_write_cluster %}
+  {% if features.abfragen and engagement or can_write_cluster %}
   <details id="section-engagement" class="ca-collapse ca-panel mt-4">
     <summary class="has-text-weight-semibold is-clickable ca-flex ca-wrap ca-items-center ca-gap-3">
       <span>{% translate "Engagement" %}</span>

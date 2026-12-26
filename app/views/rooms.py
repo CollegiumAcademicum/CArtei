@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy
 
 from app.diff import damage_delta, parse_date
+from app.features import feature_on
 from app.history import history_page, wg_timeline
 from app.damages import author_for, can_view_damages, damage_counts, is_room_resident, is_wg_resident, open_and_fixed
 from app.forms import RoomAssignmentCreateForm, RoomFurnitureForm, TenantRoomAssignmentForm
@@ -159,6 +160,7 @@ def wg_detail(request: HttpRequest, pk: int):
     # get on their tenant_detail page. Other rooms stay belegt/frei only.
     current = author_for(request.user)
     resident_wg = is_wg_resident(current, wg.id, today)
+    show_own_damages = resident_wg and feature_on("damages")
 
     can_edit_rooms = can_edit(roles, "room_assignments_view")
     can_edit_furniture = can_edit(roles, "room_furniture")
@@ -270,7 +272,7 @@ def wg_detail(request: HttpRequest, pk: int):
         # Non-staff resident: only their own card(s) for the room they live in.
         own_resident = resident_wg and is_room_resident(current, room.id, today)
         own_cards = [c for c in cards if c["assignment"].tenant_id == current.pk] if own_resident else []
-        if show_damages or own_resident:
+        if show_damages or (show_own_damages and own_resident):
             room.damages_open, room.damages_fixed = open_and_fixed(
                 RoomDamage.objects.filter(room=room)
             )
@@ -298,7 +300,7 @@ def wg_detail(request: HttpRequest, pk: int):
     )
     rollup = _engagement_rollup(list(active_tenant_ids), as_of) if show_engagement else None
     wg_damages_open, wg_damages_fixed = (
-        open_and_fixed(WGDamage.objects.filter(wg=wg)) if show_damages or resident_wg else ([], [])
+        open_and_fixed(WGDamage.objects.filter(wg=wg)) if show_damages or show_own_damages else ([], [])
     )
 
     return render(request, "app/wg_detail.html", {
