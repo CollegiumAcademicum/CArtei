@@ -275,8 +275,10 @@ def list_self_service_groups() -> list[dict]:
 def list_working_groups() -> list[dict]:
     """Every ag.* / gr.* / in.* group as {"cn", "description", "members"}, sorted by
     cn. Members (nested ones included) are _parse() dicts plus "manager": may this
-    person manage the group in FreeIPA. Raises ldap.LDAPError."""
+    person manage the group in FreeIPA. Service accounts are left out. Raises
+    ldap.LDAPError."""
     conn = _connect()
+    service_accounts = f"cn=service_accounts,{settings.LDAP_GROUPS_BASE}".lower()
     groups = {}
     for dn, a in conn.search_s(
         settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
@@ -295,8 +297,11 @@ def list_working_groups() -> list[dict]:
     ):
         if not dn:
             continue
-        for group_dn in a.get("memberOf", []):
-            if group := groups.get(group_dn.decode().lower()):
+        member_of = [group_dn.decode().lower() for group_dn in a.get("memberOf", [])]
+        if service_accounts in member_of:
+            continue
+        for group_dn in member_of:
+            if group := groups.get(group_dn):
                 group["members"].append({**_parse(a), "manager": dn.lower() in group["managers"]})
     return sorted(groups.values(), key=lambda g: g["cn"])
 

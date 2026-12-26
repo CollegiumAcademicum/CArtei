@@ -1,0 +1,5 @@
+{% load i18n %}{% comment %}
+One person in the AG overview. Expects `tenant` (or None), `name`, `username`,
+`manager` and `show_realname`. The username is shown to everyone for now, although
+it usually contains the real name.
+{% endcomment %}<li data-name="{{ name }} {{ username|default:'' }}{% if show_realname %} {{ tenant.first_name }} {{ tenant.last_name }}{% endif %}">{% if tenant %}{% include "app/_tenant_name.html" %}{% else %}{{ name }}{% endif %}{% if username %} <span class="ca-tl-muted">({{ username }})</span>{% endif %}{% if manager %} <span title="{% translate 'verwaltet die Gruppe' %}">★</span>{% endif %}</li>
