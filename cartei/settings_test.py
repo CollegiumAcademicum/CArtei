@@ -3,10 +3,13 @@ from pathlib import Path
 
 from django.utils.csp import CSP
 
+from app.features import parse_features
+
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 SECRET_KEY = "test-secret-key-not-for-production"
 DEBUG = True
 CARTEI_ENV = "production"
+CARTEI_FEATURES = parse_features("all")
 ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = [
     "django.contrib.auth",
