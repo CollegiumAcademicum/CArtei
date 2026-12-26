@@ -76,6 +76,8 @@ def change_membership(cn: str, uid: str, action: Literal["join", "leave"], *,
         logger.exception("AG membership: LDAP read failed: %s", ctx)
         raise MembershipError(failed % {"cn": cn, "uid": uid}) from exc
     except ldap_utils.GroupIPAError as exc:
+        if isinstance(exc.__cause__, ldap_utils.FreeIPADisabled):
+            raise MembershipError(str(exc)) from exc
         logger.exception("AG membership: IPA write failed: %s", ctx)
         raise MembershipError(failed % {"cn": cn, "uid": uid}) from exc
 

@@ -6,6 +6,7 @@ from django.utils.csp import CSP
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 SECRET_KEY = "test-secret-key-not-for-production"
 DEBUG = True
+CARTEI_ENV = "production"
 ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = [
     "django.contrib.auth",

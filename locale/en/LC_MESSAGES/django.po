@@ -2952,6 +2952,22 @@ msgstr ""
 "The intranet (LDAP) is unreachable: the email address was saved in CArtei "
 "only and will be overwritten by the intranet account at the next sync."
 
+msgid "Staging: keine Änderungen in FreeIPA."
+msgstr "Staging: no changes in FreeIPA."
+
+msgid ""
+"STAGING: Testumgebung mit erfundenen Daten. Keine E-Mails, keine Änderungen "
+"in FreeIPA."
+msgstr ""
+"STAGING: test environment with made-up data. No emails, no changes in "
+"FreeIPA."
+
+msgid ""
+"Staging: Der LDAP-Sync ist abgeschaltet, er würde echte Personen "
+"importieren."
+msgstr ""
+"Staging: the LDAP sync is switched off because it would import real people."
+
 #~ msgid "Telefonnummer"
 #~ msgstr "Phone number"
 

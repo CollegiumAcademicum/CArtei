@@ -17,4 +17,4 @@ def privileged(request):
 
 
 def version(request):
-    return {"cartei_version": settings.CARTEI_VERSION}
+    return {"cartei_version": settings.CARTEI_VERSION, "is_staging": settings.CARTEI_ENV == "staging"}
