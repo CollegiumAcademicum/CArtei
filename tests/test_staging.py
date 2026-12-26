@@ -8,9 +8,10 @@ from pathlib import Path
 import pytest
 from django.contrib.auth.models import Group, User
 from django.urls import reverse
+from django.utils import timezone
 
 from app import ldap_utils
-from app.models import AGMembershipEvent, Tenant
+from app.models import AGMembershipEvent, Tenant, VertraulichkeitserklaerungDocument
 
 ROOT = Path(__file__).resolve().parent.parent
 REAL = {"IPA_SERVER": "ipa.example", "IPA_PROVISION_USER": "u", "IPA_PROVISION_PASSWORD": "x",
@@ -68,10 +69,16 @@ def test_ldap_sync_refused(client, admin, staging, monkeypatch):
     assert "Der LDAP-Sync ist abgeschaltet" in html
 
 
+@pytest.mark.parametrize("linked", [True, False])
 @pytest.mark.parametrize("action", ["join", "leave"])
-def test_ag_change_says_why(client, admin, staging, monkeypatch, action):
+def test_ag_change_says_why(client, admin, staging, monkeypatch, action, linked):
+    """Demo accounts don't exist in FreeIPA, and testers have no tenant on staging."""
+    def unknown(uid):
+        raise LookupError(uid)
     monkeypatch.setattr(ldap_utils, "list_self_service_groups", lambda: [{"cn": "ag.garten", "description": ""}])
-    monkeypatch.setattr(ldap_utils, "user_memberships", lambda uid: ({"ag.garten"}, {"ag.garten"}))
+    monkeypatch.setattr(ldap_utils, "user_memberships", unknown)
+    if not linked:
+        Tenant.objects.all().delete()
     r = client.post(reverse("ag_membership"), {"group": "ag.garten", "action": action})
     assert r.status_code == 502
     assert "Staging" in r.json()["error"]
@@ -99,3 +106,14 @@ def test_bar_only_on_staging(client, admin, settings, env, shown):
     settings.CARTEI_ENV = env
     for page in ("dashboard", "landing"):
         assert ('class="ca-staging-bar"' in client.get(reverse(page)).content.decode()) is shown
+
+
+def test_clearance_grant_says_why_before_the_passkey(client, admin, staging, monkeypatch):
+    admin.groups.add(Group.objects.get_or_create(name="cartei_grant_clearance")[0])
+    tenant = Tenant.objects.get()
+    doc = VertraulichkeitserklaerungDocument.objects.create(
+        tenant=tenant, file_name="ve.pdf", file_data=b"x", uploaded_by=tenant, uploaded_at=timezone.now(),
+        signed_at=timezone.now().date())
+    r = client.post(reverse("clearance_grant", args=[tenant.pk, doc.pk]), {"confirm_name": "Lea Test"}, follow=True)
+    assert r.redirect_chain[0][0].startswith(tenant.get_absolute_url())
+    assert "Staging" in r.content.decode().split('class="ca-messages"')[1][:600]
