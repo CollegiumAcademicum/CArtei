@@ -14,6 +14,9 @@
   <link rel="apple-touch-icon" href="{% static 'app/favicon-180.png' %}">
 </head>
 <body>
+{% if is_staging %}
+<div class="ca-staging-bar">{% translate "STAGING: Testumgebung mit erfundenen Daten. Keine E-Mails, keine Änderungen in FreeIPA." %}</div>
+{% endif %}
 
 <nav class="navbar ca-navbar" aria-label="{% translate 'Hauptnavigation' %}">
   <div class="navbar-brand">

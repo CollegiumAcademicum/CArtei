@@ -21,6 +21,16 @@ body {
 a { color: var(--ca-teal-dark); }
 a:hover { color: var(--ca-text); }
 
+/* Test instance (CARTEI_ENV=staging). */
+.ca-staging-bar {
+  background: var(--ca-danger);
+  color: #fff;
+  padding: 0.4rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 /* ── Navbar ── */
 /* Bulma navbar (burger below 1024px), restyled to the CA look. */
 .ca-navbar {

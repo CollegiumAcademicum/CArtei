@@ -27,6 +27,12 @@ from app.middleware import IMPERSONATION_GROUP
 
 
 PASSWORD = "cartei-dev"
+
+
+def _staging() -> bool:
+    return settings.CARTEI_ENV == "staging"
+
+
 PEOPLE = [
     ("Ada", "Beispiel"), ("Ben", "Muster"), ("Cora", "Albrecht"),
     ("Dario", "Brandt"), ("Eleni", "Dietrich"), ("Fatima", "Engel"),
@@ -50,14 +56,15 @@ ROLE_USERS = {
 
 
 class Command(BaseCommand):
-    help = "Seed the isolated local development database; never runs in production."
+    help = "Seed the local development or staging database; never runs in production."
 
     def handle(self, *args, **options):
-        if not getattr(settings, "DEV_SEED_ENABLED", False) or not settings.DEBUG:
-            raise CommandError("seed_dev_data requires cartei.settings_dev.")
+        local = getattr(settings, "DEV_SEED_ENABLED", False) and settings.DEBUG
+        if not local and not _staging():
+            raise CommandError("seed_dev_data requires cartei.settings_dev or CARTEI_ENV=staging.")
         if connection.vendor != "postgresql":
             raise CommandError("seed_dev_data requires the migrated PostgreSQL database.")
-        if not settings.DEV_SUPERUSER_PASSWORD:
+        if not _staging() and not settings.DEV_SUPERUSER_PASSWORD:
             raise CommandError("DEV_SUPERUSER_PASSWORD must not be empty.")
 
         with transaction.atomic():
@@ -67,7 +74,8 @@ class Command(BaseCommand):
                 return
             self._seed()
             self._ensure_superuser()
-        self.stdout.write(self.style.SUCCESS("Development data created. Other demo accounts use password: cartei-dev"))
+        hint = "Reach the demo accounts by impersonation." if _staging() else f"Other demo accounts use password: {PASSWORD}"
+        self.stdout.write(self.style.SUCCESS(f"Development data created. {hint}"))
 
     def _ensure_superuser(self):
         username = "dev_superuser"
@@ -90,7 +98,11 @@ class Command(BaseCommand):
             },
         )
         fields = []
-        if created or not user.check_password(settings.DEV_SUPERUSER_PASSWORD):
+        if _staging():  # login is Keycloak; demo accounts are reached by impersonation only
+            if user.has_usable_password():
+                user.set_unusable_password()
+                fields.append("password")
+        elif created or not user.check_password(settings.DEV_SUPERUSER_PASSWORD):
             user.set_password(settings.DEV_SUPERUSER_PASSWORD)
             fields.append("password")
         for field in ("is_staff", "is_superuser", "is_active"):
@@ -135,7 +147,7 @@ class Command(BaseCommand):
 
         for i, (username, role) in ROLE_USERS.items():
             user = User.objects.create_user(
-                username=username, password=PASSWORD,
+                username=username, password=None if _staging() else PASSWORD,
                 first_name=PEOPLE[i][0], last_name=PEOPLE[i][1],
                 email=tenants[i].email,
             )

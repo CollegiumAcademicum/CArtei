@@ -16,6 +16,11 @@ DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 if not DEBUG and SECRET_KEY == _INSECURE_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
 
+# "staging" is the test instance: made-up data, no mail, no FreeIPA writes (below).
+CARTEI_ENV = os.environ.get("CARTEI_ENV") or "production"
+if CARTEI_ENV not in ("production", "staging"):
+    raise ImproperlyConfigured(f"CARTEI_ENV must be production or staging, not {CARTEI_ENV!r}.")
+
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 INSTALLED_APPS = [
@@ -255,6 +260,11 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() != "false"
 # links the account anyway and shows an "E-Mail fehlgeschlagen" warning.
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@ca-hd.de")
+if CARTEI_ENV == "staging":
+    # Whatever .env says. "dummy", not "console": welcome mails contain passwords
+    # and stdout ends up in the log store.
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+    IPA_SERVER = IPA_PROVISION_USER = IPA_PROVISION_PASSWORD = ""
 # Onboarding email links. INTRANET_URL: where the tenant logs in. GUIDE: the
 # how-to for changing the one-time password + setting up WLAN.
 INTRANET_URL = os.environ.get("INTRANET_URL", "https://intranet.ca-hd.de/home")
