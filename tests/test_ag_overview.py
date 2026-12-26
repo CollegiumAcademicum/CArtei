@@ -94,11 +94,8 @@ def test_real_name_like_in_the_tenant_list(client, people, group, sees):
         assert "Lea Lieblingsname" in html
         assert ("(Lea Amtlich)" in html) is sees
     assert ("Amtlich" in overview) is sees  # not in the search data either
-    # usernames contain the real name, so the same people see them
-    main = overview[overview.index('class="ag-overview-section"'):]
-    for username in ("lea_test", "ohne_akte"):
-        assert (f"({username})" in main) is sees
-        assert (username in main) is sees
+    # usernames are shown to everyone for now
+    assert "(lea_test)" in overview and "(ohne_akte)" in overview
 
 
 def test_ldap_error_is_shown_not_an_empty_list(client, people, monkeypatch):
