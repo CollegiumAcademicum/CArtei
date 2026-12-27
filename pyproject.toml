@@ -13,6 +13,7 @@ dependencies = [
     "mozilla-django-oidc>=5.0.2",
     "python-ldap>=3.4.8",
     "typst>=0.15.2",
+    "openpyxl>=3.1.5",
 ]
 
 [dependency-groups]

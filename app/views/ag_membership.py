@@ -8,15 +8,18 @@ from typing import Literal
 
 import ldap
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
+from django.utils.http import content_disposition_header
 from django.utils.timezone import now
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
 from app import ldap_utils
+from app.access_log import log_file_access
 from app.auth import ag_group_names, rights_group_cns, sync_user_groups
+from app.document_generation.engagement_sheet import generate_engagement_sheet
 from app.models import AGMembershipAction, AGMembershipEvent, Tenant
 from app.residency import has_active_assignment
 from app.tenant_access import can_see, global_roles
@@ -233,3 +236,26 @@ def ag_overview(request):
         "sections": sections, "without_group": without_group,
         "without_group_no_room": without_group_no_room, "show_realname": shows_realname(roles),
     })
+
+
+@login_required
+@require_GET
+def ag_engagement_sheet(request, cn: str):
+    """Blank engagement sheet with the group's members, until the checks run in
+    CArtei. Everyone may have it: it holds only what the overview shows anyway."""
+    try:
+        groups = ldap_utils.list_working_groups()
+    except ldap.LDAPError:
+        logger.exception("Engagement sheet: reading groups failed")
+        return render(request, "app/ag_overview.html", {"error": _UNREADABLE}, status=502)
+    group = next((g for g in groups if g["cn"] == cn), None)
+    if group is None:
+        raise Http404(cn)
+    response = HttpResponse(
+        generate_engagement_sheet(cn, sorted(m["username"] for m in group["members"])),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = content_disposition_header(True, f"Engagement {cn} {date.today().isoformat()}.xlsx")
+    response["Cache-Control"] = "private, no-store"
+    log_file_access(request, "engagement_sheet", group=cn)
+    return response

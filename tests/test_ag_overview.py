@@ -1,8 +1,10 @@
+import io
 import uuid
 from datetime import date, timedelta
 
 import ldap
 import pytest
+from openpyxl import load_workbook
 from django.contrib.auth.models import Group, User
 from django.urls import reverse
 
@@ -136,3 +138,56 @@ def test_list_working_groups(monkeypatch, settings):
     groups = ldap_utils.list_working_groups()
     assert [(g["cn"], g["description"], [(m["username"], m["manager"]) for m in g["members"]]) for g in groups] == [
         ("ag.garten", "Gärten", [("lea", True), ("sam", False)]), ("in.kino", "", [("sam", False)])]
+
+
+# --- blank engagement sheet ---------------------------------------------------
+
+def _sheet_url(cn):
+    return reverse("ag_engagement_sheet", args=[cn])
+
+
+def test_engagement_sheet_lists_the_members_and_is_blank(client, people, caplog):
+    _login(client)
+    with caplog.at_level("INFO", logger="app.access"):
+        r = client.get(_sheet_url("ag.garten"))
+    assert r.status_code == 200
+    assert f'filename="Engagement ag.garten {date.today():%Y-%m-%d}.xlsx"' in r["Content-Disposition"]
+    assert "no-store" in r["Cache-Control"]
+    book = load_workbook(io.BytesIO(r.content))
+    assert book.sheetnames == ["ag.garten"]
+    rows = [list(row) for row in book.active.iter_rows(values_only=True)]
+    assert "ag.garten" in rows[0][0] and "Clustersprechenden" in rows[0][0]
+    assert rows[1] == ["Intranet", "aktiv", "nicht ausreichend", "im Gespräch", "inaktiv", "Kommentar"]
+    assert rows[2:] == [[name, None, None, None, None, None] for name in ("lea_test", "ohne_akte", "sam_test")]
+    assert "kind=engagement_sheet group=ag.garten" in caplog.text
+
+
+def test_engagement_sheet_needs_login_and_a_real_group(client, people):
+    assert client.get(_sheet_url("ag.garten")).status_code == 302
+    _login(client, "admins")
+    for cn in ("ag.gibtsnicht", "cartei_admin", "=1+1"):
+        assert client.get(_sheet_url(cn)).status_code == 404
+
+
+def test_engagement_sheet_ldap_error_goes_back_with_a_message(client, people, monkeypatch):
+    def broken():
+        raise ldap.SERVER_DOWN
+    _login(client)
+    monkeypatch.setattr(ldap_utils, "list_working_groups", broken)
+    r = client.get(_sheet_url("ag.garten"))
+    assert r.status_code == 502 and "Gruppenliste aus LDAP nicht lesbar." in r.content.decode()
+
+
+def test_every_group_with_members_has_the_button(client, people):
+    _login(client)
+    page = client.get(reverse("ag_overview")).content.decode()
+    assert _sheet_url("ag.garten") in page and _sheet_url("in.kino") in page
+    assert _sheet_url("gr.vorstand") not in page  # nobody in it
+
+
+def test_engagement_sheet_long_or_odd_group_names(client, people, monkeypatch):
+    cn = "ag." + "x" * 40 + "[a]"
+    monkeypatch.setattr(ldap_utils, "list_working_groups", lambda: [
+        {"cn": cn, "description": "", "members": [_person("sam_test", "Sam", "Test")]}])
+    _login(client)
+    assert load_workbook(io.BytesIO(client.get(_sheet_url(cn)).content)).active["A3"].value == "sam_test"

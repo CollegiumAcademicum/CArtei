@@ -1152,6 +1152,13 @@ msgid_plural ""
 msgstr[0] "also show %(n)s person without a room assignment, e.g. moved out"
 msgstr[1] "also show %(n)s people without a room assignment, e.g. moved out"
 
+msgid ""
+"Leerer Bogen mit allen Mitgliedern, zum Ausfüllen für die Clustersprechenden"
+msgstr "Blank sheet with all members, to fill in for the Cluster speakers"
+
+msgid "Engagement-Bogen (Excel)"
+msgstr "Engagement sheet (Excel)"
+
 msgid "Nichts gefunden."
 msgstr "Nothing found."
 
