@@ -8,6 +8,7 @@ from typing import Literal
 
 import ldap
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
@@ -198,6 +199,12 @@ def active_tenants():
     return Tenant.objects.filter(has_active_assignment(date.today()))
 
 
+def _may_get_sheet(user, roles, group: dict) -> bool:
+    """The blank engagement sheet holds usernames, which usually contain the real
+    name: only for the group itself and those who may see every group's sheet."""
+    return can_see(roles, "ag_engagement_sheet") or any(m["username"] == user.username for m in group["members"])
+
+
 @login_required
 @require_GET
 def ag_overview(request):
@@ -217,14 +224,14 @@ def ag_overview(request):
         name = display(tenant) if tenant else f"{m['first_name']} {m['last_name']}".strip() or m["username"]
         return {"tenant": tenant, "name": name, "manager": m["manager"]}
 
+    roles = global_roles(request.user)
     sections = [
         {"label": label, "groups": [
-            {**g, "members": sorted(map(member, g["members"]), key=lambda m: m["name"].casefold())}
+            {**g, "sheet": bool(g["members"]) and _may_get_sheet(request.user, roles, g), "members": sorted(map(member, g["members"]), key=lambda m: m["name"].casefold())}
             for g in groups if g["cn"].startswith(prefix)
         ]}
         for prefix, label in OVERVIEW_SECTIONS
     ]
-    roles = global_roles(request.user)
     without_group = without_group_no_room = None
     if can_see(roles, "ag_without_group"):
         rest = sorted((t for t in Tenant.objects.all() if t.intranet_username not in in_a_group),
@@ -242,7 +249,7 @@ def ag_overview(request):
 @require_GET
 def ag_engagement_sheet(request, cn: str):
     """Blank engagement sheet with the group's members, until the checks run in
-    CArtei. Everyone may have it: it holds only what the overview shows anyway."""
+    CArtei."""
     try:
         groups = ldap_utils.list_working_groups()
     except ldap.LDAPError:
@@ -251,11 +258,13 @@ def ag_engagement_sheet(request, cn: str):
     group = next((g for g in groups if g["cn"] == cn), None)
     if group is None:
         raise Http404(cn)
+    if not _may_get_sheet(request.user, global_roles(request.user), group):
+        raise PermissionDenied
     response = HttpResponse(
         generate_engagement_sheet(cn, sorted(m["username"] for m in group["members"])),
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-    response["Content-Disposition"] = content_disposition_header(True, f"Engagement {cn} {date.today().isoformat()}.xlsx")
+    response["Content-Disposition"] = content_disposition_header(True, f"Engagement {cn} {date.today():%Y-%m}.xlsx")
     response["Cache-Control"] = "private, no-store"
     log_file_access(request, "engagement_sheet", group=cn)
     return response
