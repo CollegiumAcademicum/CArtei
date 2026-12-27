@@ -8,6 +8,7 @@ urlpatterns = [
     path("ags/", ag_membership.ag_membership, name="ag_membership"),
     path("ags/available/", ag_membership.ag_available, name="ag_available"),
     path("ags/overview/", ag_membership.ag_overview, name="ag_overview"),
+    path("ags/<str:cn>/engagement.xlsx", ag_membership.ag_engagement_sheet, name="ag_engagement_sheet"),
     path("profile/setup/", profile_setup.profile_setup, name="profile_setup"),
     path("abfragen/", abfragen.abfragen_list, name="abfragen_list"),
     path("abfragen/new/", abfragen.abfrage_new, name="abfrage_new"),

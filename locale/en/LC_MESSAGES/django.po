@@ -1152,6 +1152,13 @@ msgid_plural ""
 msgstr[0] "also show %(n)s person without a room assignment, e.g. moved out"
 msgstr[1] "also show %(n)s people without a room assignment, e.g. moved out"
 
+msgid ""
+"Leerer Bogen mit allen Mitgliedern, zum Ausfüllen für die Clustersprechenden"
+msgstr "Blank sheet with all members, to fill in for the Cluster speakers"
+
+msgid "Engagement-Bogen"
+msgstr "Engagement sheet"
+
 msgid "Nichts gefunden."
 msgstr "Nothing found."
 
@@ -2659,6 +2666,9 @@ msgstr "Create and delete working-group surveys"
 
 msgid "Engagement-Eintragungen aller AGs (AG-Mitglieder: die eigene AG)"
 msgstr "Engagement ratings of all working groups (members: their own)"
+
+msgid "Leerer Engagement-Bogen aller AGs (AG-Mitglieder: die eigene AG)"
+msgstr "Blank engagement sheet of every AG (AG members: their own AG)"
 
 msgid "AG-Übersicht: Bewohnende ohne AG, Initiative oder Gremium"
 msgstr "AG overview: residents without an AG, initiative or Gremium"
