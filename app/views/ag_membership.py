@@ -153,6 +153,8 @@ def ag_available(request):
 @login_required
 @require_POST
 def ag_membership(request):
+    if getattr(request, "impersonator", None):
+        raise PermissionDenied
     cn = request.POST.get("group", "")
     action = request.POST.get("action", "")
     ctx = f"user={request.user.username} cn={cn!r} action={action!r}"

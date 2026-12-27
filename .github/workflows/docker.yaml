@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # python-ldap builds against libldap; weasyprint (dev group, seed_dev_data)
       # needs pango at runtime.
@@ -29,15 +31,14 @@ jobs:
             libldap-dev libsasl2-dev libpango-1.0-0 libpangoft2-1.0-0
 
       # Caches uv's downloads and built wheels (python-ldap compiles from source),
-      # keyed on pyproject.toml (uv.lock is not committed): a dependency change
-      # starts a fresh cache.
+      # keyed on the committed uv.lock.
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           enable-cache: true
-          cache-dependency-glob: pyproject.toml
+          cache-dependency-glob: uv.lock
 
       - name: Run tests
-        run: uv run pytest -q
+        run: uv run --frozen pytest -q
 
   # Only tested code reaches :latest (and with it pod0's nightly update).
   build:
@@ -50,6 +51,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

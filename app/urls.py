@@ -67,6 +67,6 @@ urlpatterns = [
     path("admin/geschaeftsfuehrung/<str:kind>/<int:pk>/delete/", admin_views.geschaeftsfuehrung_delete, name="geschaeftsfuehrung_delete"),
     path("admin/invalidate-sessions/", admin_views.invalidate_all_sessions, name="invalidate_all_sessions"),
     path("admin/sessions/", admin_views.session_management, name="session_management"),
-    path("admin/sessions/<str:session_key>/revoke/", admin_views.revoke_session, name="revoke_session"),
+    path("admin/sessions/<int:pk>/revoke/", admin_views.revoke_session, name="revoke_session"),
     path("admin/sessions/user/<str:username>/revoke/", admin_views.invalidate_user_sessions, name="invalidate_user_sessions"),
 ]

@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -11,12 +12,18 @@ from app.features import parse_features
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=False)
 
-_INSECURE_KEY = "insecure-dev-key-do-not-use-in-production"
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", _INSECURE_KEY)
+_INSECURE_KEYS = frozenset({
+    "insecure-dev-key-do-not-use-in-production",
+    "CHANGE_ME",
+    "",
+})
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "insecure-dev-key-do-not-use-in-production")
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
-if not DEBUG and SECRET_KEY == _INSECURE_KEY:
-    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
+if not DEBUG and (SECRET_KEY in _INSECURE_KEYS or len(SECRET_KEY) < 32):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a random value of at least 32 characters in production."
+    )
 
 # "staging" is the test instance: made-up data, no mail, no FreeIPA writes (below).
 CARTEI_ENV = os.environ.get("CARTEI_ENV") or "production"
@@ -159,16 +166,23 @@ try:
     import ldap
 
     LDAP_GLOBAL_OPTIONS[ldap.OPT_REFERRALS] = 0
+    LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_REQUIRE_CERT] = ldap.OPT_X_TLS_DEMAND
     _ca_cert = os.environ.get("LDAP_CA_CERT_PATH", "")
     if _ca_cert:
         try:
             ldap.set_option(ldap.OPT_X_TLS_CACERTFILE, _ca_cert)
             LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_CACERTFILE] = _ca_cert
             LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_REQUIRE_CERT] = ldap.OPT_X_TLS_DEMAND
-        except ValueError:
-            # macOS Secure Transport does not support OPT_X_TLS_CACERTFILE
-            LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_REQUIRE_CERT] = ldap.OPT_X_TLS_NEVER
-            LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_NEWCTX] = 0
+        except ValueError as exc:
+            # macOS Secure Transport in local dev does not support OPT_X_TLS_CACERTFILE.
+            # Never silently disable certificate verification outside macOS DEBUG.
+            if sys.platform == "darwin" and DEBUG:
+                LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_REQUIRE_CERT] = ldap.OPT_X_TLS_NEVER
+                LDAP_GLOBAL_OPTIONS[ldap.OPT_X_TLS_NEWCTX] = 0
+            else:
+                raise ImproperlyConfigured(
+                    f"Failed to configure LDAP_CA_CERT_PATH={_ca_cert!r}: {exc}"
+                ) from exc
 except ImportError:
     pass
 

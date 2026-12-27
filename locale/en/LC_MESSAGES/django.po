@@ -520,8 +520,8 @@ msgid "Behobene Schäden"
 msgstr "Fixed damages"
 
 #, python-format
-msgid "behoben von %(first)s %(last)s am %(at)s"
-msgstr "fixed by %(first)s %(last)s on %(at)s"
+msgid "behoben von %(name)s am %(at)s"
+msgstr "fixed by %(name)s on %(at)s"
 
 msgid "wieder öffnen"
 msgstr "reopen"

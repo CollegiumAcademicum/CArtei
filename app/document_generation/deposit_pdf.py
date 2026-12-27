@@ -77,6 +77,6 @@ def build_data(breakdown: DepositBreakdown, today: date, show_iban: bool) -> dic
 def render_deposit_pdf(data: dict) -> bytes:
     """PDF bytes; raises typst.TypstError if the template fails to compile."""
     return typst.compile(
-        str(TEMPLATE), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
+        str(TEMPLATE), root=str(TEMPLATE.parent), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
         sys_inputs={"data": json.dumps(data)},
     )

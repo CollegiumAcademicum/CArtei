@@ -37,7 +37,7 @@
       <tbody>
       {% for r in rows %}
         <tr {% if r.detail or r.revoked %}class="has-detail is-clickable"{% endif %}>
-          <td data-col="name" data-sort="{{ r.tenant.last_name|lower }} {{ r.tenant.first_name|lower }}">{% tenant_link r.tenant %}{% if r.tenant.preferred_name %} <span class="ca-tl-muted">({{ r.tenant.first_name }} {{ r.tenant.last_name }})</span>{% endif %}</td>
+          <td data-col="name" data-sort="{% if show_realname %}{{ r.tenant.last_name|lower }} {{ r.tenant.first_name|lower }}{% else %}{{ r.tenant|display|lower }}{% endif %}">{% tenant_link r.tenant %}{% if show_realname and r.tenant.preferred_name %} <span class="ca-tl-muted">({{ r.tenant.first_name }} {{ r.tenant.last_name }})</span>{% endif %}</td>
           <td data-col="type" data-label="{% translate "Typ" %}" data-value="{{ r.type_key }}" data-sort="{{ r.type_label|lower }}">{{ r.type_label }}</td>
           <td data-col="file" data-label="{% translate "Datei" %}" data-sort="{{ r.file_name|lower }}"><a href="{{ r.download_url }}">{{ r.file_name }}</a></td>
           <td data-col="signed" data-label="{% translate "Unterschrieben" %}" data-sort="{{ r.uploaded_at|date:'Y-m-d' }}">{{ r.signed }}</td>

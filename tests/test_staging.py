@@ -23,8 +23,15 @@ REAL = {"IPA_SERVER": "ipa.example", "IPA_PROVISION_USER": "u", "IPA_PROVISION_P
 def _run_settings(**env):
     """Import cartei.settings in a fresh process: they are evaluated at import."""
     code = f"import json, cartei.settings as s; print(json.dumps({{k: getattr(s, k) for k in {[*REAL, 'CARTEI_ENV']}}}))"
-    return subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
-                          env={"PATH": os.environ["PATH"], "DJANGO_SECRET_KEY": "k", **REAL, **env})
+    return subprocess.run(
+        [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
+        env={
+            "PATH": os.environ["PATH"],
+            "DJANGO_SECRET_KEY": "test-production-secret-key-at-least-32-chars",
+            **REAL,
+            **env,
+        },
+    )
 
 
 def test_staging_overrides_real_credentials():
@@ -40,6 +47,12 @@ def test_production_is_the_default_and_keeps_credentials():
 def test_unknown_env_refuses_to_start():
     r = _run_settings(CARTEI_ENV="stagin")
     assert r.returncode != 0 and "ImproperlyConfigured: CARTEI_ENV" in r.stderr
+
+
+@pytest.mark.parametrize("bad_key", ["CHANGE_ME", "too-short-key"])
+def test_weak_secret_key_refuses_to_start(bad_key):
+    r = _run_settings(DJANGO_SECRET_KEY=bad_key)
+    assert r.returncode != 0 and "ImproperlyConfigured: DJANGO_SECRET_KEY" in r.stderr
 
 
 @pytest.fixture

@@ -57,6 +57,6 @@ def build_data(assignment, vorgang, today):
 def render_pdf(data):
     """PDF bytes; raises typst.TypstError if the template fails to compile."""
     return typst.compile(
-        str(TEMPLATE), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
+        str(TEMPLATE), root=str(HERE), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
         sys_inputs={"data": json.dumps(data)},
     )

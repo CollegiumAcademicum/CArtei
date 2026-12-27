@@ -29,6 +29,16 @@ def can_impersonate(user) -> bool:
     )
 
 
+def impersonation_excluded_groups() -> set[str]:
+    """Groups whose members may never be impersonated: other impersonators,
+    admins, and clearance granters (prevents vertical privilege escalation)."""
+    return {
+        IMPERSONATION_GROUP,
+        *settings.TENANT_ROLE_GROUPS.get("admin", ()),
+        *settings.TENANT_ROLE_GROUPS.get("granter", ()),
+    }
+
+
 def _set_audit_actor(conn, username: str, source: str = "HUMAN") -> None:
     # Trigger-based audit reads these Postgres settings; SQLite (tests) has no set_config.
     if conn.vendor != "postgresql":
@@ -72,7 +82,7 @@ class ImpersonationMiddleware:
             else:
                 target = get_user_model().objects.filter(
                     pk=target_id, is_active=True,
-                ).exclude(groups__name=IMPERSONATION_GROUP).first()
+                ).exclude(groups__name__in=impersonation_excluded_groups()).first()
                 if target is None:
                     request.session.pop(IMPERSONATED_USER_SESSION_KEY, None)
                 else:

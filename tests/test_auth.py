@@ -458,9 +458,19 @@ def test_refused_recheck_logs_out(oidc_backend):
 def test_expired_keycloak_session_goes_to_interactive_login(oidc_backend):
     c = _oidc_session_client()
     c.get("/tenants/?q=x")  # silent re-check remembers where we were
-    resp = c.get("/oidc/callback/?error=login_required&state=s")
+    state = next(iter(c.session["oidc_states"]))
+    resp = c.get(f"/oidc/callback/?error=login_required&state={state}")
     assert resp.url == "/login/?next=%2Ftenants%2F%3Fq%3Dx"
     assert "_auth_user_id" not in c.session
+
+
+@pytest.mark.django_db
+def test_forged_error_callback_state_does_not_log_out(oidc_backend):
+    c = _oidc_session_client()
+    c.get("/tenants/?q=x")
+    resp = c.get("/oidc/callback/?error=login_required&state=forged")
+    assert resp.url == "/info/?login=failed"
+    assert "_auth_user_id" in c.session
 
 
 @pytest.mark.django_db

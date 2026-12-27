@@ -18,7 +18,7 @@ from datetime import date, datetime, time
 
 from django.apps import apps
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import connection
+from django.db import connection, models
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext
@@ -87,16 +87,30 @@ def _live_row(entity_type, entity_id):
     model = next((m for m in apps.get_models() if m._meta.db_table == entity_type), None)
     if model is None:
         return None
+    blob_cols = [
+        f.column for f in model._meta.concrete_fields
+        if isinstance(f, models.BinaryField)
+    ]
     if connection.vendor == "postgresql":
         with connection.cursor() as c:
-            c.execute(
-                f"SELECT to_jsonb(t) FROM {connection.ops.quote_name(entity_type)} t WHERE id = %s",
-                [entity_id],
-            )
+            if blob_cols:
+                c.execute(
+                    f"SELECT to_jsonb(t) - %s::text[] FROM {connection.ops.quote_name(entity_type)} t WHERE id = %s",
+                    [blob_cols, entity_id],
+                )
+            else:
+                c.execute(
+                    f"SELECT to_jsonb(t) FROM {connection.ops.quote_name(entity_type)} t WHERE id = %s",
+                    [entity_id],
+                )
             row = c.fetchone()
         return (json.loads(row[0]) if isinstance(row[0], str) else row[0]) if row else None
-    row = model.objects.filter(pk=entity_id).values().first()
+    non_blob = [f.attname for f in model._meta.concrete_fields if not isinstance(f, models.BinaryField)]
+    row = model.objects.filter(pk=entity_id).values(*non_blob).first()
     return json.loads(json.dumps(row, cls=DjangoJSONEncoder)) if row else None
+
+
+_IMPERSONATION_ACTOR_RE = re.compile(r"^.+ \(als ([^)]+)\)$")
 
 
 class _Names:
@@ -110,8 +124,20 @@ class _Names:
 
     def actor(self, username):
         if username not in self._actors:
-            t = Tenant.objects.filter(intranet_username=username).first()
-            self._actors[username] = display(t) if t else username
+            # Never expose raw impersonator usernames ("<admin> (als <target>)")
+            # in non-admin timelines; resolve to the target's display name instead.
+            lookup = username
+            if m := _IMPERSONATION_ACTOR_RE.match(username or ""):
+                lookup = m.group(1)
+            t = Tenant.objects.filter(intranet_username=lookup).first()
+            if t is not None:
+                self._actors[username] = display(t)
+            elif lookup in ("system", "cartei_vision"):
+                self._actors[username] = lookup
+            elif self.may_see_names:
+                self._actors[username] = lookup
+            else:
+                self._actors[username] = "—"
         return self._actors[username]
 
     def person(self, tenant):
