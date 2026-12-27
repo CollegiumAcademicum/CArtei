@@ -22,18 +22,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libldap-2.5-0 \
     libsasl2-2 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin cartei
+    && groupadd --system --gid 10001 cartei \
+    && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin cartei
 
 WORKDIR /app
 
-COPY --from=builder --chown=cartei:cartei /app/.venv /app/.venv
-COPY --link --chown=cartei:cartei . .
+COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+COPY --link --chown=10001:10001 . .
 
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Collect static assets at build time so the runtime container can run read-only.
 RUN DEBUG=true python manage.py collectstatic --noinput --settings=cartei.settings \
-    && chown -R cartei:cartei /app/staticfiles
+    && chown -R 10001:10001 /app/staticfiles
 
 # Commit this image was built from (CI passes the git SHA); see /version/.
 ARG GIT_SHA=dev
