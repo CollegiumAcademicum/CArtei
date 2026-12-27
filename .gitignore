@@ -6,7 +6,6 @@ __pycache__/
 staticfiles/
 data/
 *.sqlite3
-uv.lock
 .idea/
 .DS_Store
 

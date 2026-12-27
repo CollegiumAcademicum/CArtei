@@ -1,7 +1,7 @@
 {% load i18n tenant_extras %}
 {# One tenant row. Expects `row` (+ show_* flags from parent context). #}
 <tr>
-  <td data-col="name" data-sort="{{ row.tenant.last_name|lower }} {{ row.tenant.first_name|lower }}">
+  <td data-col="name" data-sort="{% if show_realname %}{{ row.tenant.last_name|lower }} {{ row.tenant.first_name|lower }}{% else %}{{ row.tenant|display|lower }}{% endif %}">
     {% include "app/_tenant_name.html" with tenant=row.tenant %}
   </td>
   {% if row.changes is not None %}

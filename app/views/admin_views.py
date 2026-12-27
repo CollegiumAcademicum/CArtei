@@ -158,7 +158,7 @@ def session_management(request):
         users.append({
             "username": username,
             "sessions": [{
-                "session_key": r.session_key,
+                "id": r.pk,
                 "ip_address": r.ip_address,
                 "user_agent": r.user_agent,
                 "created_at": r.created_at,
@@ -172,10 +172,11 @@ def session_management(request):
 
 @require_POST
 @require_group("admins")
-def revoke_session(request, session_key):
-    """Kill one device's session."""
-    Session.objects.filter(session_key=session_key).delete()
-    _end_revoked(UserSession.objects.filter(session_key=session_key))
+def revoke_session(request, pk):
+    """Kill one device's session without exposing raw session keys in HTML/URLs."""
+    row = get_object_or_404(UserSession, pk=pk)
+    Session.objects.filter(session_key=row.session_key).delete()
+    _end_revoked(UserSession.objects.filter(pk=row.pk))
     messages.success(request, gettext("Sitzung beendet."))
     return redirect("session_management")
 
@@ -255,7 +256,9 @@ def geschaeftsfuehrung(request):
             return HttpResponseBadRequest()
         model, form_cls = _TERM_TABLES[bound_kind]
         pk = request.POST.get("pk")
-        instance = get_object_or_404(model, pk=pk) if pk else None
+        if pk and not pk.isdigit():
+            return HttpResponseBadRequest()
+        instance = get_object_or_404(model, pk=int(pk)) if pk else None
         bound = form_cls(request.POST, instance=instance)
         if bound.is_valid():
             bound.save()

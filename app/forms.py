@@ -56,6 +56,8 @@ class TenantForm(forms.ModelForm):
         for name in list(self.fields):
             if name not in allowed:
                 del self.fields[name]
+        if "soli_miete_wunsch" in self.fields:
+            self.fields["soli_miete_wunsch"].validators.append(MinValueValidator(Decimal("0.00")))
         if "locale" in self.fields:
             # Select over LOCALE_CHOICES ("—" instead of Django's English blank label).
             # An unknown Keycloak code stays selectable so an unrelated edit doesn't wipe it.
@@ -139,6 +141,10 @@ class RoomFurnitureForm(forms.ModelForm):
         }
         widgets = {"size_sqm": forms.NumberInput(attrs={"step": "0.01", "min": "0", "class": "ca-input"})}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["size_sqm"].validators.append(MinValueValidator(Decimal("0.00")))
+
 
 def _check_assignment_invariants(form, cleaned, tenant_id):
     """Field errors for the cartei_db CHECK constraints on tenant_room_assignment,
@@ -157,15 +163,18 @@ def _check_assignment_invariants(form, cleaned, tenant_id):
         form.add_error("sublet_of_tenant", _("Niemand kann von sich selbst untermieten."))
 
 
-def _prepare_deposit_fields(form):
-    """Without the Kaution part the form neither shows nor changes the stored values."""
-    if not feature_on("deposit"):
-        del form.fields["deposit_iban"], form.fields["deposit_amount"]
-        return
-    amount = form.fields["deposit_amount"]
-    amount.validators.append(MinValueValidator(Decimal("0.00")))
-    if isinstance(amount.widget, forms.NumberInput):
-        amount.widget.attrs.setdefault("min", "0")
+def _prepare_deposit_fields(form, can_edit_deposit_iban: bool):
+    """Only MV/admin with the deposit feature on may see or edit deposit_iban on
+    room cards. deposit_amount is intentionally edited solely in deposit_detail
+    so saving a room card never wipes an existing deposit amount to NULL."""
+    if not feature_on("deposit") or not can_edit_deposit_iban:
+        del form.fields["deposit_iban"]
+
+
+def _tenant_label(t: Tenant, show_realname: bool) -> str:
+    if show_realname:
+        return str(t)
+    return t.preferred_name or f"{t.first_name} {t.last_name}".strip()
 
 
 class TenantRoomAssignmentForm(forms.ModelForm):
@@ -174,10 +183,10 @@ class TenantRoomAssignmentForm(forms.ModelForm):
         fields = [
             "room", "moved_in", "moved_out", "mailbox_key_received",
             "mailbox_key_returned", "is_sublet", "sublet_of_tenant",
-            "key_received", "key_returned", "deposit_iban", "deposit_amount",
+            "key_received", "key_returned", "deposit_iban",
         ]
 
-    def __init__(self, *args, tenant=None, **kwargs):
+    def __init__(self, *args, tenant=None, can_edit_deposit_iban=False, show_realname=True, **kwargs):
         super().__init__(*args, **kwargs)
         # The new-room form on the tenant page has no tenant field; the view sets it on save.
         self.tenant_id = tenant.pk if tenant else self.instance.tenant_id
@@ -186,8 +195,9 @@ class TenantRoomAssignmentForm(forms.ModelForm):
         )
         self.fields["room"].label_from_instance = lambda r: f"{r.wg.building.name} · {r.wg.name} · {r.name}"
         self.fields["sublet_of_tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
+        self.fields["sublet_of_tenant"].label_from_instance = lambda t: _tenant_label(t, show_realname)
         self.fields["sublet_of_tenant"].required = False
-        _prepare_deposit_fields(self)
+        _prepare_deposit_fields(self, can_edit_deposit_iban)
         for field in self.fields.values():
             if isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(
@@ -235,16 +245,18 @@ class RoomAssignmentCreateForm(forms.ModelForm):
         fields = [
             "tenant", "moved_in", "moved_out", "mailbox_key_received",
             "mailbox_key_returned", "is_sublet", "sublet_of_tenant",
-            "key_received", "key_returned", "deposit_iban", "deposit_amount",
+            "key_received", "key_returned", "deposit_iban",
         ]
 
-    def __init__(self, *args, room=None, **kwargs):
+    def __init__(self, *args, room=None, can_edit_deposit_iban=False, show_realname=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.room = room
         self.fields["tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
+        self.fields["tenant"].label_from_instance = lambda t: _tenant_label(t, show_realname)
         self.fields["sublet_of_tenant"].queryset = Tenant.objects.order_by("last_name", "first_name")
+        self.fields["sublet_of_tenant"].label_from_instance = lambda t: _tenant_label(t, show_realname)
         self.fields["sublet_of_tenant"].required = False
-        _prepare_deposit_fields(self)
+        _prepare_deposit_fields(self, can_edit_deposit_iban)
         for field in self.fields.values():
             if isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(

@@ -1,9 +1,19 @@
+from decimal import Decimal
+import datetime
 import uuid
 import pytest
 from django.contrib.auth.models import Group, User
 from django.test import Client
 
-from app.models import InternalNote, Tenant
+from app.models import Building, InternalNote, Room, Tenant, TenantRoomAssignment, WG
+
+
+def _make_assignment():
+    occupant = _make_tenant(f"occ_{uuid.uuid4().hex[:6]}")
+    b = Building.objects.create(name=f"B-{uuid.uuid4().hex[:6]}", street="S", postal_code="69126", city="HD")
+    wg = WG.objects.create(building=b, name="1.01")
+    room = Room.objects.create(wg=wg, name="1.01.1", size_sqm=Decimal("15.00"))
+    return TenantRoomAssignment.objects.create(tenant=occupant, room=room, moved_in=datetime.date(2026, 1, 1))
 
 
 def _make_tenant(username):
@@ -52,13 +62,13 @@ def test_cluster_user_can_add_note(settings):
 def test_add_note_creates_note(settings):
     settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"]}
     user = _make_user_in_group("mv_user", "ag.mietverwaltung")
-    _make_tenant("mv_user")
+    target = _make_tenant("mv_user")
     client = Client()
     client.force_login(user)
     resp = client.post("/notes/add/", {
         "source_group": "mietverwaltung",
         "subject_type": "tenant",
-        "subject_id": "42",
+        "subject_id": str(target.pk),
         "body": "Test note",
         "next": "/dashboard/",
     })
@@ -67,7 +77,7 @@ def test_add_note_creates_note(settings):
     note = InternalNote.objects.get(body="Test note")
     assert note.body == "Test note"
     assert note.source_group == "mietverwaltung"
-    assert note.subject_id == 42
+    assert note.subject_id == target.pk
     assert note.deleted_at is None
 
 
@@ -172,12 +182,13 @@ def test_belegium_can_add_room_assignment_note(settings):
     settings.TENANT_ROLE_GROUPS = {"belegium": ["gr.belegium"]}
     user = _make_user_in_group("bel_user", "gr.belegium")
     _make_tenant("bel_user")
+    a = _make_assignment()
     client = Client()
     client.force_login(user)
     resp = client.post("/notes/add/", {
         "source_group": "belegung",
         "subject_type": "room_assignment",
-        "subject_id": "7",
+        "subject_id": str(a.pk),
         "body": "Belegium note",
     })
     assert resp.status_code == 302
@@ -191,12 +202,13 @@ def test_mietverwaltung_can_add_belegung_note(settings):
     settings.TENANT_ROLE_GROUPS = {"mietverwaltung": ["ag.mietverwaltung"]}
     user = _make_user_in_group("mv_bel", "ag.mietverwaltung")
     _make_tenant("mv_bel")
+    a = _make_assignment()
     client = Client()
     client.force_login(user)
     resp = client.post("/notes/add/", {
         "source_group": "belegung",
         "subject_type": "room_assignment",
-        "subject_id": "7",
+        "subject_id": str(a.pk),
         "body": "MV belegung note",
     })
     assert resp.status_code == 302

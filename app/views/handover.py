@@ -65,6 +65,8 @@ def start(request):
 def step(request, pk):
     _require_conduct(request)
     u = get_object_or_404(Uebergabe, pk=pk)
+    if u.completed_at is not None:
+        return redirect("uebergabe_recap", pk=u.pk)
     n = _step_index(request)
     if n is None:
         return redirect("uebergabe_recap", pk=u.pk)
@@ -83,6 +85,8 @@ def step(request, pk):
 def add_damage(request, pk):
     author = _require_conduct(request)
     u = get_object_or_404(Uebergabe, pk=pk)
+    if u.completed_at is not None:
+        raise PermissionDenied
     n = _step_index(request)
     if n is None:
         return redirect("uebergabe_recap", pk=u.pk)
@@ -107,7 +111,7 @@ def add_damage(request, pk):
     model.objects.create(
         **target, line=line,
         size=size if size in DamageSize.values else None,
-        note=(request.POST.get("note", "").strip() or None),
+        note=(request.POST.get("note", "").strip()[:2000] or None),
         created_at=now(), created_by=author,
         photo_name=f.name if f else None, photo_data=f.read() if f else None,
     )

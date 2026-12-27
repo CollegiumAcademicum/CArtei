@@ -31,7 +31,7 @@
             {% if s.is_current %}<span class="ca-session-current">(diese Sitzung)</span>{% endif %}
           </td>
           <td class="ca-stack-actions">
-            <form method="post" action="{% url 'revoke_session' s.session_key %}"
+            <form method="post" action="{% url 'revoke_session' s.id %}"
                   data-confirm="Diese Sitzung beenden?">
               {% csrf_token %}
               <button type="submit" class="ca-button-danger ca-button-sm">Beenden</button>

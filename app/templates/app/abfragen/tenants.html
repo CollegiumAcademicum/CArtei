@@ -12,7 +12,7 @@
       <thead>
         <tr>
           <th>Name</th>
-          <th>Username</th>
+          {% if show_realname %}<th>Username</th>{% endif %}
           <th>{% translate "Ergebnis(se)" %}</th>
           <th>{% translate "Ausreichend?" %}</th>
         </tr>
@@ -21,7 +21,7 @@
       {% for row in rows %}
       <tr>
         <td>{% tenant_link row.tenant %}</td>
-        <td data-label="Username" class="ca-muted">{{ row.tenant.intranet_username }}</td>
+        {% if show_realname %}<td data-label="Username" class="ca-muted">{{ row.tenant.intranet_username }}</td>{% endif %}
         <td data-label="{% translate "Ergebnis(se)" %}">
           {% for r in row.results %}
           <span class="badge badge-{{ r.status }} ca-x-tenants-2">{{ r.ag_name }}: {{ r.get_status_display }}</span>

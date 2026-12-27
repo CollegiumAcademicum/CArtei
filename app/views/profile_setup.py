@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -25,6 +26,8 @@ def profile_setup(request):
     email_rights.account_state(tenant)
 
     if request.method == "POST":
+        if getattr(request, "impersonator", None):
+            raise PermissionDenied
         form = ProfileSetupForm(request.POST, tenant=tenant)
         if form.is_valid():
             with transaction.atomic():

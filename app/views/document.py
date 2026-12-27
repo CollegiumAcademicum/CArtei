@@ -25,7 +25,7 @@ from app.document_generation.mailbox_list import (
 )
 from app.ldap_utils import FreeIPADisabled, refuse_on_staging
 from app.uploads import upload_error
-from app.views._shared import inline_file_response
+from app.views._shared import inline_file_response, shows_realname
 
 
 logger = logging.getLogger(__name__)
@@ -133,6 +133,7 @@ def list_documents(request):
         "doc_types": sorted(types_seen.items(), key=lambda kv: kv[1]),
         "total": len(rows),
         "can_generate_forms": can_edit(roles, "briefkastenliste"),
+        "show_realname": shows_realname(roles),
     })
 
 
@@ -193,10 +194,14 @@ def upload_document(request, pk):
         val = (request.POST.get(field) or "").strip()
         if not val:
             return HttpResponseBadRequest()
+        max_len = model._meta.get_field(field).max_length
+        if max_len and len(val) > max_len:
+            return HttpResponseBadRequest()
         values[field] = val
     signer_field = spec.get("signer")
     if signer_field:
-        signer = Tenant.objects.filter(pk=request.POST.get(signer_field) or 0).first()
+        raw_signer = request.POST.get(signer_field) or ""
+        signer = Tenant.objects.filter(pk=int(raw_signer)).first() if raw_signer.isdigit() else None
         if signer is None:
             return HttpResponseBadRequest()
         if not signatories.may_sign(signer, values[spec["signed"]]):

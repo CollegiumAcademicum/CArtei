@@ -29,7 +29,8 @@ def generate_engagement_sheet(cn: str, usernames: list[str]) -> bytes:
             cell.fill = PatternFill("solid", fgColor=fill)
         sheet.column_dimensions[cell.column_letter].width = width
     for username in usernames:
-        sheet.append([username])
+        safe = f"'{username}" if username[:1] in ("=", "+", "-", "@", "\t", "\r") else username
+        sheet.append([safe])
     for row in sheet.iter_rows(min_row=2, max_col=len(_COLUMNS)):
         for cell in row:
             cell.border = _GRID

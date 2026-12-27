@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n tenant_extras %}
 {% comment %} Reusable damage list. Context: open_damages, fixed_damages, add_url,
 lines, sizes, can_fix, fix_url_name, kind ("room"/"wg", for photo urls), next,
 title. Open damages show directly; fixed ones
@@ -12,7 +12,7 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
       <span class="ca-damage-text">
         {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
         <span class="ca-danger">{% translate "· offen" %}</span>
-        <span class="ca-muted">· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
+        <span class="ca-muted">· {% translate "gemeldet von" %} {{ d.created_by|display }}</span>
       </span>
       <span class="ca-damage-actions">
       {% include "app/_damage_photo.html" %}
@@ -37,8 +37,8 @@ buttons; fix_url_name is only read when can_fix is true. {% endcomment %}
         <span class="ca-damage-date">{{ d.created_at|date:"Y-m-d" }}</span>
         <span class="ca-damage-text">
           {{ d.get_line_display }}{% if d.size %} ({{ d.get_size_display }}){% endif %}{% if d.note %} — {{ d.note }}{% endif %}
-          <span>· {% translate "gemeldet von" %} {{ d.created_by.first_name }} {{ d.created_by.last_name }}</span>
-          {% if d.fixed_by %}<span>· {% blocktranslate trimmed with first=d.fixed_by.first_name last=d.fixed_by.last_name at=d.fixed_at|date:"Y-m-d" %}behoben von {{ first }} {{ last }} am {{ at }}{% endblocktranslate %}</span>{% endif %}
+          <span>· {% translate "gemeldet von" %} {{ d.created_by|display }}</span>
+          {% if d.fixed_by %}<span>· {% blocktranslate trimmed with name=d.fixed_by|display at=d.fixed_at|date:"Y-m-d" %}behoben von {{ name }} am {{ at }}{% endblocktranslate %}</span>{% endif %}
         </span>
         <span class="ca-damage-actions">
         {% include "app/_damage_photo.html" with add_url="" %}

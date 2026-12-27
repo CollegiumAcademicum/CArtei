@@ -88,6 +88,6 @@ def render_pdf(rows, updated):
     typst.TypstError if the template fails to compile."""
     data = json.dumps(build_data(rows, updated), ensure_ascii=False)
     return typst.compile(
-        str(TEMPLATE), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
+        str(TEMPLATE), root=str(HERE), format="pdf", font_paths=[str(FONTS)], ignore_system_fonts=True,
         sys_inputs={"data": data},
     )

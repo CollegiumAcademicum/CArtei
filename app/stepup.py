@@ -19,7 +19,7 @@ import requests
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import SuspiciousOperation
+from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -50,6 +50,8 @@ def _redirect_uri(request) -> str:
 @login_required
 def start(request):
     """Send the user to Keycloak's passkey-only login (client cartei-stepup)."""
+    if getattr(request, "impersonator", None):
+        raise PermissionDenied
     next_url = request.GET.get("next") or "/"
     if not url_has_allowed_host_and_scheme(next_url, {request.get_host()}, require_https=request.is_secure()):
         next_url = "/"
@@ -102,9 +104,12 @@ def callback(request):
     from app.auth import UUID_CLAIM
     from app.models import Tenant
 
+    if getattr(request, "impersonator", None):
+        raise PermissionDenied
     flow = request.session.pop(_FLOW_KEY, None)  # one use only
     back = redirect(flow["next"] if flow else "/")
-    if flow is None or request.GET.get("state") != flow["state"] or not request.GET.get("code"):
+    state = request.GET.get("state") or ""
+    if flow is None or not secrets.compare_digest(state, flow["state"]) or not request.GET.get("code"):
         messages.error(request, gettext("Passkey-Bestätigung abgebrochen oder abgelaufen."))
         return back
     try:
@@ -114,7 +119,13 @@ def callback(request):
         messages.error(request, gettext("Passkey-Bestätigung fehlgeschlagen."))
         return back
     tenant = Tenant.objects.filter(intranet_username=_real_username(request)).first()
-    if tenant is None or str(claims.get(UUID_CLAIM, "")).lower() != str(tenant.intranet_uuid).lower():
+    claim_uuid = claims.get(UUID_CLAIM)
+    if (
+        tenant is None
+        or not tenant.intranet_uuid
+        or not claim_uuid
+        or str(claim_uuid).lower() != str(tenant.intranet_uuid).lower()
+    ):
         logger.warning("Step-up for %s used someone else's passkey (%s)",
                        _real_username(request), claims.get("preferred_username"))
         messages.error(request, gettext("Der Passkey gehört nicht zu deinem Konto."))

@@ -26,7 +26,7 @@ def redirect_next(request, default="/"):
     return redirect(default)
 
 
-def write_through_email(form, tenant) -> bool:
+def write_through_email(form, tenant, request=None) -> bool:
     """FreeIPA `mail` is the email SSOT for linked tenants (CArtei#70): push a
     changed address there BEFORE the DB save. On failure flag the field and
     return False — the caller must then not save, or the next cache refresh
@@ -34,6 +34,9 @@ def write_through_email(form, tenant) -> bool:
     email = form.cleaned_data["email"]
     if not tenant.intranet_username or Tenant.objects.filter(pk=tenant.pk, email__iexact=email).exists():
         return True
+    if request is not None and getattr(request, "impersonator", None):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
     try:
         set_ldap_mail(tenant.intranet_username, email)
     except FreeIPADisabled as exc:
@@ -60,6 +63,7 @@ def inline_file_response(doc):
     response = HttpResponse(bytes(doc.file_data), content_type=content_type or "application/octet-stream")
     response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=doc.file_name)
     response["Content-Security-Policy"] = "sandbox"
+    response["Cache-Control"] = "private, no-store"
     return response
 
 # Statuses that clear the engagement flag: being reported active in an AG.
@@ -100,9 +104,29 @@ def assignment_editable_by(a, roles, today):
 def submitted_assignment_forms(request, roles, today, scope_qs):
     """Bind + authorize a TenantRoomAssignmentForm for each submitted
     assignment_id that lives in scope_qs and is editable by roles."""
+    can_edit_iban = can_edit(roles, "deposit_iban")
+    realname = shows_realname(roles)
     forms = []
     for pk_str in request.POST.getlist("assignment_ids"):
-        a = scope_qs.filter(pk=pk_str).first()
+        if not pk_str.isdigit():
+            continue
+        a = scope_qs.filter(pk=int(pk_str)).first()
         if a and assignment_editable_by(a, roles, today):
-            forms.append((a, TenantRoomAssignmentForm(request.POST, instance=a, prefix=f"room_{a.pk}")))
+            forms.append((a, TenantRoomAssignmentForm(
+                request.POST, instance=a, prefix=f"room_{a.pk}",
+                can_edit_deposit_iban=can_edit_iban, show_realname=realname,
+            )))
     return forms
+
+
+def validate_assignment_window(forms, roles, today) -> bool:
+    """Enforce Belegium's move-in window on the *submitted* moved_in date too
+    (not just the stored one), preventing backdating outside the 14-day window."""
+    ok = True
+    if can_edit(roles, "room_assignments_any_time"):
+        return True
+    for _, rf in forms:
+        if rf.is_valid() and rf.cleaned_data["moved_in"] < today - BELEGIUM_EDIT_WINDOW:
+            rf.add_error("moved_in", gettext("Belegium darf Zimmer nur ab zwei Wochen vor Einzug zuordnen."))
+            ok = False
+    return ok

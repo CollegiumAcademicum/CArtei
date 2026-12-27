@@ -125,6 +125,8 @@ def reject_proof(request, pk, proof_pk):
     if not _is_mv(request.user):
         raise PermissionDenied
     proof = get_object_or_404(EnrollmentProof, pk=proof_pk, tenant_id=pk)
+    if proof.verified_at is not None:
+        return HttpResponseBadRequest()
     proof.delete()
     return redirect("tenant_detail", pk=pk)
 
@@ -136,10 +138,13 @@ def edit_proof(request, pk, proof_pk):
     caller = _caller(request.user)
     if caller is None:
         raise PermissionDenied
-    # Allow: the tenant themselves, or mietverwaltung/admin
-    if caller.pk != pk and not _is_mv(request.user):
+    is_mv = _is_mv(request.user)
+    # Allow: the tenant themselves (unverified proofs only), or mietverwaltung/admin
+    if caller.pk != pk and not is_mv:
         raise PermissionDenied
     proof = get_object_or_404(EnrollmentProof, pk=proof_pk, tenant_id=pk)
+    if proof.verified_at is not None and not is_mv:
+        raise PermissionDenied
     enrollment_type = request.POST.get("enrollment_type", proof.enrollment_type)
     if enrollment_type not in EnrollmentType.values:
         return HttpResponseBadRequest()

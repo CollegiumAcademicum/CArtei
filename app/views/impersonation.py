@@ -14,7 +14,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from app.middleware import IMPERSONATED_USER_SESSION_KEY, IMPERSONATION_GROUP, can_impersonate
+from app import stepup
+from app.middleware import (
+    IMPERSONATED_USER_SESSION_KEY, can_impersonate, impersonation_excluded_groups,
+)
 from app.models import ImpersonationEvent
 
 
@@ -36,7 +39,9 @@ def _require_impersonator(request):
 @require_GET
 def choose_user(request):
     _require_impersonator(request)
-    users = get_user_model().objects.filter(is_active=True).exclude(groups__name=IMPERSONATION_GROUP)
+    users = get_user_model().objects.filter(is_active=True).exclude(
+        groups__name__in=impersonation_excluded_groups()
+    )
     query = request.GET.get("q", "").strip()
     if query:
         users = users.filter(
@@ -55,11 +60,14 @@ def choose_user(request):
 def start(request, user_id):
     _require_impersonator(request)
     target = get_object_or_404(
-        get_user_model().objects.exclude(groups__name=IMPERSONATION_GROUP),
+        get_user_model().objects.exclude(groups__name__in=impersonation_excluded_groups()),
         pk=user_id, is_active=True,
     )
     request.session[IMPERSONATED_USER_SESSION_KEY] = target.pk
-    # request.user is still the real superuser here; the swap happens next request.
+    # Drop any passkey step-up confirmation when entering impersonation.
+    request.session.pop(stepup.SESSION_KEY, None)
+    request.session.pop(stepup._FLOW_KEY, None)
+    # request.user is still the real impersonator here; the swap happens next request.
     _log_impersonation(request.user, target, ImpersonationEvent.Action.START)
     return redirect("dashboard")
 
@@ -69,7 +77,9 @@ def start(request, user_id):
 def stop(request):
     if request.impersonator is None or not can_impersonate(request.impersonator):
         raise PermissionDenied
-    # request.user is the impersonated target; request.impersonator is the real superuser.
+    # request.user is the impersonated target; request.impersonator is the real user.
     _log_impersonation(request.impersonator, request.user, ImpersonationEvent.Action.STOP)
     request.session.pop(IMPERSONATED_USER_SESSION_KEY, None)
+    request.session.pop(stepup.SESSION_KEY, None)
+    request.session.pop(stepup._FLOW_KEY, None)
     return redirect("impersonation_choose")

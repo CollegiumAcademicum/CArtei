@@ -130,14 +130,15 @@ def test_grant_refuses_revoked_foreign_or_accountless(client, granter, target, s
 
 
 def test_grant_blocked_while_impersonating(client, granter, target, spy):
-    _, real = _user("imp", "cartei_grant_clearance", "00000000-0000-0000-0000-000000000105")
-    real.groups.add(Group.objects.get_or_create(name=IMPERSONATION_GROUP)[0])
+    # A non-granter impersonator cannot impersonate a granter at all (middleware rejects it).
+    _, real = _user("imp", IMPERSONATION_GROUP, "00000000-0000-0000-0000-000000000105")
     client.force_login(real)
     session = client.session
     session[IMPERSONATED_USER_SESSION_KEY] = granter[1].pk
     session.save()
     doc = _doc(target)
     assert _post(client, target, doc, confirm_name="Max Muster").status_code == 403
+    assert IMPERSONATED_USER_SESSION_KEY not in client.session
     assert not ConfidentialityClearanceEvent.objects.exists()
     assert spy == []
 
@@ -278,11 +279,11 @@ def test_revoke_accountless_tenant_db_only(client, granter, rm_spy):
 
 
 def test_revoke_approved_blocked_while_impersonating(client, granter, target, rm_spy):
-    _, real = _user("imp", "cartei_grant_clearance", "00000000-0000-0000-0000-000000000105")
-    real.groups.add(Group.objects.get_or_create(name=IMPERSONATION_GROUP)[0])
+    _, mv_user = _user("mv_imp_target", "ag.mietverwaltung", "00000000-0000-0000-0000-000000000106")
+    _, real = _user("imp", IMPERSONATION_GROUP, "00000000-0000-0000-0000-000000000105")
     client.force_login(real)
     session = client.session
-    session[IMPERSONATED_USER_SESSION_KEY] = granter[1].pk
+    session[IMPERSONATED_USER_SESSION_KEY] = mv_user.pk
     session.save()
     doc = _doc(target)
     _approve(target, doc)
