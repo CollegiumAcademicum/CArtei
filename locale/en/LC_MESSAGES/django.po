@@ -1762,8 +1762,8 @@ msgstr "Roadmap &amp; Status"
 msgid "Wo wir stehen – und was als Nächstes kommt."
 msgstr "Where we stand – and what comes next."
 
-msgid "✓ Bereits gebaut &amp; im Einsatz"
-msgstr "✓ Already built &amp; in use"
+msgid "✓ Bereits gebaut, wird schrittweise freigeschaltet"
+msgstr "✓ Already built, being launched step by step"
 
 msgid "Datenbank-Fundament"
 msgstr "Database foundation"
