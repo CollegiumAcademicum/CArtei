@@ -151,7 +151,7 @@ def test_engagement_sheet_lists_the_members_and_is_blank(client, people, caplog)
     with caplog.at_level("INFO", logger="app.access"):
         r = client.get(_sheet_url("ag.garten"))
     assert r.status_code == 200
-    assert f'filename="Engagement ag.garten {date.today():%Y-%m-%d}.xlsx"' in r["Content-Disposition"]
+    assert f'filename="Engagement ag.garten {date.today():%Y-%m}.xlsx"' in r["Content-Disposition"]
     assert "no-store" in r["Cache-Control"]
     book = load_workbook(io.BytesIO(r.content))
     assert book.sheetnames == ["ag.garten"]
@@ -178,8 +178,22 @@ def test_engagement_sheet_ldap_error_goes_back_with_a_message(client, people, mo
     assert r.status_code == 502 and "Gruppenliste aus LDAP nicht lesbar." in r.content.decode()
 
 
+@pytest.mark.parametrize("group, garten, kino", [
+    (None, 200, 403), ("ag.mietverwaltung", 200, 403), ("gr.cluster", 200, 200), ("admins", 200, 200)])
+def test_engagement_sheet_only_for_members_cluster_and_admins(client, people, monkeypatch, group, garten, kino):
+    """The sheet holds usernames, which usually contain the real name. lea_test is in ag.garten only."""
+    monkeypatch.setattr(ldap_utils, "list_working_groups", lambda: [
+        GROUPS[0], {"cn": "in.kino", "description": "Kino", "members": [_person("sam_test", "Sam", "Test")]}])
+    _login(client, *([group] if group else []))
+    page = client.get(reverse("ag_overview")).content.decode()
+    for cn, status in (("ag.garten", garten), ("in.kino", kino)):
+        assert client.get(_sheet_url(cn)).status_code == status
+        assert (_sheet_url(cn) in page) is (status == 200)
+    assert "Engagement-Bogen" in page and "(Excel)" not in page
+
+
 def test_every_group_with_members_has_the_button(client, people):
-    _login(client)
+    _login(client, "admins")
     page = client.get(reverse("ag_overview")).content.decode()
     assert _sheet_url("ag.garten") in page and _sheet_url("in.kino") in page
     assert _sheet_url("gr.vorstand") not in page  # nobody in it
@@ -189,5 +203,5 @@ def test_engagement_sheet_long_or_odd_group_names(client, people, monkeypatch):
     cn = "ag." + "x" * 40 + "[a]"
     monkeypatch.setattr(ldap_utils, "list_working_groups", lambda: [
         {"cn": cn, "description": "", "members": [_person("sam_test", "Sam", "Test")]}])
-    _login(client)
+    _login(client, "admins")
     assert load_workbook(io.BytesIO(client.get(_sheet_url(cn)).content)).active["A3"].value == "sam_test"
