@@ -13,7 +13,7 @@
   {% if error %}
   <p class="ca-danger" role="alert">{{ error }}</p>
   {% else %}
-  <p class="ca-small ca-muted">{% translate "★ verwaltet die Gruppe. Beitreten und verlassen kannst du AGs und Initiativen auf dem Dashboard unter „Meine AGs“." %}</p>
+  <p class="ca-small ca-muted">{% translate "★ verwaltet die Gruppe." %}{% if features.ag_selfservice %} {% translate "Beitreten und verlassen kannst du AGs und Initiativen auf dem Dashboard unter „Meine AGs“." %}{% endif %}</p>
   {% for section in sections %}{% if section.groups %}
   <section class="ag-overview-section">
     <h2 class="ca-h2">{{ section.label }}</h2>

@@ -38,10 +38,10 @@
     {% if show_damages %}
       {% url 'wg_damage_add' wg.id as wg_add_url %}
       {% include "app/_damages.html" with open_damages=wg_damages_open fixed_damages=wg_damages_fixed add_url=wg_add_url lines=wg_damage_lines sizes=damage_sizes can_fix=True fix_url_name="wg_damage_fix" kind="wg" next=request.path title=t_wg_damages %}
-    {% elif resident_wg %}
+    {% elif resident_wg and features.damages %}
       {% url 'wg_damage_add' wg.id as wg_add_url %}
       {% include "app/_damages.html" with open_damages=wg_damages_open fixed_damages=wg_damages_fixed add_url=wg_add_url lines=wg_damage_lines sizes=damage_sizes can_fix=False kind="wg" next=request.path title=t_wg_damages %}
-    {% else %}
+    {% elif features.damages %}
       <p class="ca-subhead">{% translate "Schäden" %}</p>
       <p class="ca-muted">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}
@@ -155,10 +155,12 @@
               {{ r.cform.sublet_of_tenant }}
               {% if r.cform.sublet_of_tenant.errors %}<div class="ca-danger ca-small">{{ r.cform.sublet_of_tenant.errors }}</div>{% endif %}
             </div>
+            {% if features.deposit %}
             <div class="ca-field">
               <span class="ca-field-label">{% translate "Kaution IBAN" %}</span>
               {{ r.cform.deposit_iban }}
             </div>
+            {% endif %}
           </div>
           <div class="mt-3">
             <button type="submit" class="ca-button ca-button-sm">{% translate "Zuordnen" %}</button>
@@ -181,10 +183,10 @@
     {% if show_damages %}
       {% url 'room_damage_add' r.room.id as room_add_url %}
       {% include "app/_damages.html" with open_damages=r.room.damages_open fixed_damages=r.room.damages_fixed add_url=room_add_url lines=room_damage_lines sizes=damage_sizes can_fix=True fix_url_name="room_damage_fix" kind="room" next=request.path title=t_room_damages %}
-    {% elif r.own_resident %}
+    {% elif r.own_resident and features.damages %}
       {% url 'room_damage_add' r.room.id as room_add_url %}
       {% include "app/_damages.html" with open_damages=r.room.damages_open fixed_damages=r.room.damages_fixed add_url=room_add_url lines=room_damage_lines sizes=damage_sizes can_fix=False kind="room" next=request.path title=t_room_damages %}
-    {% else %}
+    {% elif features.damages %}
       <p class="ca-subhead">{% translate "Schäden" %}</p>
       <p class="ca-muted">{% translate "Schadenskatalog folgt in einem späteren Schritt." %}</p>
     {% endif %}

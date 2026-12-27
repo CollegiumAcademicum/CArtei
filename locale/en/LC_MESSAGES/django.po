@@ -1110,12 +1110,14 @@ msgstr "Search name or group …"
 msgid "Name oder Gruppe suchen"
 msgstr "Search name or group"
 
+msgid "★ verwaltet die Gruppe."
+msgstr "★ manages the group."
+
 msgid ""
-"★ verwaltet die Gruppe. Beitreten und verlassen kannst du AGs und "
-"Initiativen auf dem Dashboard unter „Meine AGs“."
+"Beitreten und verlassen kannst du AGs und Initiativen auf dem Dashboard "
+"unter „Meine AGs“."
 msgstr ""
-"★ manages the group. You can join and leave AGs and initiatives on the "
-"dashboard under “My AGs”."
+"You can join and leave AGs and initiatives on the dashboard under “My AGs”."
 
 #, python-format
 msgid "%(n)s Person"

@@ -17,6 +17,7 @@ from django.core.exceptions import PermissionDenied
 from app import clearance, email_rights, signatories, stepup
 from app.diff import DOC_SHORT as _DOC_SHORT, parse_date, tenant_changes
 from app.history import history_page, tenant_timeline
+from app.features import feature_on
 from app.emails import send_welcome_email
 from app.forms import TenantCreateForm, TenantForm, TenantRoomAssignmentForm
 from app.ldap_utils import _dn_to_cn, get_member, provision_ldap_account, search_accounts
@@ -324,6 +325,7 @@ def tenant_create(request: HttpRequest):
         form = TenantCreateForm(request.POST)
         if form.is_valid():
             if form.cleaned_data.get("create_ldap_account"):
+                result = None
                 with transaction.atomic():
                     tenant = form.save()
                     try:
@@ -336,7 +338,8 @@ def tenant_create(request: HttpRequest):
                             form.add_error("email", gettext("Diese E-Mail-Adresse wird bereits im Intranet verwendet."))
                         else:
                             form.add_error("email", gettext("Intranet-Account konnte nicht angelegt werden: %(exc)s") % {"exc": exc})
-                        return render(request, "app/tenant_create.html", {"form": form})
+                if result is None:  # outside the rolled-back block: the page needs the database
+                    return render(request, "app/tenant_create.html", {"form": form})
 
                 try:
                     send_welcome_email(tenant, result.uid, result.temp_password)
@@ -581,7 +584,7 @@ def tenant_detail(request: HttpRequest, pk: int):
         "account_url": settings.ACCOUNT_SELF_SERVICE_URL,
         "can_provision": not tenant.intranet_username and can_edit(roles, "tenant_manage"),
         "can_link": can_edit(roles, "tenant_link"),
-        "can_reset_profile_setup": (bool(tenant.profile_setup_completed_at)
+        "can_reset_profile_setup": (feature_on("profile_setup") and bool(tenant.profile_setup_completed_at)
                                     and can_edit(roles, "tenant_manage")),
     }
 
@@ -715,7 +718,7 @@ def tenant_detail(request: HttpRequest, pk: int):
     # GmbH signer dropdowns: only people with a signing term (checked by date on upload).
     ctx["gmbh_signers"] = signatories.signer_choices() if ctx.get("can_manage_documents") else []
 
-    show_assignment_damages = can_view_damages(roles) or "owner" in roles
+    show_assignment_damages = feature_on("damages") and (can_view_damages(roles) or "owner" in roles)
     ctx["show_assignment_damages"] = show_assignment_damages
     ctx["can_fix_damages"] = can_fix_damage(roles)
     ctx["can_view_deposit"] = can_view_deposit(roles)
