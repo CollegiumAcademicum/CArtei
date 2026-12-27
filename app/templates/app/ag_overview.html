@@ -23,7 +23,7 @@
         <span class="ca-small ca-muted">{% if group.description %}{{ group.cn }} · {% endif %}{% blocktranslate count n=group.members|length %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span></h3>
       <ul class="ag-overview-members">
         {% for m in group.members %}
-        {% include "app/_ag_overview_person.html" with tenant=m.tenant name=m.name username=m.username manager=m.manager %}
+        {% include "app/_ag_overview_person.html" with tenant=m.tenant name=m.name manager=m.manager %}
         {% endfor %}
       </ul>
     </div>
@@ -36,12 +36,12 @@
     <div class="ag-overview-group" data-group="">
       <p class="ca-small ca-muted">{% blocktranslate trimmed count n=without_group|length %}{{ n }} Person mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% plural %}{{ n }} Personen mit laufender Zimmerbelegung. Nur für Cluster und Admins sichtbar.{% endblocktranslate %}</p>
       <ul class="ag-overview-members">
-        {% for t in without_group %}{% include "app/_ag_overview_person.html" with tenant=t name=t|display username=t.intranet_username %}{% endfor %}
+        {% for t in without_group %}{% include "app/_ag_overview_person.html" with tenant=t name=t|display %}{% endfor %}
       </ul>
       {% if without_group_no_room %}
       <label class="ca-small ag-overview-toggle"><input type="checkbox" id="ag-overview-no-room" autocomplete="off"> {% blocktranslate trimmed count n=without_group_no_room|length %}auch {{ n }} Person ohne Zimmerbelegung anzeigen, z. B. Ausgezogene{% plural %}auch {{ n }} Personen ohne Zimmerbelegung anzeigen, z. B. Ausgezogene{% endblocktranslate %}</label>
       <ul class="ag-overview-members" id="ag-overview-no-room-list" hidden>
-        {% for t in without_group_no_room %}{% include "app/_ag_overview_person.html" with tenant=t name=t|display username=t.intranet_username %}{% endfor %}
+        {% for t in without_group_no_room %}{% include "app/_ag_overview_person.html" with tenant=t name=t|display %}{% endfor %}
       </ul>
       {% endif %}
     </div>
