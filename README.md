@@ -24,6 +24,13 @@ uv run pytest                                   # SQLite, no services needed
 DJANGO_SETTINGS_MODULE=cartei.settings_dev uv run manage.py runserver   # needs a migrated cartei_db Postgres
 ```
 
+## Branches
+
+`main` is what prod runs (updated at 04:00), `test` is what
+[staging](https://cartei-staging.ca-hd.de) runs a few minutes after a push. Merge a
+feature branch into `test` to try it, then open the PR from the feature branch to `main`;
+never merge `test` into `main`. Details: [conventions §12](https://github.com/CollegiumAcademicum/cartei_project/blob/main/docs/conventions.md#12-git-and-pull-requests).
+
 ## Layout
 
 | Path | What |
@@ -32,8 +39,9 @@ DJANGO_SETTINGS_MODULE=cartei.settings_dev uv run manage.py runserver   # needs 
 | `app/models.py` | Mirror models (`managed=False`) of the `cartei_db` tables |
 | `app/views/` | Views by feature: `tenant.py`, `rooms.py`, `document.py`, `handover.py`, `deposit.py`, `abfragen.py`, `admin_views.py`, … |
 | `app/tenant_access.py` | Per-item access rules (roles → visible/editable fields and resources) |
+| `app/features.py` | Feature switches: which parts are on (`CARTEI_FEATURES`), and which URL belongs to which part |
 | `app/auth.py` | Keycloak OIDC backend, FreeIPA group sync |
-| `app/middleware.py` | Impersonation, UI language, audit actor |
+| `app/middleware.py` | 404 for parts that are off, impersonation, UI language, audit actor |
 | `app/access_log.py` | File-access log (`app.access`) |
 | `app/document_generation/` | Typst PDFs on the CA letterhead (Wohnungsgeberbescheinigung, Kautionsabrechnung, Briefkastenliste) |
 | `app/templates/app/`, `app/static/app/` | Templates; `ca.css`, JS |
