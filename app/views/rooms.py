@@ -21,7 +21,9 @@ from app.views._shared import (
     BELEGIUM_EDIT_WINDOW,
     assignment_editable_by,
     display,
+    shows_realname,
     submitted_assignment_forms,
+    validate_assignment_window,
 )
 
 # Room furniture ("Ausstattung"), rendered as a comma-joined list per room.
@@ -163,6 +165,9 @@ def wg_detail(request: HttpRequest, pk: int):
     show_own_damages = resident_wg and feature_on("damages")
 
     can_edit_rooms = can_edit(roles, "room_assignments_view")
+    can_create_rooms = can_edit(roles, "room_assignments_new")
+    can_edit_deposit_iban = can_edit(roles, "deposit_iban")
+    show_realname = shows_realname(roles)
     can_edit_furniture = can_edit(roles, "room_furniture")
     # Belegium sees room data but not the GmbH documents (no "owner" on the WG page).
     can_generate_wgb = can_edit(roles, "wohnungsgeberbescheinigung")
@@ -174,7 +179,8 @@ def wg_detail(request: HttpRequest, pk: int):
         if not can_edit_furniture:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
             return redirect_to
-        room = Room.objects.filter(wg=wg, pk=request.POST["furniture_room_id"]).first()
+        raw_fid = request.POST["furniture_room_id"]
+        room = Room.objects.filter(wg=wg, pk=int(raw_fid)).first() if raw_fid.isdigit() else None
         if room is None:
             messages.error(request, gettext("Zimmer nicht gefunden."))
             return redirect_to
@@ -189,14 +195,18 @@ def wg_detail(request: HttpRequest, pk: int):
     new_room_forms: dict[int, RoomAssignmentCreateForm] = {}
     if request.method == "POST" and "new_assignment_room_id" in request.POST:
         redirect_to = redirect(f"{reverse('wg_detail', args=[wg.pk])}?as_of={as_of:%Y-%m-%d}")
-        if not can_edit_rooms:
+        if not can_create_rooms:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
             return redirect_to
-        room = Room.objects.filter(wg=wg, pk=request.POST["new_assignment_room_id"]).first()
+        raw_nid = request.POST["new_assignment_room_id"]
+        room = Room.objects.filter(wg=wg, pk=int(raw_nid)).first() if raw_nid.isdigit() else None
         if room is None:
             messages.error(request, gettext("Zimmer nicht gefunden."))
             return redirect_to
-        cf = RoomAssignmentCreateForm(request.POST, room=room, prefix=f"new_{room.pk}")
+        cf = RoomAssignmentCreateForm(
+            request.POST, room=room, prefix=f"new_{room.pk}",
+            can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+        )
         # Belegium may only create assignments within their edit window.
         if (cf.is_valid() and not can_edit(roles, "room_assignments_any_time")
                 and cf.cleaned_data["moved_in"] < today - BELEGIUM_EDIT_WINDOW):
@@ -218,7 +228,7 @@ def wg_detail(request: HttpRequest, pk: int):
             request, roles, today,
             TenantRoomAssignment.objects.filter(room__wg=wg),
         )
-        if all(rf.is_valid() for _, rf in a_forms):
+        if all(rf.is_valid() for _, rf in a_forms) and validate_assignment_window(a_forms, roles, today):
             for _, rf in a_forms:
                 rf.save()
             messages.success(request, gettext("Gespeichert."))
@@ -264,7 +274,10 @@ def wg_detail(request: HttpRequest, pk: int):
                 active_tenant_ids.add(a.tenant_id)
                 active_count += 1
             if can_edit_rooms and assignment_editable_by(a, roles, today):
-                aform = failed.get(a.pk) or TenantRoomAssignmentForm(instance=a, prefix=f"room_{a.pk}")
+                aform = failed.get(a.pk) or TenantRoomAssignmentForm(
+                    instance=a, prefix=f"room_{a.pk}",
+                    can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+                )
             else:
                 aform = None
             occupant = display(a.tenant) if may_see_names else None
@@ -289,7 +302,10 @@ def wg_detail(request: HttpRequest, pk: int):
             "ausstattung": [label for attr, label in AUSSTATTUNG if getattr(room, attr)],
             "fform": RoomFurnitureForm(instance=room, prefix=f"furn_{room.pk}") if can_edit_furniture else None,
             "cform": (new_room_forms.get(room.pk)
-                      or RoomAssignmentCreateForm(room=room, prefix=f"new_{room.pk}")) if can_edit_rooms else None,
+                      or RoomAssignmentCreateForm(
+                          room=room, prefix=f"new_{room.pk}",
+                          can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+                      )) if can_create_rooms else None,
         })
 
     history = wg_timeline(

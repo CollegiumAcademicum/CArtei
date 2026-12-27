@@ -4,6 +4,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.http import content_disposition_header
@@ -49,7 +50,7 @@ def _add(request, *, model, target_kwarg, target_id, line_choices, allowed):
         **{target_kwarg: target_id},
         line=line,
         size=_clean_size(request.POST.get("size", "")),
-        note=(request.POST.get("note", "").strip() or None),
+        note=(request.POST.get("note", "").strip()[:2000] or None),
         created_at=now(),
         created_by=author,
         photo_name=f.name if f else None,
@@ -125,7 +126,13 @@ def damage_photo_set(request, kind, pk):
     if err:
         messages.error(request, err)
         return redirect_next(request)
-    model.objects.filter(pk=pk).update(photo_name=f.name, photo_data=f.read())
+    updated = (
+        model.objects.filter(pk=pk)
+        .filter(Q(photo_name__isnull=True) | Q(photo_name=""))
+        .update(photo_name=f.name, photo_data=f.read())
+    )
+    if not updated:
+        return HttpResponseBadRequest()
     return redirect_next(request)
 
 
@@ -146,5 +153,6 @@ def damage_photo(request, kind, pk):
     # Escape the user-supplied name; sandbox stops scripts in a crafted PDF/SVG (as inline_file_response).
     response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=d.photo_name)
     response["Content-Security-Policy"] = "sandbox"
+    response["Cache-Control"] = "private, no-store"
     log_file_access(request, f"{kind}_damage_photo", damage=d.pk, **{kind: getattr(d, target_col)})
     return response

@@ -38,7 +38,8 @@ from app.tenant_access import (
 )
 from app.views._shared import (
     ACTIVE_STATES, BELEGIUM_EDIT_WINDOW, assignment_editable_by,
-    display, engagement_verdict, shows_realname, submitted_assignment_forms, write_through_email,
+    display, engagement_verdict, shows_realname, submitted_assignment_forms,
+    validate_assignment_window, write_through_email,
 )
 
 ProofStatus = namedtuple("ProofStatus", "state count")
@@ -261,7 +262,10 @@ def tenant_list(request: HttpRequest):
         rows.append(row)
 
     # Default order by name; client-side sorting takes over on header click.
-    rows.sort(key=lambda r: (r["tenant"].last_name.lower(), r["tenant"].first_name.lower()))
+    if show_realname:
+        rows.sort(key=lambda r: (r["tenant"].last_name.lower(), r["tenant"].first_name.lower()))
+    else:
+        rows.sort(key=lambda r: display(r["tenant"]).casefold())
 
     # Grouped mode: bucket rows per cluster with server-side tallies (mirrors the
     # engagement-summary pattern — tallies reflect scope, not live per-column filters).
@@ -325,6 +329,8 @@ def tenant_create(request: HttpRequest):
         form = TenantCreateForm(request.POST)
         if form.is_valid():
             if form.cleaned_data.get("create_ldap_account"):
+                if getattr(request, "impersonator", None):
+                    raise PermissionDenied
                 result = None
                 with transaction.atomic():
                     tenant = form.save()
@@ -361,7 +367,7 @@ def tenant_create(request: HttpRequest):
 @login_required
 def tenant_provision(request: HttpRequest, pk: int):
     """Mietverwaltung creates a FreeIPA account for an unlinked tenant."""
-    if request.method != "POST":
+    if request.method != "POST" or getattr(request, "impersonator", None):
         raise PermissionDenied
     if not can_edit(global_roles(request.user), "tenant_manage"):
         raise PermissionDenied
@@ -373,8 +379,10 @@ def tenant_provision(request: HttpRequest, pk: int):
 @login_required
 def tenant_link_search(request: HttpRequest):
     """Type-ahead for the link form: matching intranet accounts as JSON."""
-    if "admin" not in global_roles(request.user):
+    if not can_edit(global_roles(request.user), "tenant_link") or getattr(request, "impersonator", None):
         raise PermissionDenied
+    if settings.CARTEI_ENV == "staging":
+        return JsonResponse({"results": []})
     q = request.GET.get("q", "").strip()
     if len(q) < 2:
         return JsonResponse({"results": []})
@@ -392,8 +400,15 @@ def tenant_link_search(request: HttpRequest):
 def tenant_link(request: HttpRequest, pk: int):
     """Admin links an existing intranet account to a tenant (by uid, stored with
     its ipaUniqueID — the login identity), or clears a wrong link."""
-    if request.method != "POST" or "admin" not in global_roles(request.user):
+    if (
+        request.method != "POST"
+        or not can_edit(global_roles(request.user), "tenant_link")
+        or getattr(request, "impersonator", None)
+    ):
         raise PermissionDenied
+    if settings.CARTEI_ENV == "staging":
+        messages.error(request, gettext("Staging: keine Änderungen in FreeIPA."))
+        return redirect("tenant_detail", pk=pk)
     tenant = get_object_or_404(Tenant, pk=pk)
     uid = request.POST.get("uid", "").strip()
     if not uid:
@@ -509,6 +524,9 @@ def tenant_detail(request: HttpRequest, pk: int):
     today = date.today()
     # May touch the housing room forms at all (per-assignment authorization below).
     can_edit_rooms = can_edit(roles, "room_assignments_view")
+    can_create_rooms = can_edit(roles, "room_assignments_new")
+    can_edit_deposit_iban = can_edit(roles, "deposit_iban")
+    show_realname = shows_realname(roles)
 
     # Bound room forms from a failed POST — carried into context-building below.
     failed_assignment_forms = None
@@ -521,7 +539,7 @@ def tenant_detail(request: HttpRequest, pk: int):
 
         # Housing carries no editable tenant fields (Ersteinzug/Auszug are computed);
         # it's still submittable to manage room assignments.
-        housing_room_edit = section_key == "housing" and can_edit_rooms
+        housing_room_edit = section_key == "housing" and (can_edit_rooms or can_create_rooms)
         if not allowed and not housing_room_edit:
             messages.error(request, gettext("Keine Berechtigung zum Bearbeiten."))
             return redirect("tenant_detail", pk=pk)
@@ -537,7 +555,11 @@ def tenant_detail(request: HttpRequest, pk: int):
                 request, roles, today,
                 TenantRoomAssignment.objects.filter(tenant=tenant),
             )
-            new_rf = TenantRoomAssignmentForm(request.POST, prefix="new_room", tenant=tenant)
+        if section_key == "housing" and can_create_rooms:
+            new_rf = TenantRoomAssignmentForm(
+                request.POST, prefix="new_room", tenant=tenant,
+                can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+            )
 
         new_room_selected = bool(new_rf and request.POST.get("new_room-room"))
         new_rf_ok = not new_room_selected or new_rf.is_valid()
@@ -546,10 +568,11 @@ def tenant_detail(request: HttpRequest, pk: int):
                 and new_rf.cleaned_data["moved_in"] < today - BELEGIUM_EDIT_WINDOW):
             new_rf.add_error("moved_in", gettext("Belegium darf Zimmer nur ab zwei Wochen vor Einzug zuordnen."))
             new_rf_ok = False
+        a_forms_ok = all(rf.is_valid() for _, rf in a_forms) and validate_assignment_window(a_forms, roles, today)
 
-        if (form.is_valid() and all(rf.is_valid() for _, rf in a_forms) and new_rf_ok
+        if (form.is_valid() and a_forms_ok and new_rf_ok
                 and ("email" not in form.cleaned_data or email_state != email_rights.ACTIVE
-                     or write_through_email(form, tenant))):
+                     or write_through_email(form, tenant, request=request))):
             form.save()
             if "email" in form.changed_data and email_state == email_rights.UNKNOWN and tenant.intranet_uuid:
                 messages.warning(request, gettext(
@@ -577,6 +600,7 @@ def tenant_detail(request: HttpRequest, pk: int):
     ctx = {
         "tenant": tenant,
         "display_name": display_name,
+        "show_realname": show_realname,
         "sections": _build_sections(tenant, form, visible, editable),
         "can_edit": bool(editable),
         "roles": roles,
@@ -640,12 +664,16 @@ def tenant_detail(request: HttpRequest, pk: int):
         if not assignment_editable_by(a, roles, today):
             return (a, None)
         return (a, failed_by_pk.get(a.pk) or TenantRoomAssignmentForm(
-            instance=a, prefix=f"room_{a.pk}"))
+            instance=a, prefix=f"room_{a.pk}",
+            can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+        ))
 
     ctx["active_assignment_cards"] = [_card_for(a) for a in active_assignments]
     ctx["past_assignment_cards"] = [_card_for(a) for a in past_assignments]
-    ctx["can_create_room"] = can_edit(roles, "room_assignments_new")
-    ctx["new_room_form"] = failed_new_room_form or TenantRoomAssignmentForm(prefix="new_room")
+    ctx["can_create_room"] = can_create_rooms
+    ctx["new_room_form"] = failed_new_room_form or TenantRoomAssignmentForm(
+        prefix="new_room", can_edit_deposit_iban=can_edit_deposit_iban, show_realname=show_realname,
+    )
 
     can_see_proofs = "enrollment_proofs" in visible
     ctx["can_see_proofs"] = can_see_proofs

@@ -221,9 +221,19 @@ def test_impersonating_granter_cannot_grant_or_revoke_approved(client, owner, gr
 
     approved, pending = _ve(owner, approved=True), _ve(owner)
     real = _grouped_user("imp_dd", IMPERSONATION_GROUP)
+    mv = _grouped_user("mv_imp_dd", "ag.mietverwaltung")
     client.force_login(real)
+    # Granters are excluded from impersonation entirely (middleware clears it).
     session = client.session
     session[IMPERSONATED_USER_SESSION_KEY] = granter_user.pk
+    session.save()
+    html = client.get(reverse("tenant_detail", args=[owner.pk])).content.decode()
+    assert "clearance-dialog" not in html
+    assert IMPERSONATED_USER_SESSION_KEY not in client.session
+
+    # Even while impersonating MV (who can normally revoke VEs), approved VE revoke stays hidden.
+    session = client.session
+    session[IMPERSONATED_USER_SESSION_KEY] = mv.pk
     session.save()
     html = client.get(reverse("tenant_detail", args=[owner.pk])).content.decode()
     assert "clearance-dialog" not in html

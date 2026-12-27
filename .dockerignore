@@ -8,9 +8,12 @@
 .superpowers
 .remember
 **/__pycache__
+*.pyc
+*.sqlite3
 tests
 docs
 staticfiles
 .env
-# Not committed (see .gitignore): local builds resolve from pyproject.toml like CI.
-uv.lock
+.env.*
+*.pem
+*.key

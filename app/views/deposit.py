@@ -117,32 +117,33 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
             raise PermissionDenied
 
         action = request.POST.get("settlement_action", "save")
-        is_already_settled = bool(settlement and settlement.settled_at is not None)
-
-        if is_already_settled and action != "reopen":
-            return HttpResponseBadRequest(_("Diese Kautionsabrechnung ist bereits abgeschlossen."))
+        if action not in ("save", "settle", "reopen"):
+            return HttpResponseBadRequest()
 
         actor = author_for(request.user)
         now = timezone.now()
 
         if action == "reopen":
-            if settlement is not None:
-                settlement.settled_at = None
-                settlement.settled_by = None
-                settlement.deposit_amount = None
-                settlement.calculated_deduction = None
-                settlement.settled_items = None
-                settlement.save(update_fields=[
-                    "settled_at", "settled_by", "deposit_amount",
-                    "calculated_deduction", "settled_items",
-                ])
+            with transaction.atomic():
+                assignment = TenantRoomAssignment.objects.select_for_update().get(pk=assignment.pk)
+                settlement = DepositSettlement.objects.filter(assignment=assignment).first()
+                if settlement is not None:
+                    settlement.settled_at = None
+                    settlement.settled_by = None
+                    settlement.deposit_amount = None
+                    settlement.calculated_deduction = None
+                    settlement.settled_items = None
+                    settlement.save(update_fields=[
+                        "settled_at", "settled_by", "deposit_amount",
+                        "calculated_deduction", "settled_items",
+                    ])
             messages.success(request, _("Kautionsabrechnung wieder geöffnet."))
             return redirect("deposit_detail", assignment_pk=assignment.pk)
 
         try:
             deposit_val = _parse_money(request.POST.get("deposit_amount"))
             override_total = _parse_money(request.POST.get("override_deduction"))
-            note = (request.POST.get("note") or "").strip() or None
+            note = (request.POST.get("note") or "").strip()[:2000] or None
 
             if action == "settle" and deposit_val is None:
                 messages.error(request, _("Ohne hinterlegte Kaution kann die Abrechnung nicht abgeschlossen werden."))
@@ -165,7 +166,7 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
             item_overrides = {}
             for item in breakdown.items:
                 ov_amt = _parse_money(request.POST.get(f"item_override_{item.key}"))
-                ov_note = (request.POST.get(f"item_note_{item.key}") or "").strip()
+                ov_note = (request.POST.get(f"item_note_{item.key}") or "").strip()[:500]
                 if ov_amt is not None or ov_note:
                     entry = {}
                     if ov_amt is not None:
@@ -183,6 +184,15 @@ def deposit_detail(request: HttpRequest, assignment_pk: int):
             })
 
         with transaction.atomic():
+            # Re-read under a row lock so concurrent save/settle requests cannot
+            # double-settle or overwrite a freshly settled snapshot back to draft.
+            assignment = TenantRoomAssignment.objects.select_for_update().select_related(
+                "tenant", "room__wg__building"
+            ).get(pk=assignment.pk)
+            settlement = DepositSettlement.objects.filter(assignment=assignment).first()
+            if settlement is not None and settlement.settled_at is not None:
+                return HttpResponseBadRequest(_("Diese Kautionsabrechnung ist bereits abgeschlossen."))
+
             if assignment.deposit_amount != deposit_val:
                 assignment.deposit_amount = deposit_val
                 assignment.save(update_fields=["deposit_amount"])
@@ -264,6 +274,7 @@ def deposit_pdf(request: HttpRequest, assignment_pk: int):
     response = HttpResponse(render_deposit_pdf(data), content_type="application/pdf")
     filename = f"kautionsabrechnung_{assignment.tenant.last_name}_{today.isoformat()}.pdf"
     response["Content-Disposition"] = content_disposition_header(as_attachment=False, filename=filename)
+    response["Content-Security-Policy"] = "sandbox"
     response["Cache-Control"] = "private, no-store"
     log_file_access(request, "kautionsabrechnung", assignment=assignment.pk, tenant=assignment.tenant_id)
     return response

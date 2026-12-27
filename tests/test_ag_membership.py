@@ -106,7 +106,7 @@ def test_unknown_action_refused(client, user, monkeypatch):
     assert ipa.calls == []
 
 
-def test_impersonation_allowed_logs_impersonator(client, user, monkeypatch):
+def test_impersonation_blocked_for_freeipa_ag_writes(client, user, monkeypatch):
     ipa = FakeIPA(monkeypatch)
     admin = User.objects.create_user(username="imp", password="x")
     admin.groups.add(Group.objects.get_or_create(name=IMPERSONATION_GROUP)[0])
@@ -114,11 +114,9 @@ def test_impersonation_allowed_logs_impersonator(client, user, monkeypatch):
     session = client.session
     session[IMPERSONATED_USER_SESSION_KEY] = user.pk
     session.save()
-    assert _post(client, "ag.garten", "join").json()["ok"]
-    assert ipa.calls == [("add", "ag.garten", "lea_test")]
-    assert user.groups.filter(name="ag.garten").exists()
-    assert AGMembershipEvent.objects.get().actor_username == "imp"
-    assert "ag-tags-add" in client.get(reverse("dashboard")).content.decode()
+    assert _post(client, "ag.garten", "join").status_code == 403
+    assert ipa.calls == []
+    assert not AGMembershipEvent.objects.exists()
 
 
 def test_no_intranet_account(client, db, monkeypatch):

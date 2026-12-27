@@ -207,18 +207,19 @@ def test_remove_self_redirects_to_dashboard(client, lea, monkeypatch):
 
 
 @pytest.mark.django_db
-def test_impersonator_removes_target_from_ag(client, lea, monkeypatch):
+def test_impersonator_cannot_mutate_freeipa_membership(client, lea, monkeypatch):
     a = _abfrage()
-    FakeIPA(monkeypatch, "ag.garten", [_member("lea")])
+    ipa = FakeIPA(monkeypatch, "ag.garten", [_member("lea")])
     real = _user("imp", IMPERSONATION_GROUP)
     client.force_login(real)
     s = client.session
     s[IMPERSONATED_USER_SESSION_KEY] = lea.pk
     s.save()
     r = client.post(_url(a), {"remove_lea": "1"})
-    assert r["Location"] == "/dashboard/"
-    assert not lea.groups.filter(name="ag.garten").exists()
-    assert AGMembershipEvent.objects.get().actor_username == "imp"
+    assert r.status_code == 302
+    assert ipa.calls == []
+    assert lea.groups.filter(name="ag.garten").exists()
+    assert not AGMembershipEvent.objects.exists()
 
 
 @pytest.mark.django_db
@@ -242,7 +243,8 @@ def test_manage_buttons_rendered(client, lea, monkeypatch):
     html = client.get(_url(a)).content.decode()
     assert 'class="remove-btn"' in html and 'data-uid="max_muster"' in html
     assert 'id="ag-member-summary"' in html
-    assert 'data-uid="sam_neu"' in html  # picker option carries the uid for add_<pk>
+    # Picker option carries a truthy account flag without leaking raw usernames.
+    assert 'data-uid="1"' in html and 'sam_neu' not in html
 
 
 @pytest.mark.django_db

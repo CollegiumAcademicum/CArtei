@@ -56,7 +56,7 @@ def test_session_management_requires_admin():
 
 @pytest.mark.django_db
 def test_session_management_lists_live_sessions_only():
-    _live_session("live1", "alice")
+    _live_session("live-secret-session-key-12345678", "alice")
     # metadata with no matching Session row must not show up
     UserSession.objects.create(
         session_key="orphan", username="ghost", created_at=timezone.now()
@@ -66,14 +66,16 @@ def test_session_management_lists_live_sessions_only():
     content = client.get("/admin/sessions/").content
     assert b"alice" in content
     assert b"ghost" not in content
+    # Raw session cookie keys must never be leaked into HTML or revoke URLs.
+    assert b"live-secret-session-key-12345678" not in content
 
 
 @pytest.mark.django_db
 def test_revoke_single_session():
-    _live_session("k1", "alice")
+    row = _live_session("k1", "alice")
     client = Client()
     client.force_login(_admin())
-    resp = client.post("/admin/sessions/k1/revoke/")
+    resp = client.post(f"/admin/sessions/{row.pk}/revoke/")
     assert resp.status_code == 302
     assert not Session.objects.filter(session_key="k1").exists()
     assert UserSession.objects.get(session_key="k1").end_reason == "REVOKED"

@@ -3,11 +3,14 @@
 These functions are only called from views that require cluster/admin access.
 In tests, patch `app.views.admin_views.ldap_utils.get_clearance_members` and `get_ag_members`.
 """
+from contextlib import contextmanager
 import logging
+import unicodedata
 import uuid as uuid_module
 from collections import namedtuple
 
 import ldap
+import ldap.dn
 import ldap.filter
 from django.conf import settings
 from django.utils import timezone
@@ -27,12 +30,33 @@ def _dn_to_cn(dn: str) -> str:
     return dn
 
 
+_LDAP_TIMEOUT_SECONDS = 10
+_IPA_TIMEOUT_SECONDS = 15
+_SELF_SERVICE_PREFIXES = ("ag.", "in.")
+
+
 def _connect():
     for opt, val in getattr(settings, "LDAP_GLOBAL_OPTIONS", {}).items():
         ldap.set_option(opt, val)
     conn = ldap.initialize(settings.LDAP_SERVER_URI)
+    conn.set_option(ldap.OPT_NETWORK_TIMEOUT, _LDAP_TIMEOUT_SECONDS)
+    conn.set_option(ldap.OPT_TIMEOUT, _LDAP_TIMEOUT_SECONDS)
     conn.simple_bind_s(settings.LDAP_BIND_DN, settings.LDAP_BIND_PASSWORD)
     return conn
+
+
+@contextmanager
+def _ldap_conn():
+    """Context manager wrapping _connect() that always unbinds real connections."""
+    conn = _connect()
+    try:
+        yield conn
+    finally:
+        if hasattr(conn, "unbind_s"):
+            try:
+                conn.unbind_s()
+            except Exception:
+                pass
 
 
 def _parse(attrs: dict) -> dict:
@@ -54,13 +78,14 @@ _ATTRS = ["uid", "givenName", "sn", "mail", "ipaUniqueID"]
 
 def get_clearance_members() -> list[dict]:
     """Return all members of LDAP_REQUIRE_GROUP (confidentiality_clearance)."""
-    conn = _connect()
-    results = conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE,
-        ldap.SCOPE_SUBTREE,
-        f"(memberOf={settings.LDAP_REQUIRE_GROUP})",
-        _ATTRS,
-    )
+    req_group = ldap.filter.escape_filter_chars(settings.LDAP_REQUIRE_GROUP)
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE,
+            ldap.SCOPE_SUBTREE,
+            f"(memberOf={req_group})",
+            _ATTRS,
+        )
     return [_parse(attrs) for _, attrs in results if attrs]
 
 
@@ -77,14 +102,16 @@ def is_clearance_member(intranet_uuid) -> bool | None:
     """Whether the account is in the clearance group; None if unknown."""
     if not intranet_uuid:
         return None
+    req_group = ldap.filter.escape_filter_chars(settings.LDAP_REQUIRE_GROUP)
     try:
-        results = _connect().search_s(
-            settings.LDAP_USER_SEARCH_BASE,
-            ldap.SCOPE_SUBTREE,
-            f"(&(ipaUniqueID={ldap.filter.escape_filter_chars(str(intranet_uuid))})"
-            f"(memberOf={settings.LDAP_REQUIRE_GROUP}))",
-            ["uid"],
-        )
+        with _ldap_conn() as conn:
+            results = conn.search_s(
+                settings.LDAP_USER_SEARCH_BASE,
+                ldap.SCOPE_SUBTREE,
+                f"(&(ipaUniqueID={ldap.filter.escape_filter_chars(str(intranet_uuid))})"
+                f"(memberOf={req_group}))",
+                ["uid"],
+            )
     except ldap.LDAPError:
         logger.warning("is_clearance_member: LDAP error", exc_info=True)
         return None
@@ -93,13 +120,13 @@ def is_clearance_member(intranet_uuid) -> bool | None:
 
 def get_member(uid: str) -> dict | None:
     """One intranet account by uid, or None — regardless of group membership."""
-    conn = _connect()
-    results = conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE,
-        ldap.SCOPE_SUBTREE,
-        f"(uid={ldap.filter.escape_filter_chars(uid)})",
-        _ATTRS,
-    )
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE,
+            ldap.SCOPE_SUBTREE,
+            f"(uid={ldap.filter.escape_filter_chars(uid)})",
+            _ATTRS,
+        )
     found = [_parse(attrs) for _, attrs in results if attrs]
     return found[0] if found else None
 
@@ -107,40 +134,40 @@ def get_member(uid: str) -> dict | None:
 def search_accounts(q: str, limit: int = 10) -> list[dict]:
     """Intranet accounts whose uid, first/last name or mail contains q."""
     v = ldap.filter.escape_filter_chars(q)
-    conn = _connect()
-    results = conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE,
-        ldap.SCOPE_SUBTREE,
-        f"(|(uid=*{v}*)(givenName=*{v}*)(sn=*{v}*)(mail=*{v}*))",
-        _ATTRS,
-    )
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE,
+            ldap.SCOPE_SUBTREE,
+            f"(|(uid=*{v}*)(givenName=*{v}*)(sn=*{v}*)(mail=*{v}*))",
+            _ATTRS,
+        )
     # ponytail: fetches all matches then slices; fine for a few hundred accounts.
     return [_parse(attrs) for _, attrs in results if attrs][:limit]
 
 
 def get_ag_members(ag_name: str) -> list[dict]:
     """Return members of LDAP group cn=<ag_name>,<LDAP_GROUPS_BASE>."""
-    group_dn = f"cn={ldap.filter.escape_filter_chars(ag_name)},{settings.LDAP_GROUPS_BASE}"
-    conn = _connect()
-    results = conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE,
-        ldap.SCOPE_SUBTREE,
-        f"(memberOf={group_dn})",
-        _ATTRS,
-    )
+    group_dn = f"cn={ldap.dn.escape_dn_chars(ag_name)},{settings.LDAP_GROUPS_BASE}"
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE,
+            ldap.SCOPE_SUBTREE,
+            f"(memberOf={ldap.filter.escape_filter_chars(group_dn)})",
+            _ATTRS,
+        )
     return [_parse(attrs) for _, attrs in results if attrs]
 
 
 def get_account_mail(intranet_uuid) -> tuple[bool, str | None]:
     """(account exists, its FreeIPA `mail` or None) for this ipaUniqueID. A locked
     account still exists. Raises on LDAP errors."""
-    conn = _connect()
-    results = conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE,
-        ldap.SCOPE_SUBTREE,
-        f"(ipaUniqueID={ldap.filter.escape_filter_chars(str(intranet_uuid))})",
-        ["mail"],
-    )
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE,
+            ldap.SCOPE_SUBTREE,
+            f"(ipaUniqueID={ldap.filter.escape_filter_chars(str(intranet_uuid))})",
+            ["mail"],
+        )
     found = [_parse(attrs)["email"] for _, attrs in results if attrs]
     return (True, found[0] or None) if found else (False, None)
 
@@ -156,13 +183,13 @@ def is_ldap_mail_taken(email: str, exclude_username: str | None = None) -> bool:
     if not getattr(settings, "LDAP_SERVER_URI", None):
         return False
     try:
-        conn = _connect()
-        results = conn.search_s(
-            settings.LDAP_USER_SEARCH_BASE,
-            ldap.SCOPE_SUBTREE,
-            f"(mail={ldap.filter.escape_filter_chars(email)})",
-            ["uid"],
-        )
+        with _ldap_conn() as conn:
+            results = conn.search_s(
+                settings.LDAP_USER_SEARCH_BASE,
+                ldap.SCOPE_SUBTREE,
+                f"(mail={ldap.filter.escape_filter_chars(email)})",
+                ["uid"],
+            )
         for _, attrs in results:
             if not attrs:
                 continue
@@ -201,8 +228,26 @@ def _ipa_client():
         raise RuntimeError("IPA_SERVER not configured")
     from python_freeipa import ClientMeta  # lazy: only the write paths need the dep
     client = ClientMeta(settings.IPA_SERVER, verify_ssl=settings.IPA_VERIFY_SSL)
+    # Enforce an HTTP timeout on all python-freeipa requests so a hung IPA server
+    # cannot wedge Gunicorn workers indefinitely.
+    if hasattr(client, "_session") and hasattr(client._session, "request"):
+        orig_request = client._session.request
+        client._session.request = lambda *a, **kw: orig_request(*a, timeout=kw.pop("timeout", _IPA_TIMEOUT_SECONDS), **kw)
     client.login(settings.IPA_PROVISION_USER, settings.IPA_PROVISION_PASSWORD)
     return client
+
+
+@contextmanager
+def _ipa_session():
+    client = _ipa_client()
+    try:
+        yield client
+    finally:
+        if hasattr(client, "logout"):
+            try:
+                client.logout()
+            except Exception:
+                pass
 
 
 def set_ldap_mail(uid: str, email: str) -> None:
@@ -210,7 +255,8 @@ def set_ldap_mail(uid: str, email: str) -> None:
     save the DB change then, or the next cache refresh would silently undo it."""
     from python_freeipa.exceptions import BadRequest
     try:
-        _ipa_client().user_mod(a_uid=uid, o_mail=email)
+        with _ipa_session() as client:
+            client.user_mod(a_uid=uid, o_mail=email)
     except BadRequest as exc:
         if getattr(exc, "code", None) != 4202:  # EmptyModlist: mail already equal
             raise
@@ -232,7 +278,8 @@ def _change_membership(method: str, cn: str, uid: str, benign: str,
     import requests
     from python_freeipa.exceptions import FreeIPAError
     try:
-        reply = getattr(_ipa_client(), method)(a_cn=cn, o_user=[uid])
+        with _ipa_session() as client:
+            reply = getattr(client, method)(a_cn=cn, o_user=[uid])
     except (FreeIPAError, RuntimeError, requests.RequestException) as exc:
         raise error(str(exc)) from exc
     # python-freeipa returns the RPC "result" dict: {"result", "failed", "completed"}
@@ -256,14 +303,24 @@ def remove_clearance_member(uid: str) -> None:
                        _NOT_MEMBER, ClearanceIPAError)
 
 
+def _require_self_service_group(cn: str) -> None:
+    """Defense-in-depth guard: add_group_member / remove_group_member share the
+    service account that also manages confidentiality_clearance, so refuse any
+    non-AG/INI or rights group right here rather than relying on views alone."""
+    from app.auth import rights_group_cns
+    if not cn.startswith(_SELF_SERVICE_PREFIXES) or cn.lower() in rights_group_cns():
+        raise GroupIPAError(f"Group {cn!r} is not a self-service AG/INI group")
+
+
 # AG/INI self-service (app.views.ag_membership). cartei_user_management is member
-# manager of the ag.*/in.* groups only (identity.md); "only yourself" and "no
-# rights groups" are app-side checks in the view.
+# manager of the ag.*/in.* groups only (identity.md).
 def add_group_member(cn: str, uid: str) -> None:
+    _require_self_service_group(cn)
     _change_membership("group_add_member", cn, uid, _ALREADY_MEMBER)
 
 
 def remove_group_member(cn: str, uid: str) -> None:
+    _require_self_service_group(cn)
     _change_membership("group_remove_member", cn, uid, _NOT_MEMBER)
 
 
@@ -271,10 +328,11 @@ def list_self_service_groups() -> list[dict]:
     """Every ag.* / in.* group in FreeIPA as {"cn", "description"}, sorted by cn.
     Read live (Django only knows groups someone has logged in with). Raises
     ldap.LDAPError; callers drop rights groups."""
-    results = _connect().search_s(
-        settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
-        "(|(cn=ag.*)(cn=in.*))", ["cn", "description"],
-    )
+    with _ldap_conn() as conn:
+        results = conn.search_s(
+            settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
+            "(|(cn=ag.*)(cn=in.*))", ["cn", "description"],
+        )
 
     def first(attrs, key):
         return attrs.get(key, [b""])[0].decode()
@@ -290,32 +348,32 @@ def list_working_groups() -> list[dict]:
     cn. Members (nested ones included) are _parse() dicts plus "manager": may this
     person manage the group in FreeIPA. Service accounts are left out. Raises
     ldap.LDAPError."""
-    conn = _connect()
     service_accounts = f"cn=service_accounts,{settings.LDAP_GROUPS_BASE}".lower()
     groups = {}
-    for dn, a in conn.search_s(
-        settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
-        "(|(cn=ag.*)(cn=gr.*)(cn=in.*))", ["cn", "description", "memberManager"],
-    ):
-        if dn:
-            groups[dn.lower()] = {
-                "cn": a["cn"][0].decode(),
-                "description": a.get("description", [b""])[0].decode(),
-                "managers": {m.decode().lower() for m in a.get("memberManager", [])},
-                "members": [],
-            }
-    # One search for all people instead of one per group.
-    for dn, a in conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE, ldap.SCOPE_SUBTREE, "(memberOf=*)", [*_ATTRS, "memberOf"],
-    ):
-        if not dn:
-            continue
-        member_of = [group_dn.decode().lower() for group_dn in a.get("memberOf", [])]
-        if service_accounts in member_of:
-            continue
-        for group_dn in member_of:
-            if group := groups.get(group_dn):
-                group["members"].append({**_parse(a), "manager": dn.lower() in group["managers"]})
+    with _ldap_conn() as conn:
+        for dn, a in conn.search_s(
+            settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
+            "(|(cn=ag.*)(cn=gr.*)(cn=in.*))", ["cn", "description", "memberManager"],
+        ):
+            if dn:
+                groups[dn.lower()] = {
+                    "cn": a["cn"][0].decode(),
+                    "description": a.get("description", [b""])[0].decode(),
+                    "managers": {m.decode().lower() for m in a.get("memberManager", [])},
+                    "members": [],
+                }
+        # One search for all people instead of one per group.
+        for dn, a in conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE, ldap.SCOPE_SUBTREE, "(memberOf=*)", [*_ATTRS, "memberOf"],
+        ):
+            if not dn:
+                continue
+            member_of = [group_dn.decode().lower() for group_dn in a.get("memberOf", [])]
+            if service_accounts in member_of:
+                continue
+            for group_dn in member_of:
+                if group := groups.get(group_dn):
+                    group["members"].append({**_parse(a), "manager": dn.lower() in group["managers"]})
     return sorted(groups.values(), key=lambda g: g["cn"])
 
 
@@ -324,26 +382,26 @@ def user_memberships(uid: str) -> tuple[set[str], set[str]]:
     includes nested memberships just like the Keycloak groups claim; `direct` are
     the groups whose `member` lists the user (only those can be left via IPA).
     Raises ldap.LDAPError, or LookupError if the uid isn't exactly one entry."""
-    conn = _connect()
-    users = [(dn, a) for dn, a in conn.search_s(
-        settings.LDAP_USER_SEARCH_BASE, ldap.SCOPE_SUBTREE,
-        f"(uid={ldap.filter.escape_filter_chars(uid)})", ["memberOf"],
-    ) if dn]
-    if len(users) != 1:
-        raise LookupError(f"LDAP: {len(users)} Konten für uid {uid}")
-    user_dn, attrs = users[0]
-    groups_suffix = "," + settings.LDAP_GROUPS_BASE.lower()
-    # memberOf also lists roles, privileges, HBAC/sudo rules — keep only groups.
-    all_cns = {
-        _dn_to_cn(dn) for dn in (v.decode() for v in attrs.get("memberOf", []))
-        if dn.lower().endswith(groups_suffix)
-    }
-    direct = {
-        a["cn"][0].decode() for dn, a in conn.search_s(
-            settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
-            f"(member={ldap.filter.escape_filter_chars(user_dn)})", ["cn"],
-        ) if dn
-    }
+    with _ldap_conn() as conn:
+        users = [(dn, a) for dn, a in conn.search_s(
+            settings.LDAP_USER_SEARCH_BASE, ldap.SCOPE_SUBTREE,
+            f"(uid={ldap.filter.escape_filter_chars(uid)})", ["memberOf"],
+        ) if dn]
+        if len(users) != 1:
+            raise LookupError(f"LDAP: {len(users)} Konten für uid {uid}")
+        user_dn, attrs = users[0]
+        groups_suffix = "," + settings.LDAP_GROUPS_BASE.lower()
+        # memberOf also lists roles, privileges, HBAC/sudo rules — keep only groups.
+        all_cns = {
+            _dn_to_cn(dn) for dn in (v.decode() for v in attrs.get("memberOf", []))
+            if dn.lower().endswith(groups_suffix)
+        }
+        direct = {
+            a["cn"][0].decode() for dn, a in conn.search_s(
+                settings.LDAP_GROUPS_BASE, ldap.SCOPE_SUBTREE,
+                f"(member={ldap.filter.escape_filter_chars(user_dn)})", ["cn"],
+            ) if dn
+        }
     return all_cns, direct
 
 
@@ -354,8 +412,9 @@ _UMLAUT = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
 def _uid_base(tenant) -> str:
     """firstname_lastname, transliterated to ASCII, lowercased (org convention,
     e.g. philipp_bartz)."""
-    raw = f"{tenant.first_name}_{tenant.last_name}".translate(_UMLAUT).lower()
-    return "".join(c for c in raw if c.isalnum() or c == "_").strip("_")
+    raw = f"{tenant.first_name}_{tenant.last_name}".translate(_UMLAUT)
+    raw = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii").lower()
+    return "".join(c for c in raw if c.isascii() and (c.isalnum() or c == "_")).strip("_")
 
 
 def _uid_candidates(base: str, limit: int = 50):
@@ -376,24 +435,24 @@ def provision_ldap_account(tenant) -> ProvisionResult:
     """
     if tenant.intranet_username:
         raise ValueError(f"Tenant {tenant.pk} already linked to {tenant.intranet_username!r}")
-    client = _ipa_client()
     from python_freeipa.exceptions import DuplicateEntry
 
     res = uid = None
-    for candidate in _uid_candidates(_uid_base(tenant)):
-        try:
-            res = client.user_add(
-                a_uid=candidate,
-                o_givenname=tenant.first_name,
-                o_sn=tenant.last_name,
-                o_cn=f"{tenant.first_name} {tenant.last_name}",
-                o_mail=tenant.email,
-                o_random=True,
-            )
-            uid = candidate
-            break
-        except DuplicateEntry:
-            continue
+    with _ipa_session() as client:
+        for candidate in _uid_candidates(_uid_base(tenant)):
+            try:
+                res = client.user_add(
+                    a_uid=candidate,
+                    o_givenname=tenant.first_name,
+                    o_sn=tenant.last_name,
+                    o_cn=f"{tenant.first_name} {tenant.last_name}",
+                    o_mail=tenant.email,
+                    o_random=True,
+                )
+                uid = candidate
+                break
+            except DuplicateEntry:
+                continue
     if res is None:
         raise RuntimeError(f"No free uid for tenant {tenant.pk} (base {_uid_base(tenant)!r})")
     result = res["result"]

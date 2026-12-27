@@ -132,11 +132,15 @@ class KeycloakCallbackView(OIDCAuthenticationCallbackView):
 
     def get(self, request):
         if request.GET.get("error") in ("login_required", "interaction_required"):
-            # Silent re-check found no Keycloak session (idle/expired): log in
-            # interactively and come back to the page instead of the error page.
-            next_url = request.session.get("oidc_login_next") or "/"
-            auth.logout(request)
-            return redirect(f"{reverse('login')}?{urlencode({'next': next_url})}")
+            # Require a valid OIDC state belonging to this session before ending
+            # the session — prevents GET-based logout / step-up termination CSRF.
+            state = request.GET.get("state")
+            states = request.session.get("oidc_states")
+            if isinstance(states, dict) and state and state in states:
+                next_url = request.session.get("oidc_login_next") or "/"
+                auth.logout(request)
+                return redirect(f"{reverse('login')}?{urlencode({'next': next_url})}")
+            return redirect(settings.LOGIN_REDIRECT_URL_FAILURE)
         return super().get(request)
 
     def login_success(self):

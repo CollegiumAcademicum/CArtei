@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n tenant_extras %}
 {% comment %} One internal-notes panel (#211): who-can-see hint, the notes, the composer. Opened by
 _notes_toggle.html with the same panel_id. Needs: panel_id, notes, title, hint (both already
 translated), source_group, subject_type, subject_id. {% endcomment %}
@@ -9,7 +9,7 @@ translated), source_group, subject_type, subject_id. {% endcomment %}
   <ul class="ca-small mt-1 mb-3 mx-0">
     {% for n in notes %}
     <li class="mb-1 ca-flex ca-items-baseline ca-gap-2">
-      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by.first_name }} {{ n.created_by.last_name }}:</span>
+      <span class="ca-muted ca-nowrap">{{ n.created_at|date:"Y-m-d" }} · {{ n.created_by|display }}:</span>
       <span>{{ n.body }}</span>
       <form method="post" action="{% url 'note_delete' n.pk %}" class="ml-auto" data-confirm="{% translate 'Notiz löschen?' %}">
         {% csrf_token %}

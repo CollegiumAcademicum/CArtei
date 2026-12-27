@@ -100,7 +100,7 @@
       <select id="add-tenant-select" class="input is-small ca-mobile-full ca-x-ag-edit-5">
         <option value="">{% translate "Weitere Person hinzufügen …" %}</option>
         {% for t in all_tenants %}
-        <option value="{{ t.pk }}" data-name="{{ t.first_name }} {{ t.last_name }}" data-uid="{{ t.intranet_username|default:'' }}">{{ t.last_name }}, {{ t.first_name }} ({{ t.intranet_username }})</option>
+        <option value="{{ t.pk }}" data-name="{% if show_realname %}{{ t.first_name }} {{ t.last_name }}{% else %}{{ t|display }}{% endif %}" data-uid="{{ t.intranet_username|yesno:'1,' }}">{% if show_realname %}{{ t.last_name }}, {{ t.first_name }} ({{ t.intranet_username }}){% else %}{{ t|display }}{% endif %}</option>
         {% endfor %}
       </select>
       <button type="button" class="ca-button-outline ca-button-sm" id="add-tenant-btn">{% translate "Hinzufügen" %}</button>
