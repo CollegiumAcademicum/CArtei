@@ -21,6 +21,9 @@
     <div class="ag-overview-group" data-group="{{ group.description }} {{ group.cn }}">
       <h3>{{ group.description|default:group.cn }}
         <span class="ca-small ca-muted">{% if group.description %}{{ group.cn }} · {% endif %}{% blocktranslate count n=group.members|length %}{{ n }} Person{% plural %}{{ n }} Personen{% endblocktranslate %}</span></h3>
+      {% if group.members %}
+      <a class="ca-button-outline ca-button-sm ag-overview-sheet" href="{% url 'ag_engagement_sheet' group.cn %}" title="{% translate 'Leerer Bogen mit allen Mitgliedern, zum Ausfüllen für die Clustersprechenden' %}">{% translate "Engagement-Bogen (Excel)" %}</a>
+      {% endif %}
       <ul class="ag-overview-members">
         {% for m in group.members %}
         {% include "app/_ag_overview_person.html" with tenant=m.tenant name=m.name username=m.username manager=m.manager %}

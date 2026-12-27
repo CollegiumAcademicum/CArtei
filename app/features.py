@@ -33,7 +33,7 @@ _PART_URLS = {
         "ag_membership", "ag_available",
     ),
     "ag_overview": (
-        "ag_overview",
+        "ag_overview", "ag_engagement_sheet",
     ),
     "profile_setup": (
         "profile_setup", "tenant_reset_profile_setup",
