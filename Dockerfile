@@ -15,7 +15,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 
-FROM python:3.14-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 # Runtime shared libraries for python-ldap (no compiler or dev headers).
 RUN apt-get update && apt-get install -y --no-install-recommends \
