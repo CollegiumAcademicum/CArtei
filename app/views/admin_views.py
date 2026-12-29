@@ -29,7 +29,7 @@ from app.residency import has_active_assignment
 from app.tenant_access import RESOURCE_SECTIONS, SECTIONS, matrix_cell
 
 _ROLE_LABELS = {
-    "public": "Öffentlich",
+    "public": "Vertraulichkeitserklärung",
     "owner": "Person selbst",
     "mietverwaltung": "Mietverwaltung",
     "cluster": "Cluster",
@@ -38,7 +38,7 @@ _ROLE_LABELS = {
     "mietverwaltung_helfer": "Helfende Mietverwaltung",
     "werkstatt": "Werkstatt",
     "granter": "Clearance-Vergabe",
-    "oeffentlichkeit": "Öffentlichkeit",
+    "oeffentlichkeit": "AG Öff",
     "admin": "Admin",
 }
 
