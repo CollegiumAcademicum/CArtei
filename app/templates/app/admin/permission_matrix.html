@@ -13,7 +13,7 @@
       <thead>
         <tr>
           <th>Feld</th>
-          {% for role in roles %}<th class="ca-matrix-role">{{ role.label }}</th>{% endfor %}
+          {% for role in roles %}<th class="ca-matrix-role">{{ role.label }}{% if role.groups %}<span class="ca-matrix-name">{{ role.groups|join:", " }}</span>{% endif %}</th>{% endfor %}
         </tr>
       </thead>
       <tbody>
@@ -55,7 +55,9 @@
       <li><strong>E-Mail:</strong> Mietverwaltung kann die E-Mail nur bearbeiten, wenn kein aktiver Intranet-Account besteht; Bewohnende ändern sie auf der Keycloak-Account-Seite.</li>
       <li><strong>Zimmer-Zuweisungen (Belegium):</strong> Belegium darf Zuweisungen nur innerhalb des Einzugsfensters (künftige Einzüge + erste zwei Wochen) anlegen und bearbeiten.</li>
       <li><strong>Clearance-Vergabe:</strong> Erfordert zusätzlich einen frischen Passkey-Step-up.</li>
-      <li><strong>Weitere Bereiche (gruppenbasiert):</strong> Admin-Portal (<code>admins</code>), Geschäftsführung (<code>admins</code>, <code>cartei_gmbh</code>), Benutzerübernahme (<code>cartei_impersonation</code>).</li>
+      <li><strong>Weitere Bereiche (gruppenbasiert):</strong>
+        {% for area in extra_areas %}{{ area.label }} ({% for g in area.groups %}<code>{{ g }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}){% if not forloop.last %}, {% endif %}{% endfor %}.
+      </li>
     </ul>
   </div>
 </div>

@@ -928,7 +928,7 @@ a.ca-button-text { display: inline-block; text-decoration: none; }
 .ca-matrix td:first-child:not([colspan]) { font-size: 0.9rem; }
 .ca-matrix-role { text-align: center !important; white-space: nowrap; }
 .ca-matrix-cell { text-align: center; vertical-align: middle !important; }
-.ca-matrix-name { display: block; font-size: 0.75rem; color: var(--ca-muted); }
+.ca-matrix-name { display: block; font-size: 0.75rem; font-weight: 400; color: var(--ca-muted); }
 .ca-matrix-section { background: #f5fffe; padding: 0.4rem 0.75rem !important; }
 .ca-matrix-section span {
   position: sticky; left: 0.75rem; font-weight: 700; font-size: 0.8rem;
