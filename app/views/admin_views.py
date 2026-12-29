@@ -24,7 +24,7 @@ from app.models import (
     GmbhZeichnungsberechtigung, SessionEndReason,
 )
 from app.residency import has_active_assignment
-from app.tenant_access import RESOURCE_SECTIONS, SECTIONS
+from app.tenant_access import RESOURCE_SECTIONS, SECTIONS, matrix_cell
 
 _ROLE_LABELS = {
     "public": "Öffentlich",
@@ -36,6 +36,7 @@ _ROLE_LABELS = {
     "mietverwaltung_helfer": "Helfende Mietverwaltung",
     "werkstatt": "Werkstatt",
     "granter": "Clearance-Vergabe",
+    "oeffentlichkeit": "Öffentlichkeit",
     "admin": "Admin",
 }
 
@@ -66,23 +67,18 @@ def admin_portal(request):
 
 @require_group("admins")
 def permission_matrix(request):
-    all_sections = list(SECTIONS) + list(RESOURCE_SECTIONS)
-    roles = sorted({r for s in all_sections for f in s.fields for r in f.visible_to | f.editable_by})
+    tagged_sections = [(s, False) for s in SECTIONS] + [(s, True) for s in RESOURCE_SECTIONS]
+    roles = sorted({r for s, _ in tagged_sections for f in s.fields for r in f.visible_to | f.editable_by})
     sections_data = []
-    for section in all_sections:
-        rows = []
-        for f in section.fields:
-            cells = []
-            for role in roles:
-                can_see = role in f.visible_to
-                can_edit = role in f.editable_by
-                cells.append(
-                    "both" if (can_see and can_edit) else
-                    "view" if can_see else
-                    "edit" if can_edit else
-                    "none"
-                )
-            rows.append({"label": f.label, "name": f.name, "cells": cells})
+    for section, is_resource in tagged_sections:
+        rows = [
+            {
+                "label": f.label,
+                "name": f.name,
+                "cells": [matrix_cell(f, role, is_resource=is_resource) for role in roles],
+            }
+            for f in section.fields
+        ]
         sections_data.append({"title": section.title, "rows": rows})
     return render(request, "app/admin/permission_matrix.html", {
         "sections": sections_data,

@@ -43,13 +43,15 @@ def test_admin_sees_and_edits_all_but_system_ids():
     vis = visible_fields(roles)
     edt = editable_fields(roles)
     assert "soli_miete_wunsch" in vis and "comments" in vis
+    assert "ersteinzug" in vis and "auszug" in vis
     assert "email" in edt
+    assert "ersteinzug" not in edt and "auszug" not in edt
     assert SYSTEM_ID_FIELDS.isdisjoint(edt)
 
 
-def test_owner_edits_exactly_eight():
+def test_owner_edits_expected_fields():
     edt = editable_fields({"public", "owner"})
-    assert edt == {"email", "phone", "is_flinta", "mailbox_list_opt_in",
+    assert edt == {"phone", "is_flinta", "mailbox_list_opt_in",
                    "preferred_name", "pronouns", "soli_miete_wunsch"}
 
 
