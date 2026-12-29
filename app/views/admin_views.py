@@ -94,9 +94,6 @@ def permission_matrix(request):
 @require_group("admins")
 def sync_from_ldap(request):
     """Import new LDAP members as Tenants; never overwrites existing records."""
-    if settings.CARTEI_ENV == "staging":
-        messages.error(request, gettext("Staging: Der LDAP-Sync ist abgeschaltet, er würde echte Personen importieren."))
-        return redirect("admin_portal")
     members = ldap_utils.get_clearance_members()
     created = 0
     for m in members:

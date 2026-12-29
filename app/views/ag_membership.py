@@ -66,10 +66,6 @@ def change_membership(cn: str, uid: str, action: Literal["join", "leave"], *,
     failed = (_("Beitritt zu %(cn)s fehlgeschlagen (%(uid)s).") if action == "join"
               else _("Austritt aus %(cn)s fehlgeschlagen (%(uid)s)."))
     try:
-        ldap_utils.refuse_on_staging()
-    except ldap_utils.FreeIPADisabled as exc:
-        raise MembershipError(str(exc)) from exc
-    try:
         if action == "leave":
             all_cns, direct = ldap_utils.user_memberships(uid)
             if cn in all_cns and cn not in direct:
@@ -158,10 +154,6 @@ def ag_membership(request):
     cn = request.POST.get("group", "")
     action = request.POST.get("action", "")
     ctx = f"user={request.user.username} cn={cn!r} action={action!r}"
-    try:
-        ldap_utils.refuse_on_staging()  # before the tenant: testers have none there
-    except ldap_utils.FreeIPADisabled as exc:
-        return _fail(502, str(exc))
     tenant = Tenant.objects.filter(intranet_username=request.user.username).first()
     if tenant is None or not tenant.intranet_username:
         logger.error("AG self-service without linked intranet account: %s", ctx)

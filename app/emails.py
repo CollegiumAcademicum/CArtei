@@ -41,9 +41,6 @@ def send_welcome_email(tenant, uid, temp_password) -> None:
     Raises on SMTP/render failure — the caller decides whether to surface it
     (the account already exists, so a mail failure must not undo provisioning).
     """
-    if getattr(settings, "CARTEI_ENV", "production") == "staging":
-        logger.info("Staging: skipped welcome email for tenant %s", tenant.pk)
-        return
     recipient = (current_email(tenant) or "").strip()
     if not recipient:
         raise ValueError(f"Tenant {tenant.pk} has no email address for welcome mail")
