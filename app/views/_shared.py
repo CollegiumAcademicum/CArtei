@@ -11,7 +11,7 @@ from django.utils.http import content_disposition_header, url_has_allowed_host_a
 from django.utils.translation import gettext
 
 from app.forms import TenantRoomAssignmentForm
-from app.ldap_utils import FreeIPADisabled, set_ldap_mail
+from app.ldap_utils import set_ldap_mail
 from app.models import Tenant, TenantRoomAssignment
 from app.tenant_access import can_edit, visible_fields
 
@@ -39,9 +39,6 @@ def write_through_email(form, tenant, request=None) -> bool:
         raise PermissionDenied
     try:
         set_ldap_mail(tenant.intranet_username, email)
-    except FreeIPADisabled as exc:
-        form.add_error("email", str(exc))
-        return False
     except Exception as exc:
         logger.error("Email write-through failed for tenant %s: %s", tenant.pk, exc)
         err_msg = str(exc).lower()

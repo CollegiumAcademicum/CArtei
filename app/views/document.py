@@ -23,7 +23,6 @@ from app.document_generation import wohnungsgeberbescheinigung as wgb
 from app.document_generation.mailbox_list import (
     MailboxListGenerationError, NoMailboxResidents, generate_mailbox_list,
 )
-from app.ldap_utils import FreeIPADisabled, refuse_on_staging
 from app.uploads import upload_error
 from app.views._shared import inline_file_response, shows_realname
 
@@ -291,11 +290,6 @@ def grant_clearance(request, pk, doc_pk):
         return back
     if (request.POST.get("confirm_name") or "").strip() != clearance.confirm_name_for(tenant):
         messages.error(request, gettext("Name stimmt nicht überein"))
-        return back
-    try:
-        refuse_on_staging()  # before the passkey: staging has no step-up client
-    except FreeIPADisabled as exc:
-        messages.error(request, str(exc))
         return back
     if not stepup.is_fresh(request):
         # An unattended open tab must not be enough (CArtei#100): passkey first;

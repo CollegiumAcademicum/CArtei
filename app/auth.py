@@ -113,8 +113,6 @@ def sync_user_groups(user, group_names: set[str]) -> None:
             desired.add(marker)
         if cn.startswith(GROUP_PREFIXES):
             desired.add(cn)
-    if settings.CARTEI_ENV == "staging":  # made-up data: everyone who may log in tests everything
-        desired |= {"admins", IMPERSONATION_GROUP}
     current = set(user.groups.values_list("name", flat=True))
     for name in desired - current:
         group, _ = Group.objects.get_or_create(name=name)

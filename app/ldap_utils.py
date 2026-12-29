@@ -14,7 +14,6 @@ import ldap.dn
 import ldap.filter
 from django.conf import settings
 from django.utils import timezone
-from django.utils.translation import gettext
 
 logger = logging.getLogger(__name__)
 
@@ -211,19 +210,7 @@ def is_ldap_mail_taken(email: str, exclude_username: str | None = None) -> bool:
 # server-side), so all writes go through the IPA JSON-RPC API via python-freeipa,
 # as cartei_user_management ("CArtei User Provisioner" role, see cartei_deployment/identity.md).
 
-class FreeIPADisabled(RuntimeError):
-    """This instance must not write to FreeIPA (staging). str() is for the user."""
-
-
-def refuse_on_staging() -> None:
-    """First step of every FreeIPA write. Flows that do other steps before the
-    write call it early, so that people read the reason and not a side effect."""
-    if settings.CARTEI_ENV == "staging":
-        raise FreeIPADisabled(gettext("Staging: keine Änderungen in FreeIPA."))
-
-
 def _ipa_client():
-    refuse_on_staging()
     if not settings.IPA_SERVER:
         raise RuntimeError("IPA_SERVER not configured")
     from python_freeipa import ClientMeta  # lazy: only the write paths need the dep
