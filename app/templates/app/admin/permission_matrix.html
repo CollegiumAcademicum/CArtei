@@ -48,5 +48,15 @@
     <span class="ca-perm ca-perm-edit">bearb.</span> = nur editierbar &nbsp;·&nbsp;
     <span class="ca-perm-none">—</span> = kein Zugriff
   </p>
+
+  <div class="content is-small ca-muted mt-4">
+    <p><strong>Zusätzliche Regeln außerhalb der Matrix:</strong></p>
+    <ul>
+      <li><strong>E-Mail:</strong> Mietverwaltung kann die E-Mail nur bearbeiten, wenn kein aktiver Intranet-Account besteht; Bewohnende ändern sie auf der Keycloak-Account-Seite.</li>
+      <li><strong>Zimmer-Zuweisungen (Belegium):</strong> Belegium darf Zuweisungen nur innerhalb des Einzugsfensters (künftige Einzüge + erste zwei Wochen) anlegen und bearbeiten.</li>
+      <li><strong>Clearance-Vergabe:</strong> Erfordert zusätzlich einen frischen Passkey-Step-up.</li>
+      <li><strong>Weitere Bereiche (gruppenbasiert):</strong> Admin-Portal (<code>admins</code>), Geschäftsführung (<code>admins</code>, <code>cartei_gmbh</code>), Benutzerübernahme (<code>cartei_impersonation</code>).</li>
+    </ul>
+  </div>
 </div>
 {% endblock %}

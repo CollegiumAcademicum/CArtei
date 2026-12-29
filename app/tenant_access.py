@@ -32,7 +32,9 @@ SECTIONS = [
         _f("locale", _("Sprache"), _PUBLIC, _MV),
         _f("first_name", _("Vorname"), _OWN_MV | {_HELPER}, _ADMIN),
         _f("last_name", _("Nachname"), _OWN_MV | {_HELPER}, _ADMIN),
-        _f("email", _("E-Mail"), _OWN_MV, _OWN_MV),
+        # Editing depends on FreeIPA account state (app/email_rights.py): admin always,
+        # MV only without an active account, owner never (changes it on Keycloak).
+        _f("email", _("E-Mail"), _OWN_MV, _MV),
         _f("phone", _("Telefon"), _OWN_MV, _OWN_MV),
         _f("is_flinta", _("FLINTA"), _OWN_MV, _OWN_MV),
         _f("mailbox_list_opt_in", _("Ich möchte, dass mein Name bei den Briefkästen steht"), _OWN_MV, _OWN_MV),
@@ -191,6 +193,28 @@ def can_edit(roles: set[str], item: str) -> bool:
 
 def editable_fields(roles: set[str]) -> set[str]:
     if "admin" in roles:
-        return {f.name for f in _ALL_FIELDS} - SYSTEM_ID_FIELDS
+        return {f.name for f in _ALL_FIELDS if f.editable_by} - SYSTEM_ID_FIELDS
     r = frozenset(roles)
     return {f.name for f in _ALL_FIELDS if r & f.editable_by}
+
+
+def matrix_cell(field: Field, role: str, *, is_resource: bool) -> str:
+    """Effective permission of `role` for /admin/permissions/ (includes the
+    implicit `public` role and admin overrides; ignores feature switches)."""
+    role_set = {"public", role}
+    if is_resource:
+        see = bool(field.visible_to) and (role == "admin" or bool(role_set & field.visible_to))
+        edit = role in field.editable_by
+    else:
+        see = role == "admin" or bool(role_set & field.visible_to)
+        edit = (
+            (role == "admin" and bool(field.editable_by) and field.name not in SYSTEM_ID_FIELDS)
+            or role in field.editable_by
+        )
+    if see and edit:
+        return "both"
+    if see:
+        return "view"
+    if edit:
+        return "edit"
+    return "none"

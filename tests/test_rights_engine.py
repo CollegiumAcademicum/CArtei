@@ -8,7 +8,8 @@ from django.contrib.auth.models import Group, User
 from django.test import Client
 
 from app.models import DocumentType
-from app.tenant_access import _ITEMS, can_edit, can_see, document_readers
+from app.tenant_access import RESOURCE_SECTIONS, SECTIONS, _ITEMS, can_edit, can_see, document_readers, matrix_cell
+from app.views.admin_views import _ROLE_LABELS
 
 APP = Path(__file__).resolve().parent.parent / "app"
 
@@ -84,5 +85,39 @@ def test_matrix_page_lists_every_item():
     html = client.get("/admin/permissions/").content.decode()
     for item in ("handover_conduct", "deposit_iban_pdf", "document_sepa_lastschriftmandat", "tenant_link"):
         assert str(_ITEMS[item].label) in html
-    for label in ("Werkstatt", "Helfende Mietverwaltung", "Clearance-Vergabe"):
+    for label in ("Werkstatt", "Helfende Mietverwaltung", "Clearance-Vergabe", "Öffentlichkeit"):
         assert label in html
+
+
+def test_every_matrix_role_has_a_label():
+    all_roles = {
+        r for s in [*SECTIONS, *RESOURCE_SECTIONS]
+        for f in s.fields for r in f.visible_to | f.editable_by
+    }
+    assert all_roles <= set(_ROLE_LABELS)
+
+
+def test_matrix_cells_match_runtime_rules():
+    fields = {f.name: (f, False) for s in SECTIONS for f in s.fields}
+    fields.update({f.name: (f, True) for s in RESOURCE_SECTIONS for f in s.fields})
+
+    def cell(name, role):
+        f, is_resource = fields[name]
+        return matrix_cell(f, role, is_resource=is_resource)
+
+    # Admin sees and edits every editable profile field, only views computed ones,
+    # and does not gain edit on granter-only clearance_grant.
+    for name in ("preferred_name", "first_name", "email", "soli_miete_wunsch", "comments"):
+        assert cell(name, "admin") == "both"
+    for name in ("ersteinzug", "auszug"):
+        assert cell(name, "admin") == "view"
+    assert cell("clearance_grant", "admin") == "view"
+    assert cell("clearance_grant", "granter") == "both"
+    assert cell("tenant_manage", "admin") == "edit"
+
+    # Owner cannot edit email in CArtei, and inherits public visibility on preferred_name.
+    assert cell("email", "owner") == "view"
+    assert cell("email", "mietverwaltung") == "both"
+    assert cell("preferred_name", "owner") == "both"
+    assert cell("locale", "mietverwaltung") == "both"
+    assert cell("preferred_name", "belegium") == "view"
