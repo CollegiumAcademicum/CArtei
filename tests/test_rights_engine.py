@@ -77,7 +77,10 @@ def test_document_readers_per_type():
 
 
 @pytest.mark.django_db
-def test_matrix_page_lists_every_item():
+def test_matrix_page_lists_every_item(settings):
+    settings.CARTEI_ADMIN_GROUP = "cn=cartei_admin,dc=test"
+    settings.CARTEI_GMBH_GROUP = "cn=gr.gmbh,dc=test"
+    settings.LDAP_REQUIRE_GROUP = "cn=confidentiality_clearance,dc=test"
     user = User.objects.create_user("root")
     user.groups.add(Group.objects.create(name="admins"))
     client = Client()
@@ -87,6 +90,14 @@ def test_matrix_page_lists_every_item():
         assert str(_ITEMS[item].label) in html
     for label in ("Werkstatt", "Helfende Mietverwaltung", "Clearance-Vergabe", "Öffentlichkeit"):
         assert label in html
+    # Real LDAP group CNs are resolved in column headers and extra-area notes.
+    for cn in (
+        "cartei_admin", "gr.belegium", "cartei_grant_confidentiality_clearance",
+        "confidentiality_clearance", "gr.gmbh", "cartei_impersonation",
+    ):
+        assert cn in html
+    assert "<code>cartei_gmbh</code>" not in html
+    assert "<code>admins</code>" not in html
 
 
 def test_every_matrix_role_has_a_label():

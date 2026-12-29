@@ -85,6 +85,31 @@ def unreachable_role_groups() -> dict[str, list[str]]:
     return out
 
 
+def ldap_cns_for_django_group(group_name: str) -> list[str]:
+    """Real FreeIPA/LDAP group cn(s) that sync to the Django group `group_name`."""
+    cns = [
+        _dn_to_cn(dn)
+        for setting_name, marker in RIGHTS_GROUP_SETTINGS
+        if marker == group_name and (dn := getattr(settings, setting_name, ""))
+    ]
+    if group_name.startswith(GROUP_PREFIXES) and group_name not in cns:
+        cns.append(group_name)
+    return cns
+
+
+def ldap_cns_for_role(role: str) -> list[str]:
+    """Real FreeIPA/LDAP group cn(s) that grant `role`."""
+    if role == "public":
+        dn = getattr(settings, "LDAP_REQUIRE_GROUP", "")
+        return [_dn_to_cn(dn)] if dn else []
+    seen: list[str] = []
+    for django_group in settings.TENANT_ROLE_GROUPS.get(role, ()):
+        for cn in ldap_cns_for_django_group(django_group):
+            if cn not in seen:
+                seen.append(cn)
+    return seen
+
+
 def rights_group_cns() -> set[str]:
     """Lowercased cns of every group that grants CArtei rights: the rights-group
     DNs above, LDAP_REQUIRE_GROUP and every TENANT_ROLE_GROUPS name. AG self-service

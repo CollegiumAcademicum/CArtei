@@ -15,10 +15,12 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from app import ldap_utils
+from app.auth import ldap_cns_for_django_group, ldap_cns_for_role
 from app.decorators import require_group
 from app.features import feature_on
 from app.forms import GmbhGeschaeftsfuehrungMemberForm, GmbhZeichnungsberechtigungForm
 from app.history import live_snapshot
+from app.middleware import IMPERSONATION_GROUP
 from app.models import (
     EnrollmentProof, EnrollmentType, EntityHistory, GmbhGeschaeftsfuehrungMember, Tenant, UserSession,
     GmbhZeichnungsberechtigung, SessionEndReason,
@@ -65,6 +67,15 @@ def admin_portal(request):
     })
 
 
+def _resolve_ldap_groups(django_groups) -> list[str]:
+    seen: list[str] = []
+    for group_name in django_groups:
+        for cn in ldap_cns_for_django_group(group_name):
+            if cn not in seen:
+                seen.append(cn)
+    return seen
+
+
 @require_group("admins")
 def permission_matrix(request):
     tagged_sections = [(s, False) for s in SECTIONS] + [(s, True) for s in RESOURCE_SECTIONS]
@@ -82,7 +93,15 @@ def permission_matrix(request):
         sections_data.append({"title": section.title, "rows": rows})
     return render(request, "app/admin/permission_matrix.html", {
         "sections": sections_data,
-        "roles": [{"key": r, "label": _ROLE_LABELS.get(r, r)} for r in roles],
+        "roles": [
+            {"key": r, "label": _ROLE_LABELS.get(r, r), "groups": ldap_cns_for_role(r)}
+            for r in roles
+        ],
+        "extra_areas": [
+            {"label": "Admin-Portal", "groups": _resolve_ldap_groups(("admins",))},
+            {"label": "Geschäftsführung", "groups": _resolve_ldap_groups(GF_EDITOR_GROUPS)},
+            {"label": "Benutzerübernahme", "groups": _resolve_ldap_groups((IMPERSONATION_GROUP,))},
+        ],
     })
 
 
