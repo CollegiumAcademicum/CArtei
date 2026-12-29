@@ -88,7 +88,7 @@ def test_matrix_page_lists_every_item(settings):
     html = client.get("/admin/permissions/").content.decode()
     for item in ("handover_conduct", "deposit_iban_pdf", "document_sepa_lastschriftmandat", "tenant_link"):
         assert str(_ITEMS[item].label) in html
-    for label in ("Werkstatt", "Helfende Mietverwaltung", "Clearance-Vergabe", "Öffentlichkeit"):
+    for label in ("Werkstatt", "Helfende Mietverwaltung", "Clearance-Vergabe", "AG Öff", "Vertraulichkeitserklärung"):
         assert label in html
     # Real LDAP group CNs are resolved in column headers and extra-area notes.
     for cn in (
