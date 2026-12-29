@@ -381,8 +381,6 @@ def tenant_link_search(request: HttpRequest):
     """Type-ahead for the link form: matching intranet accounts as JSON."""
     if not can_edit(global_roles(request.user), "tenant_link") or getattr(request, "impersonator", None):
         raise PermissionDenied
-    if settings.CARTEI_ENV == "staging":
-        return JsonResponse({"results": []})
     q = request.GET.get("q", "").strip()
     if len(q) < 2:
         return JsonResponse({"results": []})
@@ -406,9 +404,6 @@ def tenant_link(request: HttpRequest, pk: int):
         or getattr(request, "impersonator", None)
     ):
         raise PermissionDenied
-    if settings.CARTEI_ENV == "staging":
-        messages.error(request, gettext("Staging: keine Änderungen in FreeIPA."))
-        return redirect("tenant_detail", pk=pk)
     tenant = get_object_or_404(Tenant, pk=pk)
     uid = request.POST.get("uid", "").strip()
     if not uid:

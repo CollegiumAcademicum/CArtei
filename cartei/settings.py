@@ -25,7 +25,7 @@ if not DEBUG and (SECRET_KEY in _INSECURE_KEYS or len(SECRET_KEY) < 32):
         "DJANGO_SECRET_KEY must be set to a random value of at least 32 characters in production."
     )
 
-# "staging" is the test instance: made-up data, no mail, no FreeIPA writes (below).
+# "staging" shows the staging banner and allows manage.py seed_dev_data.
 CARTEI_ENV = os.environ.get("CARTEI_ENV") or "production"
 if CARTEI_ENV not in ("production", "staging"):
     raise ImproperlyConfigured(f"CARTEI_ENV must be production or staging, not {CARTEI_ENV!r}.")
@@ -280,12 +280,14 @@ EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() != "false"
 # Never let a dead/filtered relay hang a request — fail fast, then the caller
 # links the account anyway and shows an "E-Mail fehlgeschlagen" warning.
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@ca-hd.de")
-if CARTEI_ENV == "staging":
-    # Whatever .env says. "dummy", not "console": welcome mails contain passwords
-    # and stdout ends up in the log store.
-    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
-    IPA_SERVER = IPA_PROVISION_USER = IPA_PROVISION_PASSWORD = ""
+_default_from = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@ca-hd.de").strip()
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "").strip()
+if EMAIL_FROM_NAME:
+    from email.utils import formataddr, parseaddr
+
+    DEFAULT_FROM_EMAIL = formataddr((EMAIL_FROM_NAME, parseaddr(_default_from)[1] or _default_from))
+else:
+    DEFAULT_FROM_EMAIL = _default_from
 # Onboarding email links. INTRANET_URL: where the tenant logs in. GUIDE: the
 # how-to for changing the one-time password + setting up WLAN.
 INTRANET_URL = os.environ.get("INTRANET_URL", "https://intranet.ca-hd.de/home")
